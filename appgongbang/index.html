@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>앱공방 — 업무 앱, 틀 고르면 바로</title>
+<meta name="description" content="휴가·결재·재고·예약·견적 등 업무 틀 17개 중 하나를 고르면 우리 회사 업무 앱이 바로. 결재 칸반·입력 창·달력·폰 신청서까지, 표와 칸은 화면에서 고칩니다. 무료, exe 하나, 데이터는 내 PC 에만.">
+<link rel="canonical" href="https://swbins.github.io/appgongbang/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="swbins">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://swbins.github.io/appgongbang/">
+<meta property="og:title" content="앱공방 — 업무 앱, 틀 고르면 바로">
+<meta property="og:description" content="휴가·결재·재고·예약·견적 등 업무 틀 17개 중 하나를 고르면 우리 회사 업무 앱이 바로. 결재 칸반·입력 창·달력·폰 신청서까지, 표와 칸은 화면에서 고칩니다. 무료, exe 하나, 데이터는 내 PC 에만.">
+<meta property="og:image" content="https://swbins.github.io/appgongbang/assets/poster.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../spine.css">
+<style>
+.gallery { margin: 56px 0 8px; }
+.gallery h2 { margin-bottom: 6px; }
+.gallery .note { margin: 0 0 18px; opacity: .8; }
+.tgrid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
+.tgrid li { margin: 0; }
+.tgrid a { display: block; color: inherit; text-decoration: none; }
+.tgrid img { width: 100%; aspect-ratio: 8 / 5; object-fit: cover; object-position: top; display: block; border: 1px solid currentColor; border-color: color-mix(in srgb, currentColor 25%, transparent); }
+.tgrid b { display: block; margin-top: 8px; }
+.tgrid span { display: block; font-size: .88em; opacity: .75; line-height: 1.45; }
+.tgrid a:hover img, .tgrid a:focus-visible img { outline: 3px solid currentColor; outline-offset: 2px; }
+dialog.big { padding: 0; border: 0; max-width: min(1280px, 96vw); background: transparent; }
+dialog.big::backdrop { background: rgba(0, 0, 0, .72); }
+dialog.big img { width: 100%; display: block; }
+dialog.big p { margin: 0; padding: 10px 14px; background: #2b3634; color: #fff; }
+</style>
+</head>
+<body class="prod">
+<div class="spine" aria-hidden="true"><span class="v">앱공방</span><small>swbins</small></div>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#">앱공방</a>
+    <div class="right"><nav aria-label="이 페이지"><a href="#demo">영상</a><a href="#templates">틀 17개</a><a href="#get">받기</a><a href="../">다른 앱</a></nav><div class="theme" role="group" aria-label="화면 밝기"><button type="button" data-theme-btn="auto">자동</button><button type="button" data-theme-btn="light">밝게</button><button type="button" data-theme-btn="dark">어둡게</button></div></div>
+  </header>
+<script>
+(function(){var KEY='swbins-theme',mode='auto';try{mode=localStorage.getItem(KEY)||'auto'}catch(e){}
+var mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+function apply(){var d;if(mode==='auto'){var h=new Date().getHours();d=(h>=19||h<7)||(mq&&mq.matches);}else d=(mode==='dark');
+document.documentElement.setAttribute('data-theme',d?'dark':'light');
+document.querySelectorAll('[data-theme-btn]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-theme-btn')===mode));});}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-theme-btn]');if(!b)return;mode=b.getAttribute('data-theme-btn');try{localStorage.setItem(KEY,mode)}catch(x){}apply();});
+apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener('change',apply);})();
+</script>
+  <div class="page">
+
+  <section class="title">
+    <p class="kicker">작은 회사·가게·모임용 · Windows 10/11 · 무료</p>
+    <h1>업무 앱, <span class="keep"><em>틀 고르면 바로</em></span></h1>
+    <p class="lead">휴가 신청은 메신저로, 재고는 엑셀로, 예약은 수첩에 적고 계신가요? 틀 하나를 고르면 결재 칸반·입력 창·달력·폰 신청서까지 갖춘 우리 회사 업무 앱이 생겨요.</p>
+  </section>
+
+  <section class="hero">
+    <figure class="film promo" id="demo">
+      <video src="assets/promo.mp4" poster="assets/promo.jpg" controls playsinline preload="metadata" aria-label="앱공방 소개 영상, 1분 — 휴가 틀로 앱을 만들고 결재·달력·폰 신청서까지 (소리 있음)"></video>
+      <figcaption class="cap">실제 앱 화면으로 만든 소개 영상 · 소리 있음(AI 목소리)</figcaption>
+      <details class="more">
+        <summary>자세히 보기 — 가로 영상</summary>
+        <video src="assets/demo.mp4" poster="assets/demo.jpg" controls playsinline preload="none" aria-label="앱공방 소개 영상 가로판, 1분"></video>
+      </details>
+    </figure>
+
+    <div>
+      <ol class="lines">
+        <li><b>틀을 고르고 「만들기」</b> 한 번이면 표·입력 창·목록·칸반·달력이 생겨요. 틀 없이 처음부터, 또는 쓰시는 AI 챗봇에 말로 부탁해 만들 수도 있어요.</li>
+        <li><b>결재 흐름</b> — 카드를 끌면 다음 단계로, 누가 넘길 수 있는지·서명·댓글·알림함까지.</li>
+        <li><b>직원·손님은 폰으로</b> — 같은 와이파이면 주소 하나로 신청서를, 계정을 주면 「내 것만」 볼 수 있어요.</li>
+      </ol>
+      <a class="get" id="get" href="#" data-release data-goatcounter-click="download-appgongbang" data-goatcounter-title="appgongbang 받기">
+        <strong>무료로 받기</strong>
+        <span>AppGongbang.exe 하나 · 설치 과정 없음 · 브라우저로 열려요</span>
+      </a>
+      <p class="small">처음 실행할 때 Windows 가 「PC 보호」 창을 띄우면 <b>추가 정보 → 실행</b>을 누르세요. 코드 서명을 하지 않은 개인 앱이라 나오는 창입니다.</p>
+    </div>
+  </section>
+
+  <section class="gallery" id="templates" aria-labelledby="tpl-h">
+    <h2 id="tpl-h">이런 앱이 1분 만에 — 업무 틀 17개</h2>
+    <p class="note">예시 자료를 넣어 찍은 실제 화면이에요. 누르면 크게 볼 수 있어요. 틀은 시작점일 뿐 — 표·칸·화면은 마음대로 고칩니다.</p>
+    <ul class="tgrid">
+      <li><a href="assets/t/leave.jpg" data-big><img src="assets/t/leave.jpg" alt="휴가·결재 — 결재함 칸반" loading="lazy"><b>휴가·결재</b><span>휴가 신청 → 팀장 확인 → 승인</span></a></li>
+      <li><a href="assets/t/approval.jpg" data-big><img src="assets/t/approval.jpg" alt="전자결재 — 기안 문서 칸반" loading="lazy"><b>전자결재</b><span>기안 문서 · 결재선</span></a></li>
+      <li><a href="assets/t/attendance.jpg" data-big><img src="assets/t/attendance.jpg" alt="근태 관리 — 출퇴근 기록 목록" loading="lazy"><b>근태 관리</b><span>출퇴근 기록 · 연장 근무 신청</span></a></li>
+      <li><a href="assets/t/booking.jpg" data-big><img src="assets/t/booking.jpg" alt="예약 관리 — 예약 현황 칸반" loading="lazy"><b>예약 관리</b><span>예약 항목 · 예약 · 예약 달력</span></a></li>
+      <li><a href="assets/t/clinic.jpg" data-big><img src="assets/t/clinic.jpg" alt="의원 운영 — 예약 현황 칸반" loading="lazy"><b>의원 운영</b><span>진료 예약 · 소모품 재고 · 근무표</span></a></li>
+      <li><a href="assets/t/club.jpg" data-big><img src="assets/t/club.jpg" alt="동호회 운영 — 회원 현황 칸반" loading="lazy"><b>동호회 운영</b><span>회원 · 모임 일정 · 회비 · 출석</span></a></li>
+      <li><a href="assets/t/construction.jpg" data-big><img src="assets/t/construction.jpg" alt="시공 현장 관리 — 공정 칸반" loading="lazy"><b>시공 현장 관리</b><span>현장 · 공정 · 자재 발주 · 작업 일지</span></a></li>
+      <li><a href="assets/t/erp.jpg" data-big><img src="assets/t/erp.jpg" alt="소규모 ERP — 수주 진행 칸반" loading="lazy"><b>소규모 ERP</b><span>거래처 · 품목 · 창고 · 수주 · 발주 · 입출금</span></a></li>
+      <li><a href="assets/t/freelance.jpg" data-big><img src="assets/t/freelance.jpg" alt="프리랜서 일 관리 — 의뢰 문의 칸반" loading="lazy"><b>프리랜서 일 관리</b><span>의뢰 문의 · 프로젝트 · 청구 · 미수금</span></a></li>
+      <li><a href="assets/t/helpdesk.jpg" data-big><img src="assets/t/helpdesk.jpg" alt="민원·요청 접수 — 처리 현황 칸반" loading="lazy"><b>민원·요청 접수</b><span>접수 → 처리 → 답변</span></a></li>
+      <li><a href="assets/t/hiring.jpg" data-big><img src="assets/t/hiring.jpg" alt="채용·지원자 — 전형 진행 칸반" loading="lazy"><b>채용·지원자</b><span>공고 · 서류 → 면접 → 합격</span></a></li>
+      <li><a href="assets/t/intranet.jpg" data-big><img src="assets/t/intranet.jpg" alt="사내 게시판·위키 — 글 목록" loading="lazy"><b>사내 게시판·위키</b><span>공지 · 문서(마크다운)</span></a></li>
+      <li><a href="assets/t/inventory.jpg" data-big><img src="assets/t/inventory.jpg" alt="재고 관리 — 재고 상태 칸반" loading="lazy"><b>재고 관리</b><span>매입처 · 품목 · 입출고</span></a></li>
+      <li><a href="assets/t/orders.jpg" data-big><img src="assets/t/orders.jpg" alt="고객·주문 관리 — 주문 흐름 칸반" loading="lazy"><b>고객·주문 관리</b><span>고객 · 상품 · 주문 흐름</span></a></li>
+      <li><a href="assets/t/quotes.jpg" data-big><img src="assets/t/quotes.jpg" alt="견적 관리 — 견적 진행 칸반" loading="lazy"><b>견적 관리</b><span>견적 요청 · 견적서 · 수주</span></a></li>
+      <li><a href="assets/t/carlog.jpg" data-big><img src="assets/t/carlog.jpg" alt="법인차 운행기록부 — 운행 기록 목록" loading="lazy"><b>법인차 운행기록부</b><span>차량 · 운행 기록 · 주유·정비</span></a></li>
+      <li><a href="assets/t/stocks.jpg" data-big><img src="assets/t/stocks.jpg" alt="증권 기록장 — 매매 기록 목록" loading="lazy"><b>증권 기록장</b><span>종목 · 매매 · 배당 · 보유 평가</span></a></li>
+    </ul>
+  </section>
+  <dialog class="big" id="bigDlg"><img alt=""><p></p></dialog>
+
+  <section class="spec" aria-labelledby="spec-h">
+    <h2 id="spec-h">알아 둘 것</h2>
+    <div class="row">
+      <h3>데이터는 내 PC 에만</h3>
+      <p>자료는 이 PC 의 폴더(SQLite 파일 하나)에 있어요. 계정 가입·사용 통계·광고가 없고, 백업 파일 하나로 다른 PC 에 통째로 옮겨요. 원하면 MySQL·MariaDB 에 둘 수도 있어요.</p>
+    </div>
+    <div class="row">
+      <h3>폰은 같은 와이파이에서</h3>
+      <p>관리자가 「와이파이 공유」를 켜면 같은 망의 폰·PC 가 사용자 화면을 열어요. 관리자 화면은 그때도 이 PC 에서만 열립니다.</p>
+    </div>
+    <div class="row">
+      <h3>AI 는 골라서</h3>
+      <p>AI 없이도 다 됩니다. 쓰시는 챗봇(무료판도 됨)에 부탁을 붙여 넣어 표·칸을 고치거나, 이 PC 의 Claude Code·Ollama 로 바로 받을 수도 있어요. 부탁에는 앱의 생김새만 들어가고 적어 둔 자료는 안 들어가요.</p>
+    </div>
+    <div class="row">
+      <h3>알림도 무료로</h3>
+      <p>앱 안 메신저·알림함, 내 지메일·네이버 계정으로 보내는 메일 알림, https 로 열면 웹 푸시까지 — 따로 돈 드는 서비스가 없어요.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>앱공방 · <a href="https://github.com/swbins/appgongbang/blob/main/PRIVACY.md">개인정보 처리 안내</a> · <a href="https://github.com/swbins/appgongbang/blob/main/TERMS.md">이용 약관</a> · <a href="https://github.com/swbins/appgongbang/blob/main/THIRD-PARTY-NOTICES.md">오픈소스 고지</a></span>
+    <span>문의·버그: <a href="https://github.com/swbins/appgongbang/issues">Issues</a> · 방문 수는 쿠키 없는 <a href="https://www.goatcounter.com">GoatCounter</a> 로만 셉니다.</span>
+    <p class="legal">Claude 는 Anthropic, PBC 의 상표입니다. 앱공방은 이 회사와 제휴·보증 관계가 없는 독립 앱입니다. 소개 영상 배경음악: 「Go Ahead — The Soundlings」(YouTube 오디오 보관함).</p>
+  </footer>
+  </div>
+</div>
+
+<script>
+var RELEASE_URL = 'https://github.com/swbins/appgongbang/releases/latest';
+document.querySelectorAll('[data-release]').forEach(function (a) {
+  if (RELEASE_URL) a.href = RELEASE_URL;
+  else a.addEventListener('click', function (e) { e.preventDefault(); alert('아직 받는 곳이 없습니다 — 무료판을 올리면 열립니다.'); });
+});
+(function () {
+  var d = document.getElementById('bigDlg');
+  if (!d || !d.showModal) return;
+  document.querySelectorAll('[data-big]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      d.querySelector('img').src = a.getAttribute('href');
+      d.querySelector('img').alt = a.querySelector('img').alt;
+      d.querySelector('p').textContent = a.querySelector('img').alt + ' — 누르면 닫혀요';
+      d.showModal();
+    });
+  });
+  d.addEventListener('click', function () { d.close(); });
+})();
+</script>
+<!-- 방문 수만 셉니다 — GoatCounter(쿠키·개인 식별 없음). 대시보드 https://swbins.goatcounter.com -->
+<script data-goatcounter="https://swbins.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
