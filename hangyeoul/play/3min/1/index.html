@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>3분 사건 — 5분 늦은 시계 · 한겨울 사진관</title>
+<meta name="description" content="정전 5분 사이 필름이 사라졌다. 시계는 5분 늦었고, 한 사람은 거짓말을 했다. 받을 것 없이 3분이면 푸는 추리.">
+<link rel="canonical" href="https://swbins.github.io/hangyeoul/play/3min/1/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="swbins">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://swbins.github.io/hangyeoul/play/3min/1/">
+<meta property="og:title" content="시계는 5분 늦었고, 한 사람은 거짓말을 했다">
+<meta property="og:description" content="정전 5분 사이 필름이 사라졌다. 넷 중 누굴까? 3분 사건.">
+<meta property="og:image" content="https://swbins.github.io/hangyeoul/play/3min/1/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* 3분 사건 — 본편과 같은 「책등」 색·글꼴, 한 장짜리 짧은 엔진. 새 사건은 아래 데이터(CASE)와 scene() 만 바꾼다 */
+@font-face { font-family: "Sunflower"; src: url(../../fonts/sunflower-medium-ks.woff2) format("woff2"); font-display: swap; }
+:root { --bg: #EEF3EA; --ink: #2A3324; --sub: #5A6650; --spine: #2F3A3A; --on-spine: #E9EEE2; --face: #E2E8D8; --face2: #FAFBF7; --line: #C9D1BC; --err: #8A4A3A; --sp: 40px; --disp: "Sunflower", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1B2018; --ink: #DEE5D3; --sub: #A4AE97; --spine: #5A6D69; --on-spine: #EEF2E8; --face: #2C3527; --face2: #151A13; --line: #3A4433; --err: #D99A86; } }
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { background: var(--bg); color: var(--ink); font: 400 16px/1.65 "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; word-break: keep-all; overflow-wrap: anywhere; padding-right: var(--sp); -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; border-radius: 0; }
+a { color: inherit; text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.spine { position: fixed; top: 0; right: 0; bottom: 0; width: var(--sp); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 18px 0 14px; background: var(--spine); color: var(--on-spine); font: 400 20px/1.2 var(--disp); }
+.spine span, .spine small { writing-mode: vertical-rl; text-orientation: upright; letter-spacing: .14em; }
+.spine small { font-size: 11px; opacity: .85; }
+.bar { display: flex; gap: 14px; align-items: center; min-height: 48px; padding: 0 16px; border-bottom: 3px solid var(--ink); font-size: 13px; }
+.bar a { text-decoration: none; padding: 12px 0; } .bar a:hover { text-decoration: underline; }
+.bar ol { display: flex; gap: 6px; margin: 0 0 0 auto; padding: 0; list-style: none; }
+.bar li { width: 26px; height: 6px; background: var(--line); } .bar li.on { background: var(--ink); }
+main { max-width: 980px; margin: 0 auto; padding: 22px 18px 48px; }
+h1 { margin: 6px 0 14px; font: 400 clamp(27px, 3.4vw, 40px)/1.26 var(--disp); letter-spacing: -.02em; }
+h2 { margin: 0 0 6px; font: 400 clamp(22px, 4.6vw, 29px)/1.35 var(--disp); }
+.k { margin: 0; font-size: 13px; color: var(--sub); } .lead { margin: 0 0 18px; max-width: 40em; }
+.btn { display: inline-flex; justify-content: space-between; gap: 18px; align-items: center; min-height: 48px; padding: 12px 18px; background: var(--spine); color: var(--on-spine); box-shadow: inset -4px 0 0 var(--ink); text-decoration: none; transition: transform .15s; }
+.btn.ghost { background: var(--face); color: var(--ink); box-shadow: inset -4px 0 0 var(--spine); } .btn:active { transform: translateX(-5px); }
+.cover { display: grid; gap: 22px; } .cover .scene { order: -1; }
+.scene { position: relative; margin: 0; background: #2b2320; border: 1px solid var(--ink); overflow: hidden; }
+.scene svg { display: block; width: 100%; height: auto; } .scene figcaption { position: absolute; left: 0; bottom: 0; padding: 3px 10px; background: rgba(20, 18, 16, .8); color: #F6EBD6; font-size: 13px; font-variant-numeric: tabular-nums; }
+.two { display: grid; gap: 12px; margin: 14px 0; } .tap { cursor: crosshair; }
+.ring { fill: none; stroke: #FFE08A; stroke-width: 5; } .x { stroke: #FF8A70; stroke-width: 5; opacity: 0; animation: x .7s; } @keyframes x { 0%, 70% { opacity: 1; } }
+.notes { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); } .notes li { padding: 9px 2px; border-bottom: 1px solid var(--line); } .notes b { margin-right: 8px; } .notes .q { color: var(--sub); }
+.facts { display: grid; gap: 8px; margin: 14px 0 18px; padding: 12px 14px; background: var(--face); } .facts p { display: grid; grid-template-columns: 4.6em 1fr; gap: 10px; margin: 0; font-size: 15px; }
+.people { display: grid; gap: 10px; }
+.p { display: grid; grid-template-columns: 92px 1fr; gap: 14px; width: 100%; background: var(--face2); border: 1px solid var(--line); border-left: 5px solid var(--spine); } .p:hover { border-color: var(--ink); }
+.p .mug { background: var(--face) var(--pic) 50% 0 / var(--z, 150%) no-repeat; min-height: 128px; } .p .t { padding: 11px 14px 12px 0; } .p strong { font-weight: 700; } .p small { color: var(--sub); margin-left: 6px; } .p q { display: block; quotes: none; margin: 3px 0 5px; } .p em { font-style: normal; font-size: 14px; color: var(--sub); }
+.p.no { border-left-color: var(--err); opacity: .62; }
+.say { margin: 14px 0 0; padding: 11px 14px; background: var(--face2); border-left: 5px solid var(--err); } .say.ok { border-color: var(--spine); }
+.go { margin-top: 16px; }
+.story { max-width: 38em; margin: 0 0 22px; } .story p { margin: 0 0 12px; } .story b { font-weight: 700; }
+.slip { max-width: 480px; padding: 14px 16px 16px; background: var(--face2); border-top: 3px solid var(--ink); } .slip pre { margin: 6px 0 14px; font: inherit; white-space: pre-wrap; user-select: all; } .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.next { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); }
+@media (min-width: 820px) { .two { grid-template-columns: 1fr 1fr; } .people { grid-template-columns: 1fr 1fr; } .cover { grid-template-columns: 1.25fr 1fr; align-items: center; } }
+@media (prefers-reduced-motion: reduce) { * { animation-duration: .01s !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="bar"><a href="../../../list/">← 사건 목록</a><ol id="prog" aria-hidden="true"><li></li><li></li><li></li></ol></header>
+<main id="m" aria-live="polite"></main>
+<aside class="spine" aria-hidden="true"><span>3분 사건</span><small>첫째</small></aside>
+<script>
+(function () {
+  'use strict';
+  /* ════════ 사건 데이터 ════════ */
+  var IMG = '../../img/';
+  var CASE = {
+    n: 1, name: '5분 늦은 시계', hook: '시계는 5분 늦었고,\n한 사람은 거짓말을 했다.', url: 'https://swbins.github.io/hangyeoul/play/3min/1/',
+    intro: '눈 오는 저녁, 한겨울 사진관. 카운터에는 30년 만에 찾은 결혼식 필름 한 통이 놓여 있었다. 그런데 정전이 되었다가 불이 다시 켜진 순간, 필름이 사라졌다. 그 뒤로 나간 사람은 없고, 네 사람의 주머니와 가방에서는 아무것도 나오지 않았다.',
+    diffs: [
+      { at: [640, 285, 58], t: '필름 통', d: '카운터 위에 있던 필름이 없다.' },
+      { at: [400, 118, 72], t: '벽시계', d: '조금 기울었다. 그리고 사진은 8시에 찍었는데 바늘은 7시 55분이다.' },
+      { at: [400, 375, 74], t: '의자', d: '창가에 있던 의자가 벽 한가운데로 옮겨져 있다.' }
+    ],
+    facts: [['동네 알림', '저녁 7시 10분 정전, 7시 15분 복구.'], ['벽시계', '콘센트에 꽂아 쓰는 전기 시계. 7시 사진에선 시각이 맞았다.'], ['필름', '7시 10분까지 카운터에 있었다. 불이 켜진 7시 15분엔 없었다.']],
+    liar: 'gi',
+    people: [
+      { id: 'bun', n: '최분이', r: '필름 주인', img: 'w6/vendor6.webp', z: '150%', q: '깜깜해서 난로 옆에 가만히 앉아 있었어요. 고양이가 무릎에 올라오더라고요.', e: '유진의 7시 13분 사진에 고양이를 안은 모습이 찍혔다.', no: '7시 13분 사진에 난로 옆 분이 씨와 고양이가 찍혀 있어요. 말과 기록이 맞아요.' },
+      { id: 'gi', n: '윤기호', r: '옛 사진관 조수', img: 'w5/giseok5.webp', z: '150%', q: '꼼짝 않고 서 있었지요. 벽시계 야광 바늘만 보였는데, 7시 12분이더군요.', e: '그때 곁에 있던 사람은 없다.' },
+      { id: 'yu', n: '서유진', r: '단골 학생', img: 'w7/eunbyul.webp', z: '165%', q: '무서워서 휴대폰 불을 켜고 고양이를 찍었어요. 7시 13분이요.', e: '휴대폰에 7시 13분 사진이 있다.', no: '휴대폰에 7시 13분 사진이 그대로 있어요. 휴대폰 시계는 정전과 상관없죠.' },
+      { id: 'kang', n: '강현수', r: '택배 기사', img: 'w1/donghun.webp', z: '165%', q: '정전 전부터 문밖에서 통화 중이었어요. 불 켜지고 나서 들어왔고요.', e: '통화 기록 7시 8분부터 7시 17분까지.', no: '7시 8분부터 17분까지 통화 기록이 있고, 그동안 문밖에 있었어요.' }
+    ],
+    why: '벽시계는 전기 시계예요. 7시 10분에 전기가 나갔으니 바늘도 7시 10분에 멈춰 있었죠. 그래서 지금 5분 늦은 거고요. 정전 중에 「7시 12분」을 가리키는 벽시계는 볼 수 없어요.',
+    hide: { at: [400, 118, 72], ok: '기울어진 벽시계 뒤, 못에 걸린 필름 통이 나왔다.',
+      no: [[[640, 330, 130, 90], '카운터와 서랍은 이미 다 열어 봤다.'], [[290, 350, 60, 80], '난로 옆은 뜨겁다. 필름을 아는 사람이라면 여기엔 두지 않는다.'], [[400, 400, 60, 70], '의자에는 아무것도 없다. 그런데 왜 여기로 옮겼을까?'], [[135, 170, 90, 110], '창틀에 쌓인 눈이 그대로다. 아무도 손대지 않았다.'], [[650, 130, 110, 70], '액자는 조금도 움직이지 않았다.']],
+      other: '여기는 7시 사진과 똑같다.' },
+    story: ['「어두워서 시계를 봤다」는 말은, 의자를 딛고 시계 앞에 서 있던 이유를 미리 둘러댄 것이었다.',
+      '기호가 고개를 숙였다. <b>「30년 전 그 결혼식, 제가 조수였습니다. 필름을 잃어버리고는 빛이 들어가 다 망쳤다고 했지요. 오늘 그 필름이 나올 줄은….」</b>',
+      '분이는 한참 말이 없다가 필름을 한겨울에게 건넸다. <b>「그럼 같이 봅시다. 나는 그날 얼굴이 하나도 기억 안 나거든요.」</b>',
+      '그날 밤 암실에서 사진 한 장이 떠올랐다. 활짝 웃는 신부, 그리고 그 뒤에서 반사판을 들고 더 크게 웃는 젊은 조수.']
+  };
+
+  /* ════════ 그림 — 사진관 벽(코드로만 그림). now=false 7시, true 8시 ════════ */
+  function scene(now) {
+    function hand(a, l, w, c) { return '<path d="M0 6V-' + l + '" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" transform="rotate(' + a + ')"/>'; }
+    var ticks = '', i, boards = '';
+    for (i = 0; i < 12; i++) ticks += '<path d="M0-' + (i % 3 ? 37 : 34) + 'V-41" stroke="#3B2B20" stroke-width="' + (i % 3 ? 2 : 4) + '" transform="rotate(' + i * 30 + ')"/>';
+    for (i = 0; i < 9; i++) boards += '<path d="M' + (i * 110 - 60) + ' 520L' + (i * 90 + 40) + ' 412" stroke="#4A2F22" stroke-width="3"/>';
+    var clock = '<g transform="translate(400 118) rotate(' + (now ? 13 : 0) + ')"><circle r="52" cy="4" fill="#000" opacity=".25"/><circle r="51" fill="#6E4128"/><circle r="45" fill="#8E5A38"/><circle r="42" fill="#F7EBD0"/>' + ticks +
+      (now ? hand(237.5, 22, 6, '#5C8A5E') + hand(330, 34, 4, '#5C8A5E') : hand(210, 22, 6, '#5C8A5E') + hand(0, 34, 4, '#5C8A5E')) + '<circle r="4" fill="#3B2B20"/></g>';
+    var chair = '<g transform="translate(' + (now ? 400 : 128) + ' 0)"><ellipse cy="446" rx="52" ry="8" fill="#000" opacity=".28"/><path d="M-34 300V444M34 300V444M-26 384V436M26 384V436" stroke="#5B3524" stroke-width="8" stroke-linecap="round"/><path d="M-34 312H34M-34 336H34" stroke="#8A5437" stroke-width="9"/><path d="M-42 376H42L36 392H-36Z" fill="#A5683F"/></g>';
+    var film = '<g transform="translate(640 285)"><ellipse cy="17" rx="22" ry="5" fill="#000" opacity=".3"/><rect x="-16" y="-16" width="32" height="32" fill="#E2A93B"/><rect x="-16" y="-5" width="32" height="11" fill="#B5402E"/><ellipse cy="-16" rx="16" ry="5" fill="#3A3A3A"/><rect x="-5" y="-27" width="10" height="11" fill="#2A2A2A"/><path d="M16-12h15v24h-15z" fill="#4B3A35"/></g>';
+    return '<svg viewBox="0 0 800 520" role="img" aria-label="' + (now ? '저녁 8시의 사진관' : '저녁 7시의 사진관') + '"><defs><radialGradient id="l' + +now + '" cx=".52" cy=".1" r=".95"><stop offset="0" stop-color="#FFD891" stop-opacity=".5"/><stop offset=".55" stop-color="#E89A55" stop-opacity=".1"/><stop offset="1" stop-color="#1A1020" stop-opacity=".5"/></radialGradient></defs>' +
+      '<rect width="800" height="412" fill="#8C6A52"/><path d="' + Array.from({ length: 17 }, function (_, k) { return 'M' + (k * 50) + ' 0V300'; }).join('') + '" stroke="#9C785E" stroke-width="16"/><rect y="296" width="800" height="116" fill="#5E3E2E"/><path d="M0 298H800" stroke="#7D5540" stroke-width="8"/><path d="' + Array.from({ length: 11 }, function (_, k) { return 'M' + (k * 80 + 10) + ' 312h60v84h-60z'; }).join('') + '" fill="none" stroke="#4C3024" stroke-width="3"/>' +
+      '<rect y="412" width="800" height="108" fill="#6B4430"/>' + boards + '<path d="M170 452H560L600 506H130Z" fill="#7C3A34"/><path d="M186 460H546L574 498H156Z" fill="none" stroke="#D9A66A" stroke-width="3"/>' +
+      '<g><rect x="50" y="66" width="170" height="204" fill="#4A2F22"/><rect x="62" y="78" width="146" height="180" fill="#1F2F55"/><circle cx="168" cy="112" r="14" fill="#F3EBCB"/><path d="M62 222L100 188L134 220L168 192L208 226V258H62Z" fill="#33477A"/><path d="M62 244Q110 230 150 242T208 238V258H62Z" fill="#DCE6F5"/><g fill="#fff"><circle cx="84" cy="104" r="3"/><circle cx="112" cy="140" r="2.5"/><circle cx="146" cy="166" r="3"/><circle cx="188" cy="160" r="2.5"/><circle cx="92" cy="176" r="2.5"/><circle cx="130" cy="96" r="2"/></g><path d="M135 78V258M62 168H208" stroke="#4A2F22" stroke-width="8"/><rect x="42" y="262" width="186" height="13" fill="#6E4128"/><path d="M60 262Q80 252 110 258T170 256T212 262Z" fill="#EEF3FB"/></g>' +
+      '<path d="M400 168C400 210 452 214 452 262V330" fill="none" stroke="#2E211B" stroke-width="4"/><rect x="438" y="322" width="28" height="36" fill="#EADFC8"/><rect x="445" y="326" width="14" height="18" fill="#2E211B"/>' + clock +
+      '<g><rect x="556" y="72" width="84" height="106" fill="#3E281D"/><rect x="565" y="81" width="66" height="88" fill="#E8D6B4"/><circle cx="598" cy="112" r="13" fill="#8A6A4C"/><path d="M574 169Q576 130 598 130T622 169Z" fill="#8A6A4C"/><rect x="662" y="88" width="104" height="76" fill="#3E281D"/><rect x="670" y="96" width="88" height="60" fill="#D9C49C"/><path d="M670 156L698 118L720 142L736 126L758 156Z" fill="#83715A"/><circle cx="742" cy="110" r="6" fill="#F8EFD8"/></g>' +
+      '<g><rect x="279" y="0" width="22" height="298" fill="#2A2A2E"/><path d="M286 0V298" stroke="#4A4A50" stroke-width="4"/><ellipse cx="290" cy="440" rx="70" ry="10" fill="#000" opacity=".3"/><path d="M244 306H336L328 424H252Z" fill="#33333A"/><rect x="238" y="294" width="104" height="16" fill="#47474F"/><rect x="262" y="336" width="56" height="50" fill="#1C1513"/><path d="M270 386Q268 356 284 366Q286 342 298 362Q312 354 310 386Z" fill="#FF9A3C"/><path d="M280 386Q282 368 291 374Q300 366 302 386Z" fill="#FFE08A"/><path d="M256 424V442M324 424V442" stroke="#33333A" stroke-width="9"/></g>' +
+      (now ? '' : chair) +
+      '<g transform="translate(206 418)"><ellipse cy="22" rx="40" ry="6" fill="#000" opacity=".3"/><path d="M-34 20Q-40-14-6-14Q30-14 32 20Z" fill="#9B7A58"/><path d="M-20-10V12M-8-13V10M4-13V10" stroke="#54402F" stroke-width="5"/><circle cx="26" cy="-6" r="17" fill="#9B7A58"/><path d="M13-16L14-31L25-21ZM28-22L38-31L40-15Z" fill="#54402F"/><path d="M19-4q3 3 6 0M30-4q3 3 6 0" fill="none" stroke="#2A1F18" stroke-width="2.4"/><path d="M14 9Q26 16 40 8" stroke="#B5402E" stroke-width="5" fill="none"/><circle cx="27" cy="14" r="4" fill="#E8B84A"/><path d="M-32 14Q-58 18-50-4" fill="none" stroke="#9B7A58" stroke-width="10" stroke-linecap="round"/></g>' +
+      '<g><rect x="506" y="302" width="284" height="128" fill="#7A4A30"/><rect x="496" y="292" width="304" height="18" fill="#A5683F"/><path d="M524 328h116v42h-116zM656 328h116v42h-116zM524 380h116v40h-116zM656 380h116v40h-116z" fill="#6A3F29" stroke="#54301F" stroke-width="3"/><path d="M574 349h16M706 349h16M574 400h16M706 400h16" stroke="#E0B36A" stroke-width="6" stroke-linecap="round"/></g>' +
+      '<g transform="translate(556 264)"><rect x="-32" y="-18" width="64" height="46" fill="#26262B"/><rect x="-32" y="-18" width="64" height="12" fill="#B8B4AC"/><rect x="-12" y="-28" width="24" height="11" fill="#B8B4AC"/><circle cy="8" r="17" fill="#111"/><circle cy="8" r="10" fill="#33527A"/><circle cx="-4" cy="4" r="3" fill="#DCE9F7"/></g>' +
+      '<g transform="translate(738 292)"><path d="M-20-34H20L14 0H-14Z" fill="#B8603C"/><path d="M0-34Q-40-60-30-92Q-6-76 0-34Q4-84 30-100Q42-66 0-34Q-4-70-6-104Q16-84 0-34" fill="#4F7A4A"/></g>' +
+      (now ? chair : film) + '<rect width="800" height="520" fill="url(#l' + +now + ')" pointer-events="none"/><g class="mk"></g></svg>';
+  }
+
+  /* ════════ 짧은 엔진 ════════ */
+  var m = document.getElementById('m'), prog = document.getElementById('prog').children, t0 = 0, t1 = 0, miss = [0, 0], RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function count(k, t) { try { window.goatcounter.count({ path: '3min-' + CASE.n + '-' + k, title: '3분 사건 ' + CASE.n + ': ' + t, event: true }); } catch (e) {} }
+  function page(step, html) { for (var i = 0; i < 3; i++) prog[i].className = i < step ? 'on' : ''; m.innerHTML = html; window.scrollTo(0, 0); var h = m.querySelector('h1, h2'); if (h) { h.tabIndex = -1; h.style.outline = 'none'; h.focus({ preventScroll: true }); } }
+  function $(s) { return m.querySelector(s); }
+  function fig(now, tap) { return '<figure class="scene' + (tap ? ' tap' : '') + '">' + scene(now) + '<figcaption>' + (now ? '저녁 8:00' : '저녁 7:00') + '</figcaption></figure>'; }
+  function point(svg, e) { var r = svg.getBoundingClientRect(); return [(e.clientX - r.left) * 800 / r.width, (e.clientY - r.top) * 520 / r.height]; }
+  function mark(svg, x, y, r, bad) { svg.querySelector('.mk').insertAdjacentHTML('beforeend', bad ? '<path class="x" d="M' + (x - 14) + ' ' + (y - 14) + 'l28 28m0-28l-28 28"/>' : '<circle class="ring" cx="' + x + '" cy="' + y + '" r="' + r + '"/>'); }
+  function hit(a, p) { return Math.hypot(p[0] - a[0], p[1] - a[1]) <= a[2]; }
+  function say(t, ok) { var s = $('.say'); s.textContent = t; s.className = 'say' + (ok ? ' ok' : ''); s.hidden = false; s.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' }); }
+
+  function cover() {
+    page(0, '<div class="cover"><div><p class="k">3분 사건 · 받을 것 없음 · 무료</p><h1>' + CASE.hook.replace('\n', '<br>') + '</h1><p class="lead">' + CASE.intro + '</p><button type="button" class="btn" id="go">사진 두 장 보기<span>→</span></button></div>' + fig(false) + '</div>');
+    $('#go').onclick = function () { t0 = Date.now(); miss = [0, 0]; count('start', '시작'); step1(); };
+  }
+  function step1() {
+    var got = [];
+    page(1, '<p class="k">1 / 3</p><h2>달라진 곳 세 군데를 찾으세요</h2><p class="lead">한겨울이 7시에 찍은 사진과 지금. <b>8시 사진</b>에서 누르세요.</p><div class="two">' + fig(false) + fig(true, true) + '</div><ul class="notes"></ul><button type="button" class="btn go" hidden>네 사람의 말 듣기<span>→</span></button>');
+    var svg = m.querySelectorAll('svg')[1];
+    function notes() { $('.notes').innerHTML = CASE.diffs.map(function (d, i) { return got.indexOf(i) >= 0 ? '<li><b>' + d.t + '</b>' + d.d + '</li>' : '<li class="q">아직 못 찾은 곳</li>'; }).join(''); }
+    notes();
+    svg.onclick = function (e) {
+      var p = point(svg, e), k = -1; CASE.diffs.forEach(function (d, i) { if (hit(d.at, p)) k = i; });
+      if (k < 0) { mark(svg, p[0], p[1], 0, true); return; }
+      if (got.indexOf(k) >= 0) return;
+      got.push(k); mark(svg, CASE.diffs[k].at[0], CASE.diffs[k].at[1], CASE.diffs[k].at[2] - 8); notes();
+      if (got.length === CASE.diffs.length) { var b = $('.go'); b.hidden = false; b.onclick = step2; b.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' }); }
+    };
+  }
+  function step2() {
+    page(2, '<p class="k">2 / 3</p><h2>거짓말을 한 사람은 누구일까요?</h2><div class="facts">' + CASE.facts.map(function (f) { return '<p><b>' + f[0] + '</b>' + f[1] + '</p>'; }).join('') + '<p><b>지금</b>벽시계가 5분 늦다.</p></div><div class="people">' +
+      CASE.people.map(function (p) { return '<button type="button" class="p" data-k="' + p.id + '"><span class="mug" style="--pic:url(' + IMG + p.img + ');--z:' + p.z + '"></span><span class="t"><strong>' + p.n + '</strong><small>' + p.r + '</small><q>「' + p.q + '」</q><em>' + p.e + '</em></span></button>'; }).join('') + '</div><p class="say" hidden></p><button type="button" class="btn go" hidden>필름 찾으러 가기<span>→</span></button>');
+    var done = false;
+    CASE.people.forEach(function (p) {
+      var b = m.querySelector('[data-k=' + p.id + ']');
+      b.onclick = function () {
+        if (done || b.classList.contains('no')) return;
+        if (p.id !== CASE.liar) { miss[0]++; b.classList.add('no'); say(p.no); return; }
+        done = true; m.querySelectorAll('.p').forEach(function (x) { if (x !== b) x.classList.add('no'); }); say(CASE.why, true); var g = $('.go'); g.hidden = false; g.onclick = step3; g.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' });
+      };
+    });
+  }
+  function step3() {
+    page(3, '<p class="k">3 / 3</p><h2>그럼 필름은 지금 어디에 있을까요?</h2><p class="lead">가진 사람도, 나간 사람도 없었다. 숨긴 곳을 누르세요.</p>' + fig(true, true) + '<p class="say" hidden></p><button type="button" class="btn go" hidden>어떻게 된 일일까<span>→</span></button>');
+    var svg = $('svg'), done = false;
+    svg.onclick = function (e) {
+      if (done) return; var p = point(svg, e), h = CASE.hide;
+      if (hit(h.at, p)) { done = true; t1 = Date.now(); mark(svg, h.at[0], h.at[1], h.at[2] - 8); say(h.ok, true); var g = $('.go'); g.hidden = false; g.onclick = end; g.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' }); return; }
+      miss[1]++; mark(svg, p[0], p[1], 0, true); var t = h.other; h.no.forEach(function (n) { var a = n[0]; if (Math.abs(p[0] - a[0]) <= a[2] && Math.abs(p[1] - a[1]) <= a[3]) t = n[1]; }); say(t);
+    };
+  }
+  function end() {
+    count('solved', '해결');
+    var s = Math.max(1, Math.round((t1 - t0) / 1000)), n = miss[0] + miss[1], time = (s >= 60 ? Math.floor(s / 60) + '분 ' : '') + s % 60 + '초';
+    var text = '3분 사건 「' + CASE.name + '」\n' + time + ' · ' + (n ? '헛짚음 ' + n + '번' : '한 번도 안 헛짚음') + '\n거짓말 ' + (miss[0] ? '□' : '■') + ' 숨긴 곳 ' + (miss[1] ? '□' : '■') + '\n' + CASE.hook.replace('\n', ' ') + '\n' + CASE.url;
+    page(3, '<p class="k">사건 해결</p><h2>30년 만에 나온 사진</h2><div class="story">' + CASE.story.map(function (x) { return '<p>' + x + '</p>'; }).join('') + '</div><div class="slip"><span class="k">결과 — 정답은 적히지 않아요</span><pre></pre><div class="row"><button type="button" class="btn" id="sh">친구에게 보내기</button><span class="k" id="msg" role="status"></span></div></div>' +
+      '<div class="next"><p class="lead">조금 더 긴 사건도 있어요. 눈 내린 산장에서 그림이 사라졌습니다.</p><div class="row"><a class="btn" href="../../">10분 사건 하러 가기<span>→</span></a><button type="button" class="btn ghost" id="again">처음부터 다시</button></div></div>');
+    $('pre').textContent = text; $('#again').onclick = cover;
+    function pick() { var r = document.createRange(); r.selectNodeContents($('pre')); var q = getSelection(); q.removeAllRanges(); q.addRange(r); $('#msg').textContent = '글을 골라 두었어요. 복사해서 보내 주세요.'; }
+    $('#sh').onclick = function () {
+      count('share', '공유');
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) { navigator.share({ text: text }).catch(function () {}); return; }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { $('#msg').textContent = '복사했어요. 붙여 넣어 보내세요.'; }, pick); else pick();
+    };
+  }
+  cover();
+})();
+</script>
+<script data-goatcounter="https://swbins.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
