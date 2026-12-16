@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>쉬어가기 — 심리테스트 · 오늘의 운세 · 타로</title>
-<meta name="description" content="일하다 잠깐 쉬어 가는 곳. 「나는 어떤 일 유형?」 「나의 회의 유형」 「점심 메뉴로 보는 일 스타일」 심리테스트 셋, 날마다 바뀌는 오늘의 운세, 타로 한 장·세 장.">
+<title>쉬어가기 — 심리테스트 · 오늘의 운세 · 타로 · 일 궁합</title>
+<meta name="description" content="일하다 잠깐 쉬어 가는 곳. 일 유형·회의 유형·점심 메뉴·답장 습관·퇴근 후 모드 심리테스트 다섯, 날마다 바뀌는 오늘의 운세, 타로, 고민 책장, 동료와 보는 일 궁합.">
 <link rel="canonical" href="https://swbins.github.io/rest/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="swbins">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="https://swbins.github.io/rest/">
 <meta property="og:title" content="쉬어가기 — 나는 어떤 일 유형?">
-<meta property="og:description" content="심리테스트 셋(일 유형·회의 유형·점심 메뉴), 날마다 바뀌는 오늘의 운세, 타로 한 장·세 장.">
+<meta property="og:description" content="심리테스트 다섯, 날마다 바뀌는 오늘의 운세, 타로, 고민 책장, 동료와 보는 일 궁합.">
 <meta property="og:image" content="https://swbins.github.io/rest/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../spine.css">
@@ -23,43 +23,41 @@ button { background: none; border: 0; cursor: pointer; }
 
 /* ── 첫 화면: 제목 | 그림 한 장 ── */
 .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(24px, 5vw, 56px); align-items: center;
-        padding: clamp(28px, 5vw, 56px) 0 clamp(32px, 5vw, 56px); }
+        padding: clamp(24px, 3.4vw, 40px) 0 clamp(24px, 3vw, 36px); }
 h1 { font-size: clamp(36px, 5.6vw, 64px); line-height: 1.12; }
 .sub { margin-top: 16px; color: var(--sub); font-size: 16px; max-width: 26em; word-break: keep-all; }
-.hero .go { margin-top: 24px; }
-.collage .main { width: 100%; height: auto; aspect-ratio: 1040 / 712; object-fit: cover; border: 1px solid var(--ink); background: var(--face); }
+.hero .go { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+/* 오늘 한 줄 — 들어오자마자 읽히는 것 하나 */
+.todayline { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 24px; align-items: center; background: var(--face); box-shadow: inset -4px 0 0 var(--edge);
+             padding: 16px 24px 17px 18px; margin-bottom: clamp(32px, 4vw, 48px); text-decoration: none; word-break: keep-all; transition: transform .15s, box-shadow .15s; }
+.todayline .d { font-size: 13px; color: var(--sub); }
+.todayline .s { font-size: 18px; font-weight: 700; letter-spacing: -.02em; line-height: 1.45; }
+.todayline .m { font-size: 13px; color: var(--sub); }
+.todayline .m b { color: var(--ink); }
+.todayline:active { transform: translateX(-6px); box-shadow: inset -10px 0 0 var(--edge); }
+@media (hover: hover) { .todayline:hover { transform: translateX(-6px); box-shadow: inset -10px 0 0 var(--edge); } }
+.collage .main { width: 100%; height: auto; aspect-ratio: 1040 / 600; object-fit: cover; border: 1px solid var(--ink); background: var(--face); }
 
 /* ── 놀이 목록: 카드 격자 대신 책장 줄 ── */
 .games-h { border-top: 3px solid var(--ink); display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0 4px; }
-.games-h h2 { font-size: 13px; color: var(--sub); letter-spacing: 0; }
+.games-h h2 { font-size: 22px; }
 .games-h span { font-size: 13px; color: var(--sub); }
-.games { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(20px, 3vw, 40px); margin-bottom: clamp(48px, 7vw, 80px); }
-.game { display: grid; grid-template-columns: 128px minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 18px; align-content: start;
+.games { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: clamp(20px, 2.6vw, 34px); margin-bottom: clamp(36px, 5vw, 56px); }
+.game { display: grid; grid-template-columns: 104px minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 16px; align-content: start;
         padding: 16px 0; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--ink); }
 .game figure { display: contents; }
 .game figure img, .game .cv { grid-column: 1; grid-row: 1 / span 3; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border: 1px solid var(--ink); background: var(--face); }
 .game .time { grid-column: 2; grid-row: 1; font-size: 12px; color: var(--sub); }
 .game .txt { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; }
-.game h3 { font-size: 21px; line-height: 1.25; margin: 2px 0 6px; }
+.game h3 { font-size: 19px; line-height: 1.25; margin: 2px 0 6px; }
 .game p { font-size: 14px; color: var(--sub); word-break: keep-all; flex: 1; }
 .game .start { align-self: flex-start; margin-top: 12px; font-size: 14px; padding: 7px 14px; }
 .game:active .start { transform: translateX(-6px); box-shadow: inset -10px 0 0 var(--edge); }
 @media (hover: hover) { .game:hover .start { transform: translateX(-6px); box-shadow: inset -10px 0 0 var(--edge); } .game:hover h3 { text-decoration: underline; text-underline-offset: 5px; } }
-/* 추리 게임은 한 줄을 통째로 크게 — 그림 넓게, 소품 없이 */
-.game.night { order: -1; grid-column: 1 / -1; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); grid-template-rows: auto auto 1fr; column-gap: clamp(20px, 3vw, 36px); padding: 20px 0 22px; }
-.game.night figure img { aspect-ratio: 1216 / 832; }
-.game.night .copy { grid-column: 2; grid-row: 2; font-size: 17px; font-weight: 700; line-height: 1.45; margin: 4px 0 8px; padding-left: 12px; border-left: 4px solid var(--edge); word-break: keep-all; }
-.game.night .txt { grid-row: 3; }
-.game.night p { flex: none; }
-.game.night h3 { font-size: clamp(22px, 2.4vw, 28px); }
-/* 그림 없는 테스트 표지 — 글자 하나만 */
-.game .cv { display: grid; place-items: center; }
-.game .cv b { font-size: clamp(26px, 3vw, 34px); letter-spacing: .02em; }
-
 /* ── 놀이 한 판(한 번에 하나) ── */
 .back { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--sub); padding: 18px 0 4px; text-decoration: none; }
 .back:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
-.play { padding-bottom: clamp(44px, 7vw, 80px); }
+.play { padding-bottom: clamp(44px, 7vw, 80px); scroll-margin-top: 240px; }   /* 주소로 바로 열어도 맨 위부터 보이게 */
 .play:not([hidden]), main:not([hidden]) { animation: slidein .32s cubic-bezier(.2, .8, .2, 1) both; }
 .p-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; padding: 12px 0 18px; margin-bottom: 22px; border-bottom: 1px solid var(--line); }
 .p-head img { width: 76px; height: 76px; object-fit: cover; border: 1px solid var(--ink); }
@@ -97,13 +95,13 @@ h1 { font-size: clamp(36px, 5.6vw, 64px); line-height: 1.12; }
 .opts .k { width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid var(--ink); font-weight: 700; font-size: 13px; }
 .opts button.on, .opts button.picked { background: var(--face); }
 .opts button.on .k, .opts button.picked .k { background: var(--spine); color: var(--on-spine); border-color: var(--spine); }
-.q-foot { display: flex; justify-content: space-between; margin-top: 14px; min-height: 24px; }
+.q-foot { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: center; margin-top: 14px; min-height: 24px; }
 
 .reveal { max-width: 760px; padding: 56px 0; }
 .reveal p { font-size: 14px; color: var(--sub); }
 .reveal .spin { font-weight: 700; letter-spacing: -0.03em; font-size: clamp(24px, 3.6vw, 36px); margin-top: 8px; min-height: 1.4em; color: var(--ink); }
 
-.result { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(22px, 4vw, 44px); align-items: center; }
+.result { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(22px, 4vw, 44px); align-items: start; }
 .result.pop .res-art { animation: txtin .4s ease-out both; }
 .result.pop .res-txt { animation: txtin .45s .15s ease-out both; }
 .res-art { position: relative; }
@@ -122,7 +120,35 @@ h1 { font-size: clamp(36px, 5.6vw, 64px); line-height: 1.12; }
 .res-more { margin-top: 10px; font-size: 13px; color: var(--sub); word-break: keep-all; }
 .res-more a { color: var(--ink); text-underline-offset: 3px; }
 
+.mix { margin-top: 18px; }
+.mix h3, .wk h3, .zo h3 { font-size: 15px; margin-bottom: 6px; }
+.mix .mx { display: grid; grid-template-columns: minmax(0, 1fr) 34% 2.6em; gap: 10px; align-items: center; padding: 5px 0; font-size: 14px; word-break: keep-all; line-height: 1.4; }
+.mix .mx i { display: block; height: 8px; background: var(--face); }
+.mix .mx i u { display: block; height: 100%; background: var(--sub); }
+.mix .mx.top { font-weight: 700; } .mix .mx.top i u { background: var(--ink); }
+.mix .mx em { font-style: normal; text-align: right; font-size: 13px; color: var(--sub); font-variant-numeric: tabular-nums; }
+.fold { margin-top: 18px; }
+.fold summary { cursor: pointer; padding: 9px 14px 10px; background: var(--face); box-shadow: inset -4px 0 0 var(--edge); width: fit-content; font-size: 14px; padding-right: 20px; }
+.fold dl { margin-top: 8px; } .fold dt { font-weight: 700; padding-top: 10px; border-top: 1px solid var(--line); margin-top: 10px; } .fold dd { font-size: 14px; color: var(--sub); word-break: keep-all; }
+
 /* ── 오늘의 운세 ── */
+.wk { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 16px; }
+.wk ol { list-style: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; max-width: 460px; }
+.wk li { text-align: center; font-size: 13px; color: var(--sub); }
+.wk li i { display: flex; align-items: flex-end; height: 64px; margin-bottom: 5px; background: linear-gradient(var(--line), var(--line)) bottom / 100% 1px no-repeat; }
+.wk li i u { display: block; width: 100%; background: var(--b3); }
+.wk li.now { color: var(--ink); font-weight: 700; } .wk li.now u { background: var(--spine); }
+[data-theme="dark"] .wk li.now u { background: var(--ink); }
+.wk p { font-size: 14px; margin-top: 10px; word-break: keep-all; }
+.zo { margin-top: 36px; border-top: 3px solid var(--ink); padding-top: 14px; }
+.zo h3 { font-size: 20px; margin-bottom: 2px; }
+.zo ol { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: column; grid-template-rows: repeat(6, auto); column-gap: 32px; margin-top: 10px; }
+.zo li { display: grid; grid-template-columns: 1.7em minmax(0, 1fr); gap: 0 10px; padding: 10px 0; border-top: 1px solid var(--line); word-break: keep-all; }
+.zo li > b { font-size: 20px; line-height: 1.3; text-align: right; font-variant-numeric: tabular-nums; color: var(--sub); }
+.zo li:nth-child(-n+3) > b { color: var(--ink); }
+.zo .zn { font-weight: 700; } .zo .zn small { font-size: 12px; color: var(--sub); margin-left: 6px; }
+.zo li p { font-size: 14px; color: var(--sub); }
+.zo li.me { background: var(--face); box-shadow: inset 4px 0 0 var(--edge); }
 .fort { max-width: 820px; }
 .slip { background: var(--face2); border-top: 3px solid var(--ink); padding: clamp(20px, 3.5vw, 34px); }
 .slip.pop { animation: txtin .4s ease-out both; }
@@ -157,7 +183,7 @@ h1 { font-size: clamp(36px, 5.6vw, 64px); line-height: 1.12; }
 /* ── 타로 ── */
 .tarot { max-width: 920px; }
 .t-ask { font-weight: 700; letter-spacing: -0.03em; font-size: clamp(20px, 2.6vw, 25px); margin-bottom: 12px; }
-.t-cats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.t-cats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
 .t-cats button { text-align: left; padding: 14px 16px; background: var(--face); box-shadow: inset -4px 0 0 var(--edge); transition: transform .15s, box-shadow .15s; }
 .t-cats button:active { transform: translateX(-6px); box-shadow: inset -10px 0 0 var(--edge); }
 @media (hover: hover) { .t-cats button:hover { transform: translateX(-6px); box-shadow: inset -10px 0 0 var(--edge); } }
@@ -186,6 +212,11 @@ h1 { font-size: clamp(36px, 5.6vw, 64px); line-height: 1.12; }
 .t-name { font-weight: 700; letter-spacing: -0.03em; font-size: clamp(28px, 4.2vw, 42px); line-height: 1.15; margin: 8px 0 2px; }
 .t-en { font-size: 12px; color: var(--sub); letter-spacing: .04em; }
 .t-mean { font-size: 16px; margin-top: 12px; word-break: keep-all; }
+.dex { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; margin-top: 12px; }
+.dex > div { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
+.dex img, .dex .tface { width: 78px; aspect-ratio: 832 / 1216; object-fit: cover; border: 1px solid var(--ink); }
+.dex b { font-size: 17px; } .dex small { display: block; font-size: 12px; color: var(--sub); margin-bottom: 4px; }
+.dex p { font-size: 14px; word-break: keep-all; line-height: 1.55; } .dex p + p { color: var(--sub); margin-top: 3px; }
 /* 한 장 / 세 장 고르기 */
 .t-mode { display: flex; flex-wrap: wrap; gap: 0; margin-bottom: 24px; border: 1px solid var(--ink); }
 .t-mode button { flex: 1 1 220px; text-align: left; padding: 11px 16px; background: transparent; transition: background-color .15s; }
@@ -227,25 +258,74 @@ h1 { font-size: clamp(36px, 5.6vw, 64px); line-height: 1.12; }
 .t-res3.pop .t3-col:nth-child(2) { animation-delay: .1s; }
 .t-res3.pop .t3-col:nth-child(3) { animation-delay: .2s; }
 
+/* ── 고민 책장 ── */
+.bk-wrap { max-width: 760px; }
+.bk-shelf { display: flex; align-items: flex-end; justify-content: center; gap: 6px; height: 320px; padding: 26px 10px 0; border-bottom: 6px solid var(--ink); background: var(--face2); margin-top: 16px; }
+.bk { flex: 0 1 72px; min-width: 0; display: flex; justify-content: center; padding: 16px 0; transition: transform .35s cubic-bezier(.2, .8, .2, 1), opacity .3s; }
+.bk span { writing-mode: vertical-rl; text-orientation: upright; font-family: "Sunflower", var(--font); font-size: 20px; letter-spacing: .1em; white-space: nowrap; }
+@media (hover: hover) { .bk:hover { transform: translateY(-18px); } }
+.bk:focus-visible { transform: translateY(-18px); outline-offset: -4px; }
+.bk-shelf.done .bk:not(.out) { opacity: .3; }
+.bk.out { transform: translateY(-26px) !important; }
+.bk-open { display: grid; grid-template-columns: 64px minmax(0, 1fr); background: var(--face2); border: 1px solid var(--ink); min-height: 300px; }
+.bk-side { display: flex; justify-content: center; padding: 22px 0; writing-mode: vertical-rl; text-orientation: upright; font-family: "Sunflower", var(--font); font-size: 19px; letter-spacing: .1em; align-items: center; }
+.bk-page { display: flex; flex-direction: column; justify-content: center; padding: clamp(22px, 5vw, 48px); }
+.bk-page .ln { font-size: clamp(22px, 3.4vw, 32px); font-weight: 700; letter-spacing: -.03em; line-height: 1.5; word-break: keep-all; margin-top: 10px; }
+#b-res.pop .bk-page { animation: txtin .45s .1s ease-out both; }
+
+/* ── 일 궁합 ── */
+.match { max-width: 860px; }
+.m-h { font-size: 17px; margin: 20px 0 8px; }
+.m-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.m-row button { text-align: left; padding: 11px 12px 12px; background: var(--face); box-shadow: inset -4px 0 0 var(--edge); word-break: keep-all; transition: background-color .15s; }
+.m-row b { display: block; font-size: 16px; }
+.m-row span { display: block; font-size: 12px; color: var(--sub); line-height: 1.45; }
+.m-row button[aria-pressed="true"] { background: var(--spine); color: var(--on-spine); box-shadow: inset -4px 0 0 var(--ink); }
+.m-row button[aria-pressed="true"] span { color: inherit; opacity: .8; }
+.m-res { margin-top: 26px; background: var(--face2); border-top: 3px solid var(--ink); padding: clamp(20px, 3.5vw, 34px); }
+.m-res.pop { animation: txtin .4s ease-out both; }
+.m-sc { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--sub); margin-bottom: 12px; }
+
+/* ── 놀이 아래 「다음엔 이거」 ── */
+.next { border-top: 3px solid var(--ink); margin-bottom: 48px; }
+.next h2 { font-size: 13px; color: var(--sub); letter-spacing: 0; padding: 12px 0 10px; }
+#next-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+#next-list a { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 12px 18px 13px 14px; background: var(--face); box-shadow: inset -4px 0 0 var(--edge); text-decoration: none; word-break: keep-all; transition: transform .15s, box-shadow .15s; }
+#next-list span { font-size: 13px; color: var(--sub); white-space: nowrap; }
+@media (hover: hover) { #next-list a:hover { transform: translateX(-6px); box-shadow: inset -10px 0 0 var(--edge); } }
+.keys { font-size: 13px; color: var(--sub); }
+@media (hover: none) { .keys { display: none; } }
+
 @media (max-width: 1100px) {
   .top nav { gap: 14px; }
+  .games { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 860px) {
   .hero { grid-template-columns: minmax(0, 1fr); }
-  .games { grid-template-columns: minmax(0, 1fr); }
-  .game.night { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
-  .game.night figure img { grid-row: 1; margin-bottom: 12px; }
-  .game.night .time { grid-column: 1; grid-row: 2; }
-  .game.night .copy { grid-column: 1; grid-row: 3; }
-  .game.night .txt { grid-column: 1; grid-row: 4; }
+  .todayline { grid-template-columns: minmax(0, 1fr); }
+  #next-list { grid-template-columns: minmax(0, 1fr); }
+  .m-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .result, .t-res { grid-template-columns: minmax(0, 1fr); }
   .t-cats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .t-cats button:last-child { grid-column: 1 / -1; }
   .res-seal { aspect-ratio: 16 / 10; }
   .res-seal b { width: auto; height: 56%; }
 }
 @media (max-width: 600px) {
-  .game { grid-template-columns: 84px minmax(0, 1fr); column-gap: 14px; }
-  .game h3 { font-size: 19px; }
+  .games { grid-template-columns: minmax(0, 1fr); }
+  .game { grid-template-columns: 76px minmax(0, 1fr); column-gap: 14px; padding: 13px 0; }
+  .game h3 { font-size: 18px; margin-bottom: 3px; }
+  .game .start { display: none; }               /* 줄 전체가 눌리니 단추는 뺀다 */
+  .hero .go .btn { flex: 1 1 auto; text-align: center; padding: 13px 16px; }
+  .collage { display: none; }                    /* 폰에서는 놀이가 먼저 보이게 */
+  .todayline .s { font-size: 17px; }
+  .m-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bk-shelf { height: 270px; gap: 4px; padding: 24px 6px 0; } .bk { padding: 12px 0; } .bk span { font-size: 17px; letter-spacing: .04em; }
+  .bk-open { grid-template-columns: 46px minmax(0, 1fr); min-height: 250px; } .bk-side { font-size: 16px; }
+  .zo ol { grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; grid-template-rows: none; }
+  .dex { grid-template-columns: minmax(0, 1fr); }
+  .mix .mx { grid-template-columns: minmax(0, 1fr) 26% 2.4em; }
+  .acts .btn, .acts .link, .acts .ghost { min-height: 44px; }
   .p-head img, .p-glyph { width: 60px; height: 60px; }
   .p-glyph { font-size: 18px; }
   .opts button { font-size: 15px; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; }
@@ -266,7 +346,7 @@ h1 { font-size: clamp(36px, 5.6vw, 64px); line-height: 1.12; }
   .t3-name { margin-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tc:hover, .opts button:hover, .t-cats button:hover, .game:hover .start { transform: none !important; }
+  .bk:hover, .bk.out, .todayline:hover, #next-list a:hover, .tc:hover, .opts button:hover, .t-cats button:hover, .game:hover .start { transform: none !important; }
 }
 </style>
 </head>
@@ -276,7 +356,7 @@ h1 { font-size: clamp(36px, 5.6vw, 64px); line-height: 1.12; }
   <header class="top">
     <a class="brand" href="../">swbins</a>
     <div class="right">
-      <nav aria-label="놀이"><a href="#test">심리테스트</a><a href="#fortune">오늘의 운세</a><a href="#tarot">타로</a><a href="../">앱</a></nav>
+      <nav aria-label="놀이"><a href="#fortune">오늘의 운세</a><a href="#tarot">타로</a><a href="#book">고민 책장</a><a href="#match">일 궁합</a><a href="#test">심리테스트</a><a href="../">앱·게임</a></nav>
       <div class="theme" role="group" aria-label="화면 밝기"><button type="button" data-theme-btn="auto">자동</button><button type="button" data-theme-btn="light">밝게</button><button type="button" data-theme-btn="dark">어둡게</button></div>
     </div>
   </header>
@@ -295,31 +375,56 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
       <div>
         <p class="kicker">쉬어가기 · 가입·저장 없음</p>
         <h1>일하다 잠깐,<br><em>쉬어가기</em></h1>
-        <p class="sub">하나에 1~3분이면 끝나는 놀이 일곱 개. 고른 답은 어디에도 남지 않고, 창을 닫으면 그걸로 끝입니다.</p>
-        <a class="btn main go" href="#test">테스트부터 해 보기</a>
+        <p class="sub">하나에 1~2분이면 끝나는 놀이 아홉 개. 고른 답은 어디에도 남지 않고, 창을 닫으면 그걸로 끝입니다.</p>
+        <div class="go"><button type="button" class="btn main" id="h-any">아무거나 하나 골라 줘</button><a class="btn" href="#tests">테스트 고르기</a></div>
       </div>
       <div class="collage" aria-hidden="true">
         <img class="main" src="assets/hero.webp" alt="" width="1040" height="712" fetchpriority="high">
       </div>
     </section>
 
-    <div class="games-h"><h2>오늘의 놀이</h2><span>다섯 개 · 아무거나 먼저</span></div>
-    <section class="games" aria-label="놀이 다섯 개">
+    <a class="todayline" href="#fortune">
+      <span class="d" id="h-date"></span><span class="s" id="h-sum"></span>
+      <span class="m">행운의 점심 <b id="h-menu"></b> · 물건 <b id="h-item"></b></span>
+    </a>
+
+    <div class="games-h"><h2>하나 뽑기</h2><span>30초~1분</span></div>
+    <section class="games" aria-label="하나 뽑기 — 운세, 타로, 고민 책장">
+      <a class="game" href="#fortune">
+        <figure><img src="assets/cover-fortune.webp" alt="종이를 접고 오려 만든 쪽지와 달력" width="640" height="640" loading="lazy"><span class="time">30초 · 매일 바뀜</span></figure>
+        <div class="txt"><h3>오늘의 운세</h3><p>일·돈·사람·퇴근운에 이번 주 흐름, 열두 띠 순위까지. 매일 바뀌어요.</p><span class="btn start">운세 보기</span></div>
+      </a>
+      <a class="game" href="#tarot">
+        <figure><img src="assets/cover-tarot.webp" alt="엎어 둔 타로 카드를 한 장 뒤집는 손" width="640" height="640" loading="lazy"><span class="time">1분 · 한 장 또는 세 장</span></figure>
+        <div class="txt"><h3>타로</h3><p>일·돈·사람·사랑 고민에 한 장, 또는 과거·현재·미래 세 장.</p><span class="btn start">카드 뽑기</span></div>
+      </a>
+      <a class="game" href="#book">
+        <figure><img src="assets/cover-book.svg" alt="책장에서 반쯤 뽑혀 나온 파란 책" width="640" height="640" loading="lazy"><span class="time">30초 · 책 일곱 권</span></figure>
+        <div class="txt"><h3>고민 책장</h3><p>고민 하나를 떠올리고 책 한 권을 뽑으면, 펼친 쪽에 한 줄이 적혀 있어요.</p><span class="btn start">책 뽑기</span></div>
+      </a>
+    </section>
+
+    <div class="games-h" id="tests"><h2>나는 어떤 사람</h2><span>질문 8~9개, 2분</span></div>
+    <section class="games" aria-label="심리테스트 다섯과 일 궁합">
       <a class="game" href="#test">
         <figure><img src="assets/cover-test.webp" alt="돋보기 속 다른 내 모습" width="640" height="640" loading="lazy"><span class="time">2분 · 질문 9개</span></figure>
         <div class="txt"><h3>나는 어떤 일 유형?</h3><p>회사·집에서 흔히 겪는 장면 아홉 개. 제일 나 같은 걸 고르면 됩니다.</p><span class="btn start">시작</span></div>
       </a>
-      <a class="game" href="#fortune">
-        <figure><img src="assets/cover-fortune.webp" alt="책상 위 운세 쪽지와 달력" width="640" height="640" loading="lazy"><span class="time">30초 · 매일 바뀜</span></figure>
-        <div class="txt"><h3>오늘의 운세</h3><p>일운·금전운·대인운·퇴근운에 행운의 숫자, 점심 메뉴까지. 내일 오면 또 바뀌어요.</p><span class="btn start">오늘 운세 보기</span></div>
+      <a class="game" href="#match">
+        <figure><img src="assets/cover-match.svg" alt="마주 보고 김이 오르는 머그잔 두 개" width="640" height="640" loading="lazy"><span class="time">1분 · 동료와 둘이서</span></figure>
+        <div class="txt"><h3>일 궁합</h3><p>내 일 유형과 동료의 일 유형을 맞춰 봐요. 주소를 보내면 상대도 바로.</p><span class="btn start">맞춰 보기</span></div>
       </a>
-      <a class="game" href="#tarot">
-        <figure><img src="assets/cover-tarot.webp" alt="엎어 둔 타로 카드를 한 장 뒤집는 손" width="640" height="640" loading="lazy"><span class="time">1분 · 한 장 또는 세 장</span></figure>
-        <div class="txt"><h3>타로</h3><p>메이저 카드 22장. 고민 하나에 한 장을 뽑거나, 과거·현재·미래 세 장을 펼쳐 보세요.</p><span class="btn start">카드 뽑기</span></div>
+      <a class="game" href="#reply">
+        <figure><img src="assets/cover-reply.svg" alt="말풍선 두 개와 보내기 단추" width="640" height="640" loading="lazy"><span class="time">2분 · 질문 8개</span></figure>
+        <div class="txt"><h3>답장 습관으로 보는 나</h3><p>3초 만에 「ㅇㅇ」인가요, 속으로만 이미 답했나요. 휴대폰 속 장면 여덟 개.</p><span class="btn start">시작</span></div>
+      </a>
+      <a class="game" href="#evening">
+        <figure><img src="assets/cover-evening.svg" alt="초승달 아래 불 켜진 창이 몇 개 남은 아파트" width="640" height="640" loading="lazy"><span class="time">2분 · 질문 8개</span></figure>
+        <div class="txt"><h3>퇴근 후 나의 모드</h3><p>침대까지 직진인가요, 여섯 시부터 시작인가요. 몸만 퇴근한 건 아닌지도.</p><span class="btn start">시작</span></div>
       </a>
       <a class="game" href="#meeting">
         <figure><img src="assets/cover-meeting.webp" alt="연필로 그린 회의실, 둥근 탁자 위 공책과 커피잔" width="640" height="640" loading="lazy"><span class="time">2분 · 질문 9개</span></figure>
-        <div class="txt"><h3>나의 회의 유형</h3><p>정적을 못 참는 쪽인가요, 회의록을 혼자 다 쓰는 쪽인가요. 회의실 장면 아홉 개.</p><span class="btn start">시작</span></div>
+        <div class="txt"><h3>나의 회의 유형</h3><p>정적을 못 참는 쪽인가요, 회의록을 혼자 다 쓰는 쪽인가요.</p><span class="btn start">시작</span></div>
       </a>
       <a class="game" href="#lunch">
         <figure><img src="assets/cover-lunch.webp" alt="찰흙으로 빚은 점심 식판, 밥과 국과 반찬" width="640" height="640" loading="lazy"><span class="time">2분 · 질문 8개</span></figure>
@@ -344,7 +449,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
         <p class="q-text" id="q-text"></p>
         <div class="opts" id="q-opts"></div>
       </div>
-      <div class="q-foot"><button type="button" class="ghost" id="q-back" hidden>← 이전 질문</button></div>
+      <div class="q-foot"><button type="button" class="ghost" id="q-back" hidden>← 이전 질문</button><span class="keys">키보드 숫자로도 골라져요</span></div>
     </div>
     <div id="reveal" class="reveal" hidden aria-live="polite"><p>결과를 여는 중</p><p class="spin" id="spin"></p></div>
     <div id="result" class="result" hidden>
@@ -358,6 +463,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
         <p class="res-name" id="r-name"></p>
         <p class="res-desc" id="r-desc"></p>
         <p class="res-tip" id="r-tip"></p>
+        <div class="mix" id="r-mix" hidden><h3>내 안의 비율</h3><div id="r-mixrows"></div><p class="fine" id="r-second"></p></div>
         <div class="acts">
           <button type="button" class="btn" id="r-save">그림으로 저장</button>
           <button type="button" class="link" id="r-share">결과 공유하기</button>
@@ -366,6 +472,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
         <p class="toast" id="r-toast" role="status" aria-live="polite"></p>
         <p class="applink" id="r-app"></p>
         <p class="res-more" id="r-more"></p>
+        <details class="fold" id="r-all"><summary>다섯 유형 모두 보기</summary><dl id="r-alllist"></dl></details>
       </div>
     </div>
   </section>
@@ -384,6 +491,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
         <div class="f-rows" id="f-rows"></div>
         <div class="f-lucky" id="f-lucky"></div>
         <p class="f-todo" id="f-todo"></p>
+        <div class="wk"><h3>이번 주 흐름</h3><ol id="f-week"></ol><p id="f-weekt"></p></div>
         <p class="applink" id="f-app" hidden></p>
         <div class="acts">
           <button type="button" class="btn" id="f-save">그림으로 저장</button>
@@ -403,6 +511,13 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
         </div>
         <p class="fine">생년월일은 이 브라우저 안에서만 계산에 쓰고 어디로도 보내지 않습니다. 「기억하기」를 고를 때만 이 기기에 남겨요.</p>
       </form>
+      <section class="zo" aria-labelledby="zo-h">
+        <h3 id="zo-h">열두 띠 순위</h3>
+        <p class="fine" id="z-note"></p>
+        <ol id="z-list"></ol>
+        <div class="acts"><button type="button" class="link" id="z-share">띠 순위 공유하기</button></div>
+        <p class="toast" id="z-toast" role="status" aria-live="polite"></p>
+      </section>
     </div>
   </section>
 
@@ -424,8 +539,12 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
           <button type="button" data-cat="work"><b>일</b><span>회사·하는 일</span></button>
           <button type="button" data-cat="money"><b>돈</b><span>쓰고 모으는 일</span></button>
           <button type="button" data-cat="people"><b>사람</b><span>가족·친구·동료</span></button>
+          <button type="button" data-cat="love"><b>사랑</b><span>좋아하는 마음</span></button>
           <button type="button" data-cat="today"><b>오늘</b><span>그냥 오늘 하루</span></button>
         </div>
+        <details class="fold" id="t-dex"><summary>카드 22장 뜻 모아 보기</summary>
+          <div class="dex" id="t-dexlist"></div>
+        </details>
       </div>
       <div id="t-step2" class="t-pick" hidden>
         <p class="t-ask" id="t-q"></p>
@@ -463,6 +582,67 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     </div>
   </section>
 
+  <!-- 9. 고민 책장 -->
+  <section class="play" id="book" aria-labelledby="book-h" hidden>
+    <a class="back" href="#" data-back>← 놀이 목록</a>
+    <div class="p-head">
+      <img src="assets/cover-book.svg" alt="" width="640" height="640">
+      <div><span class="no">책 일곱 권 · 쉰여섯 줄</span><h2 id="book-h">고민 책장</h2><p>고민 하나를 속으로 떠올리세요. 적지 않아도 됩니다. 그다음 마음 가는 책을 한 권 뽑으면 펼친 쪽의 한 줄이 나와요.</p></div>
+    </div>
+    <div class="bk-wrap">
+      <div id="b-pick">
+        <p class="t-ask">떠올렸으면, 한 권 뽑아 보세요</p>
+        <div class="bk-shelf" id="b-shelf"></div>
+      </div>
+      <div id="b-res" hidden>
+        <div class="bk-open"><div class="bk-side" id="b-side" aria-hidden="true"></div>
+          <div class="bk-page"><p class="res-from" id="b-from"></p><p class="ln" id="b-line"></p></div></div>
+        <div class="acts">
+          <button type="button" class="btn" id="b-save">그림으로 저장</button>
+          <button type="button" class="link" id="b-share">이 쪽 공유하기</button>
+          <button type="button" class="ghost" id="b-again">다른 책 뽑기</button>
+        </div>
+        <p class="toast" id="b-toast" role="status" aria-live="polite"></p>
+        <p class="fine">책도 쪽 번호도 지어낸 것이에요. 재미로 보세요.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. 일 궁합 -->
+  <section class="play" id="match" aria-labelledby="match-h" hidden>
+    <a class="back" href="#" data-back>← 놀이 목록</a>
+    <div class="p-head">
+      <img src="assets/cover-match.svg" alt="" width="640" height="640">
+      <div><span class="no">조합 열다섯 가지</span><h2 id="match-h">일 궁합</h2><p id="m-hint"></p></div>
+    </div>
+    <div class="match">
+      <h3 class="m-h" id="m-h1">나는</h3>
+      <div class="m-row" id="m-me" role="group" aria-labelledby="m-h1"></div>
+      <h3 class="m-h" id="m-h2">상대는</h3>
+      <div class="m-row" id="m-you" role="group" aria-labelledby="m-h2"></div>
+      <div class="acts"><a class="link" href="#test">내 유형을 모르면 2분 테스트</a><button type="button" class="link" id="m-invite" hidden>상대에게 직접 고르라고 보내기</button></div>
+      <p class="toast" id="m-toast0" role="status" aria-live="polite"></p>
+      <div class="m-res" id="m-res" hidden aria-live="polite">
+        <p class="res-from" id="m-from"></p>
+        <p class="res-name" id="m-name"></p>
+        <div class="m-sc">손발 맞는 정도 <span class="pips" id="m-pips" role="img"></span></div>
+        <p class="res-desc" id="m-desc"></p>
+        <p class="res-tip" id="m-tip"></p>
+        <div class="acts">
+          <button type="button" class="btn" id="m-save">그림으로 저장</button>
+          <button type="button" class="link" id="m-share">궁합 공유하기</button>
+          <button type="button" class="ghost" id="m-again">처음부터</button>
+        </div>
+        <p class="toast" id="m-toast" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <nav class="next" id="next" aria-labelledby="next-h" hidden>
+    <h2 id="next-h">다음엔 이거 어때요</h2>
+    <div id="next-list"></div>
+  </nav>
+
   <footer>
     <span>swbins · <a href="../">앱 소개</a> · <a href="https://github.com/swbins">GitHub</a></span>
     <span>고른 답·생년월일은 이 화면에서만 쓰이고 어디에도 보내지 않습니다.</span>
@@ -486,10 +666,11 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
   function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 
   /* ---------- 한 번에 놀이 하나 — 주소 해시로 ---------- */
-  var PLAYS = ['test', 'fortune', 'tarot'];
-  // 주소 해시 → 화면. 심리테스트 셋은 한 화면(#test)을 같이 쓴다
-  var HASH_SEC = { test: 'test', meeting: 'test', lunch: 'test', fortune: 'fortune', tarot: 'tarot' };
-  var TEST_OF = { test: 'work', meeting: 'meeting', lunch: 'lunch' };
+  var PLAYS = ['test', 'fortune', 'tarot', 'book', 'match'];
+  var TITLE = document.title;
+  // 주소 해시 → 화면. 심리테스트 다섯은 한 화면(#test)을 같이 쓴다
+  var HASH_SEC = { test: 'test', meeting: 'test', lunch: 'test', reply: 'test', evening: 'test', fortune: 'fortune', tarot: 'tarot', book: 'book', match: 'match' };
+  var TEST_OF = { test: 'work', meeting: 'meeting', lunch: 'lunch', reply: 'reply', evening: 'evening' };
   function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   var cameFromHome = false;
   function route() {
@@ -497,17 +678,23 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     var on = own(HASH_SEC, h) ? HASH_SEC[h] : '';
     if (on === 'test' && (!T || T.id !== TEST_OF[h])) {
       setTest(TEST_OF[h]);
-      if (location.search) { try { history.replaceState(null, '', location.pathname + '#' + h); } catch (e) {} }
     }
     $('home').hidden = !!on;
     PLAYS.forEach(function (k) { $(k).hidden = k !== on; });
     document.body.setAttribute('data-play', on);
+    $('next').hidden = !on;
+    if (on) { drawNext(h); document.title = $(on + '-h').textContent + ' — 쉬어가기'; } else document.title = TITLE;
+    // 일 유형을 방금 알아냈으면 궁합에 미리 골라 둔다
+    if (on === 'match' && !mMe && T && T.id === 'work' && shownKey && !sharedKey) { mMe = shownKey; drawMatch(); }
+    if (h === 'tests') { $('tests').scrollIntoView(); return; }
     if (on === 'fortune') count('rest-fortune-open', '쉬어가기: 오늘의 운세 열기');
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', function (e) {
     var prev = (e.oldURL.split('#')[1] || '');
-    cameFromHome = !own(HASH_SEC, prev);
+    cameFromHome = !own(HASH_SEC, prev) && e.oldURL.split('#')[0] === location.href.split('#')[0];
+    // 다른 놀이로 넘어갔으면 앞 놀이의 결과 주소(?r= 등)를 떼어 낸다
+    if (location.search && prev !== location.hash.slice(1)) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (err) {} }
     route();
   });
   // 결과 주소(?r= 등)로 바꾼 뒤 뒤로 가면 hashchange 가 안 올 수 있다
@@ -594,6 +781,15 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
       }
       y = iy + ih;
     }
+    if (o.spine) {             // 고민 책장 — 뽑은 책을 눕혀서
+      var bh = 150 * u, by = y + 70 * u;
+      ctx.fillStyle = o.spine.bg; ctx.fillRect(P, by, inner, bh);
+      ctx.fillStyle = o.spine.fg; ctx.fillRect(P + 36 * u, by, 5 * u, bh); ctx.fillRect(W - P - 41 * u, by, 5 * u, bh);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '700 ' + Math.round(56 * u) + 'px ' + HEAD;
+      ctx.fillText(o.spine.t, W / 2, by + bh / 2); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = '#2A3324'; ctx.fillRect(P, by + bh, inner, 8 * u);
+      y = by + bh + 40 * u;
+    }
     if (o.seal) {              // 그림 없는 테스트 — 점 무늬 바탕에 도장 한 글자
       var sh2 = Math.round(440 * u), sy = y + 28 * u, ss = 220 * u;
       ctx.save();
@@ -675,6 +871,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     c.width = 1080; c.height = 1350;
     var y = drawCard(c, opts), room = c.height - 92 - 60;   // 92 = 바깥 여백(P), 60 = 맨 아래 주소 줄 자리
     if (y > room) { c.height = Math.ceil(y + 92 + 70); drawCard(c, opts); }
+    else if (y < 1080 - 92 - 60) { c.height = 1080; drawCard(c, opts); }   // 글이 짧으면 정사각형으로
   }
   function saveCard(opts, name, toastEl, ev) {
     var c = $('card');
@@ -908,30 +1105,176 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
       ['「아무 데나 좋아요, 저는 조금 늦게 갈게요」', 'desk'] ] }
   ];
 
-  /* ---------- 심리테스트 셋 — 같은 엔진, 같은 화면 ---------- */
+  /* ---------- 7. 답장 습관으로 보는 나 ---------- */
+  var REPLY_TYPES = {
+    fast: { name: '읽자마자 답하는 번개형', mark: '번',
+      desc: '알림이 뜨면 손이 먼저 나가요. 상대는 편한데, 정작 내 일은 답장 사이사이에 끼워 하고 있습니다. 가끔 다 읽기도 전에 「넵」을 보내기도 하고요.',
+      tip: '오늘 할 일: 한 시간만 알림을 꺼 보기. 그 사이에 세상은 안 무너져요.' },
+    draft: { name: '세 번 고쳐 쓰는 퇴고형', mark: '고',
+      desc: '한 줄 보내는 데 5분. 물결표를 넣었다 뺐다, 마침표가 차가워 보여서 다시 지웁니다. 덕분에 당신 글에 상처받은 사람은 거의 없어요.',
+      tip: '오늘 할 일: 편한 사람에게 온 글 하나만 고치지 않고 바로 보내 보기.' },
+    later: { name: '마음속으로는 이미 답한 사람', mark: '속',
+      desc: '읽었고, 생각했고, 답도 정했어요. 보내지만 않았을 뿐. 사흘 뒤에 「헉 미안 이제 봤어」로 시작하는 글이 제일 많습니다.',
+      tip: '오늘 할 일: 밀린 글 하나에 「봤어요, 저녁에 답할게요」만 먼저 보내기.' },
+    emo: { name: '이모티콘으로 끝내는 사람', mark: '콘',
+      desc: '글자보다 그림이 빨라요. 고마움도 미안함도 퇴근도 다 그림 하나로 됩니다. 다만 중요한 약속까지 그림으로 답하면 상대가 한 번 더 물어봐요.',
+      tip: '오늘 할 일: 날짜와 시간이 든 글에는 그림 뒤에 글자도 한 줄 붙이기.' },
+    call: { name: '그냥 전화하는 사람', mark: '통',
+      desc: '열 번 주고받을 걸 1분 통화로 끝내요. 빠르고 오해도 없는데, 벨 소리에 놀라는 사람이 주변에 은근히 있습니다.',
+      tip: '오늘 할 일: 걸기 전에 「지금 통화 괜찮아요?」 한 줄 먼저.' }
+  };
+  var REPLY_QS = [
+    { q: '회의 중에 휴대폰이 짧게 울렸다.', a: [
+      ['책상 밑에서 이미 답하고 있다', 'fast'],
+      ['읽고, 회의 내내 뭐라고 쓸지 생각한다', 'draft'],
+      ['읽었다. 그리고 저녁까지 잊는다', 'later'],
+      ['고개 끄덕이는 그림 하나', 'emo'],
+      ['끝나자마자 복도로 나가서 건다', 'call'] ] },
+    { q: '「주말에 시간 돼?」 라고 왔다.', a: [
+      ['「ㅇㅇ 왜」 3초 만에', 'fast'],
+      ['무슨 일인지 짐작해 보고 문장을 만든다', 'draft'],
+      ['달력 보고 답해야지 했는데 일요일이 됐다', 'later'],
+      ['엄지 척 하나로 끝', 'emo'],
+      ['「여보세요, 주말에 뭐 하는데?」', 'call'] ] },
+    { q: '글이 길게 왔다. 열 줄쯤 된다.', a: [
+      ['두 줄 읽고 답부터 보낸다', 'fast'],
+      ['나도 열 줄로 맞춰 쓴다', 'draft'],
+      ['제대로 답하려고 아껴 둔다. 아직도 아껴 두는 중', 'later'],
+      ['그림 두 개. 하나는 좀 부족해 보여서', 'emo'],
+      ['길다. 전화로 하자', 'call'] ] },
+    { q: '보낸 글에 오타가 있다.', a: [
+      ['보낸 다음에 알았다. 늘 그렇다', 'fast'],
+      ['그럴 리 없다. 세 번 읽고 보냈다', 'draft'],
+      ['보낸 적이 없으니 오타도 없다', 'later'],
+      ['머리 긁적이는 그림으로 넘어간다', 'emo'],
+      ['오타 날 일이 없다. 말로 했으니까', 'call'] ] },
+    { q: '단톡방에 「이날 되는 사람?」 이 떴다.', a: [
+      ['첫 번째로 손든다', 'fast'],
+      ['남들이 어떻게 쓰나 보고 말투를 맞춘다', 'draft'],
+      ['다들 답한 줄 알았는데 나만 안 했다', 'later'],
+      ['손 드는 그림', 'emo'],
+      ['방장한테 전화해서 정해 버린다', 'call'] ] },
+    { q: '마음 상한 일이 있었다. 상대에게', a: [
+      ['바로 말한다. 그리고 10분 뒤에 후회한다', 'fast'],
+      ['메모장에 썼다 지웠다 하다가 세 줄만 보낸다', 'draft'],
+      ['속으로 다 풀고 나서 만난다. 상대는 모른다', 'later'],
+      ['한숨 쉬는 그림 하나. 눈치채 주길', 'emo'],
+      ['목소리로 얘기해야 풀린다', 'call'] ] },
+    { q: '내 대화방 목록에서 안 읽은 숫자는', a: [
+      ['0. 늘 0', 'fast'],
+      ['읽긴 다 읽었다. 쓰다 만 글이 몇 개 있을 뿐', 'draft'],
+      ['세 자리가 넘었다', 'later'],
+      ['적다. 그림 하나씩 던지고 다녔으니까', 'emo'],
+      ['모른다. 급하면 전화하겠지', 'call'] ] },
+    { q: '제일 반가운 답장은?', a: [
+      ['바로 오는 답장', 'fast'],
+      ['내가 물은 것에 하나하나 다 답한 글', 'draft'],
+      ['「천천히 답해도 돼」', 'later'],
+      ['내가 없는 새 그림', 'emo'],
+      ['「지금 전화해도 돼?」', 'call'] ] }
+  ];
+
+  /* ---------- 8. 퇴근 후 나의 모드 ---------- */
+  var EVE_TYPES = {
+    lie: { name: '현관에서 침대까지 직진형', mark: '눕',
+      desc: '신발 벗고 눕기까지 3분. 하루치 힘을 밖에서 다 쓰고 왔으니 당연해요. 씻는 걸 미루다 잠드는 날이 문제일 뿐입니다.',
+      tip: '오늘 할 일: 눕기 전에 씻기부터. 그다음엔 마음 놓고 누워 있어도 돼요.' },
+    out: { name: '퇴근이 하루의 시작인 사람', mark: '약',
+      desc: '여섯 시 이후에 목소리가 커져요. 약속이 힘을 빼앗는 게 아니라 채워 줍니다. 수요일쯤 지갑이 먼저 지치는 편이에요.',
+      tip: '오늘 할 일: 이번 주 저녁 하나는 일부러 비워 두기.' },
+    make: { name: '밤에만 나타나는 취미 장인', mark: '손',
+      desc: '낮에는 남의 일, 밤에는 내 일. 뜨개질이든 게임이든 공부든 손이 바빠야 하루를 산 것 같아요. 「한 판만 더」가 새벽 한 시를 부릅니다.',
+      tip: '오늘 할 일: 시작할 때 끝낼 시각을 먼저 적어 두기.' },
+    tidy: { name: '집을 돌려놓아야 쉬는 살림꾼', mark: '살',
+      desc: '설거지가 쌓여 있으면 앉아도 앉은 게 아니에요. 다 치우고 나서 마시는 물 한 잔이 하루의 마침표. 그런데 치우다 보면 잘 시간입니다.',
+      tip: '오늘 할 일: 하나만 치우고 앉기. 나머지는 내일의 나에게.' },
+    stay: { name: '몸만 퇴근한 사람', mark: '못',
+      desc: '밥 먹다가 「아, 그거」 하고 휴대폰을 듭니다. 책임감이 커서 그래요. 다만 머리는 퇴근 도장을 찍어 주지 않으면 계속 일을 해요.',
+      tip: '오늘 할 일: 떠오른 일은 종이에 적고 덮기. 적어 두면 머리가 놓아줘요.' }
+  };
+  var EVE_QS = [
+    { q: '퇴근길, 이어폰에서 나오는 것은?', a: [
+      ['아무것도. 귀도 쉬어야 한다', 'lie'],
+      ['「어디야? 나 지금 출발」', 'out'],
+      ['요즘 빠진 것 설명해 주는 영상', 'make'],
+      ['장 볼 목록을 속으로 외우느라 못 들었다', 'tidy'],
+      ['아까 그 회의가 자꾸 다시 들린다', 'stay'] ] },
+    { q: '집에 들어와서 제일 먼저', a: [
+      ['가방을 놓고, 나도 놓는다', 'lie'],
+      ['옷만 갈아입고 다시 나간다', 'out'],
+      ['어제 하다 만 것 앞에 앉는다', 'make'],
+      ['불 켜고, 창문 열고, 그릇부터', 'tidy'],
+      ['메일이 왔나 한 번만 본다', 'stay'] ] },
+    { q: '저녁밥은', a: [
+      ['누워서 시킬 수 있는 것', 'lie'],
+      ['누구랑 먹느냐가 먼저', 'out'],
+      ['한 손으로 먹을 수 있는 것. 다른 손이 바쁘다', 'make'],
+      ['냉장고에 있는 걸 먼저 써야 한다', 'tidy'],
+      ['먹다 보니 다 식어 있다. 답장하느라', 'stay'] ] },
+    { q: '밤 아홉 시. 나는', a: [
+      ['누운 자세를 세 번째 바꿨다', 'lie'],
+      ['「한 군데만 더 갈까?」', 'out'],
+      ['제일 잘되는 시간이다. 지금부터다', 'make'],
+      ['빨래를 널고 있다', 'tidy'],
+      ['내일 아침 할 일을 벌써 하고 있다', 'stay'] ] },
+    { q: '갑자기 저녁 약속이 취소됐다.', a: [
+      ['만세. 눕는다', 'lie'],
+      ['다른 사람을 찾는다', 'out'],
+      ['두 시간이 생겼다. 뭘 만들지', 'make'],
+      ['미뤄 둔 화장실 청소 날이다', 'tidy'],
+      ['그럼 회사에 좀 더 있다 갈까', 'stay'] ] },
+    { q: '잠들기 직전 머릿속', a: [
+      ['없다. 이미 잤다', 'lie'],
+      ['오늘 들은 웃긴 얘기', 'out'],
+      ['내일 이어서 할 부분', 'make'],
+      ['가스 잠갔나', 'tidy'],
+      ['그 메일에 첨부를 했나', 'stay'] ] },
+    { q: '「퇴근하고 뭐 해?」 라고 물으면', a: [
+      ['「아무것도 안 해」 진심이다', 'lie'],
+      ['「왜, 나올래?」', 'out'],
+      ['「요즘 하는 게 있는데」 하고 길어진다', 'make'],
+      ['「집안일」', 'tidy'],
+      ['「퇴근을… 하긴 했지」', 'stay'] ] },
+    { q: '한 시간이 공짜로 더 생긴다면', a: [
+      ['잔다', 'lie'],
+      ['보고 싶던 사람을 만난다', 'out'],
+      ['밤새우지 않고 하던 걸 끝낸다', 'make'],
+      ['옷장을 뒤집는다', 'tidy'],
+      ['밀린 일을… 아니, 진짜로 쉬어 보고 싶다', 'stay'] ] }
+  ];
+
+  /* ---------- 심리테스트 다섯 — 같은 엔진, 같은 화면 ---------- */
   var TESTS = {
     work: { hash: 'test', title: '나는 어떤 일 유형?', no: '질문 9개', cover: 'assets/cover-test.webp', img: true, file: '일유형',
       lead: '회사·집에서 흔히 겪는 장면 아홉 개. 제일 나 같은 걸 고르면 됩니다. 정답은 없고, 맞아도 틀려도 웃고 넘기면 돼요.',
       ev: 'rest-test', evt: { done: '쉬어가기: 일 유형 테스트 완료', save: '쉬어가기: 결과 그림 저장', share: '쉬어가기: 결과 공유' },
       types: TYPES, order: ORDER, qs: QS },
-    meeting: { hash: 'meeting', title: '나의 회의 유형', no: '질문 9개', glyph: '회의', file: '회의유형',
+    meeting: { hash: 'meeting', title: '나의 회의 유형', no: '질문 9개', cover: 'assets/cover-meeting.webp', file: '회의유형',
       lead: '회의실에서 흔히 보는 장면 아홉 개. 제일 나 같은 걸 고르면 됩니다. 어느 유형이든 회의에 한 명씩은 꼭 필요해요.',
       ev: 'rest-meeting', evt: { done: '쉬어가기: 회의 유형 테스트 완료', save: '쉬어가기: 회의 유형 그림 저장', share: '쉬어가기: 회의 유형 공유' },
       types: MEET_TYPES, order: ['talk', 'note', 'clock', 'quiet', 'yes'], qs: MEET_QS },
-    lunch: { hash: 'lunch', title: '점심 메뉴로 보는 일 스타일', no: '질문 8개', glyph: '점심', file: '점심유형',
+    lunch: { hash: 'lunch', title: '점심 메뉴로 보는 일 스타일', no: '질문 8개', cover: 'assets/cover-lunch.webp', file: '점심유형',
       lead: '점심 고르는 버릇이 일하는 버릇이랑 닮았다는 이야기가 있죠. 질문 여덟 개, 배고플 때 하면 더 정확합니다.',
       ev: 'rest-lunch', evt: { done: '쉬어가기: 점심 유형 테스트 완료', save: '쉬어가기: 점심 유형 그림 저장', share: '쉬어가기: 점심 유형 공유' },
-      types: LUNCH_TYPES, order: ['same', 'new', 'vote', 'quick', 'desk'], qs: LUNCH_QS }
+      types: LUNCH_TYPES, order: ['same', 'new', 'vote', 'quick', 'desk'], qs: LUNCH_QS },
+    reply: { hash: 'reply', title: '답장 습관으로 보는 나', no: '질문 8개', cover: 'assets/cover-reply.svg', file: '답장유형',
+      lead: '휴대폰 속에서 흔히 겪는 장면 여덟 개. 이렇게 하고 싶다 말고, 실제로 하는 쪽을 고르세요.',
+      ev: 'rest-reply', evt: { done: '쉬어가기: 답장 유형 테스트 완료', save: '쉬어가기: 답장 유형 그림 저장', share: '쉬어가기: 답장 유형 공유' },
+      types: REPLY_TYPES, order: ['fast', 'draft', 'later', 'emo', 'call'], qs: REPLY_QS },
+    evening: { hash: 'evening', title: '퇴근 후 나의 모드', no: '질문 8개', cover: 'assets/cover-evening.svg', file: '퇴근모드',
+      lead: '회사 문을 나선 뒤의 장면 여덟 개. 평일 저녁을 떠올리고 제일 나 같은 걸 고르세요.',
+      ev: 'rest-evening', evt: { done: '쉬어가기: 퇴근 후 모드 테스트 완료', save: '쉬어가기: 퇴근 후 모드 그림 저장', share: '쉬어가기: 퇴근 후 모드 공유' },
+      types: EVE_TYPES, order: ['lie', 'out', 'make', 'tidy', 'stay'], qs: EVE_QS }
   };
   Object.keys(TESTS).forEach(function (k) { TESTS[k].id = k; });
   // 공유 주소: 일 유형은 옛 주소 그대로 ?r=repeat, 나머지는 ?r=meeting-talk
   function rParam(key) { return T.id === 'work' ? key : T.id + '-' + key; }
 
-  var KEYS = 'ABCDE';
+  var KEYS = '12345', sharedKey = false, lastScore = null;
   var T = null, answers = [], cur = 0, busy = false, shownKey = null;
 
   function setTest(id) {
-    T = TESTS[id]; answers = []; cur = 0; busy = false; shownKey = null;
+    T = TESTS[id]; answers = []; cur = 0; busy = false; shownKey = null; lastScore = null;
     var cov = $('test-cover'), gl = $('test-glyph');
     if (T.cover) { cov.src = T.cover; cov.hidden = false; gl.hidden = true; }
     else { cov.hidden = true; gl.hidden = false; gl.textContent = T.glyph; }
@@ -982,7 +1325,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
       turn(function () { cur++; showQ(); busy = false; var f = $('q-opts').querySelector('button'); if (f) f.focus({ preventScroll: true }); });
       return;
     }
-    var score = {}, QL = T.qs;
+    var score = lastScore = {}, QL = T.qs;
     T.order.forEach(function (k) { score[k] = 0; });
     answers.forEach(function (ai, qi) { score[QL[qi].a[ai][1]]++; });
     // 동점이면 마지막 질문에서 고른 쪽이 이긴다(그것도 아니면 목록 순서)
@@ -994,6 +1337,12 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     count(T.ev + '-done', T.evt.done);
     setTimeout(function () { busy = false; reveal(best); }, RM ? 0 : 240);
   }
+  // 숫자 키로 고르기 — 질문 화면이 떠 있을 때만
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.altKey || e.metaKey || e.repeat || $('test').hidden || $('quiz').hidden || busy) return;
+    var b = /^[1-5]$/.test(e.key) && $('q-opts').children[+e.key - 1];
+    if (b) { e.preventDefault(); b.click(); }
+  });
   $('q-back').addEventListener('click', function () { if (cur > 0 && !busy) { cur--; showQ(); } });
 
   // 결과 공개 — 유형 이름이 잠깐 돌다가 멈춘다
@@ -1008,7 +1357,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
 
   function showResult(key, shared) {
     var t = T.types[key];
-    shownKey = key;
+    shownKey = key; sharedKey = !!shared;
     var img = $('r-img'), seal = $('r-seal');
     if (T.img) {
       img.src = 'assets/type-' + key + '.webp'; img.alt = t.name + ' 그림'; img.hidden = false; seal.hidden = true;
@@ -1043,13 +1392,29 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
         app.appendChild(document.createTextNode('앱이 딱히 필요 없는 분. 타로나 한 장 뽑고 가세요.'));
       }
     }
-    // 다른 테스트로 건너가는 길
-    var more = $('r-more'); more.innerHTML = '';
-    more.appendChild(document.createTextNode('다른 테스트도 있어요 — '));
-    Object.keys(TESTS).filter(function (k) { return k !== T.id; }).forEach(function (k, i) {
-      if (i) more.appendChild(document.createTextNode(' · '));
-      var l = document.createElement('a'); l.href = '#' + TESTS[k].hash; l.textContent = TESTS[k].title; more.appendChild(l);
+    // 답을 다 고른 사람에게만 — 유형마다 몇 번 골랐는지, 두 번째로 가까운 유형
+    $('r-mix').hidden = !!shared || !lastScore;
+    if (!$('r-mix').hidden) {
+      var all = T.qs.length, rank = T.order.filter(function (k) { return lastScore[k] > 0; }).sort(function (x, y) { return (y === key) - (x === key) || lastScore[y] - lastScore[x]; });
+      var mx = $('r-mixrows'); mx.innerHTML = '';
+      rank.forEach(function (k) {
+        var d = document.createElement('div'), n = document.createElement('span'), bar = document.createElement('i'), u = document.createElement('u'), e = document.createElement('em');
+        d.className = 'mx' + (k === key ? ' top' : ''); n.textContent = T.types[k].name; u.style.width = lastScore[k] / all * 100 + '%'; e.textContent = lastScore[k] + '/' + all;
+        bar.appendChild(u); d.appendChild(n); d.appendChild(bar); d.appendChild(e); mx.appendChild(d);
+      });
+      $('r-second').textContent = rank.length < 2 ? '모든 질문에서 한 유형만 골랐어요. 이 정도면 그냥 본인입니다.' :
+        lastScore[rank[1]] === lastScore[key] ? '「' + T.types[rank[1]].name + '」과 동점이라, 마지막 질문까지 보고 정했어요.' : '두 번째로 가까운 유형은 「' + T.types[rank[1]].name + '」.';
+    }
+    var al = $('r-alllist'); al.innerHTML = ''; $('r-all').open = false;
+    T.order.forEach(function (k) {
+      var dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = T.types[k].name; dd.textContent = T.types[k].desc; al.appendChild(dt); al.appendChild(dd);
     });
+    // 일 유형은 둘이서 맞춰 보는 궁합으로 이어진다
+    var more = $('r-more'); more.innerHTML = ''; more.hidden = T.id !== 'work' || !!shared;
+    if (!more.hidden) {
+      more.appendChild(document.createTextNode('동료도 유형을 안다면 — '));
+      var l = document.createElement('a'); l.href = '#match'; l.textContent = '둘의 일 궁합 보기'; more.appendChild(l);
+    }
     if (!shared) {
       try { history.replaceState(null, '', '?r=' + rParam(key) + '#' + T.hash); } catch (e) {}
       window.scrollTo(0, 0);
@@ -1197,6 +1562,48 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     f.hush = pickOf(R, HUSH);
     return f;
   }
+  // 이번 주(월~일) 흐름 — 같은 씨앗으로 이레를 미리 셈한다. 앞날은 높낮이만 보여 준다
+  function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function drawWeek(date, birth) {
+    var p = date.split('-'), base = new Date(+p[0], +p[1] - 1, +p[2]), off = (base.getDay() + 6) % 7, ol = $('f-week'), best = null; ol.innerHTML = '';
+    for (var i = 0; i < 7; i++) {
+      var d = ymd(new Date(+p[0], +p[1] - 1, +p[2] - off + i)), tot = fortuneOf(d, birth).rows.reduce(function (a, r) { return a + r.score; }, 0);
+      if (!best || tot > best.t) best = { t: tot, i: i };
+      var li = document.createElement('li'), bar = document.createElement('i'), u = document.createElement('u');
+      u.style.height = Math.round((tot - 2) / 18 * 100) + '%'; bar.appendChild(u); li.appendChild(bar); li.appendChild(document.createTextNode('월화수목금토일'[i]));
+      if (i === off) li.className = 'now'; li.setAttribute('aria-label', '월화수목금토일'[i] + '요일 20점 중 ' + tot + '점' + (i === off ? ', 이 날' : '')); ol.appendChild(li);
+    }
+    var day = '월화수목금토일'[best.i] + '요일';
+    $('f-weekt').textContent = best.i === off ? '이번 주에서 제일 좋은 날이 바로 ' + (date === today() ? '오늘' : '이날') + '이에요. 미뤄 둔 걸 꺼내 보세요.' :
+      best.i > off ? '제일 좋은 날은 ' + day + '. 중요한 일은 그날까지 아껴 둬도 좋아요.' : '제일 좋았던 날은 ' + day + '. 그날 한 일을 마무리하기 좋아요.';
+  }
+  var ZODIAC = ['쥐', '소', '호랑이', '토끼', '용', '뱀', '말', '양', '원숭이', '닭', '개', '돼지'];   // (해 - 4) % 12
+  var ZLINES = [
+    ['먼저 손든 사람에게 좋은 자리가 가는 날.', '어제 안 풀리던 게 앉자마자 풀려요.', '고른 것마다 잘 맞는 날. 점심도, 줄도.', '고맙다는 말을 세 번쯤 듣게 돼요.', '오래 기다린 답이 오늘 와요.', '말이 술술 나오는 날. 미뤄 둔 부탁을 꺼내 보세요.', '작게 시작한 일이 생각보다 커져요.', '옆 사람이 먼저 도와주는 날.'],
+    ['서두르지 않으면 다 제시간에 끝나요.', '평소 하던 대로가 제일 잘 먹히는 날.', '오전은 느리고 오후는 빨라요.', '듣기만 해도 반은 얻어 가는 날.', '새로 벌이기보다 하던 걸 닫기 좋아요.', '점심을 잘 고르면 순위가 한 칸 올라가요.', '한 번 더 확인하면 탈이 없는 날.', '조용히 있는 게 이기는 날이에요.'],
+    ['약속 시간은 10분 넉넉하게 잡으세요.', '급한 답장은 한 번 읽어 보고 보내기.', '남의 일까지 들지 마세요. 두 손이 모자라요.', '큰 결정은 내일 아침에 다시 보기.', '지갑보다 우산을 먼저 챙기는 날.', '말을 아끼면 반은 막아요.', '아래쪽이면 어때요. 내일은 올라갈 일만 남았어요.', '오늘은 일찍 눕는 사람이 이겨요.']
+  ];
+  var zTop = '';
+  function drawZodiac(date, birth) {
+    var R = seeded(hashStr('zodiac|' + date));
+    function mix(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(R() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+    var order = mix(ZODIAC.map(function (_, i) { return i; })), lines = ZLINES.map(mix), ol = $('z-list'), my = birth ? ((+birth.slice(0, 4) - 4) % 12 + 12) % 12 : -1;
+    ol.innerHTML = '';
+    order.forEach(function (z, i) {
+      var li = document.createElement('li'), n = document.createElement('b'), w = document.createElement('div'), nm = document.createElement('span'), y = document.createElement('small'), p = document.createElement('p'), ys = [];
+      for (var k = 1948 + z; k < 2020; k += 12) if (k >= 1956) ys.push(String(k).slice(2));
+      n.textContent = i + 1; nm.className = 'zn'; nm.textContent = ZODIAC[z] + '띠'; y.textContent = ys.join('·') + '년생'; nm.appendChild(y);
+      p.textContent = lines[Math.floor(i / 4)][i % 4]; w.appendChild(nm); w.appendChild(p); li.appendChild(n); li.appendChild(w);
+      if (z === my) li.className = 'me'; ol.appendChild(li);
+    });
+    zTop = ZODIAC[order[0]] + '띠';
+    $('z-note').textContent = dateLabel(date) + ' · 1~2월생은 음력 설 앞이면 한 해 앞 띠예요.';
+    $('z-toast').textContent = '';
+  }
+  $('z-share').addEventListener('click', function () {
+    count('rest-zodiac-share', '쉬어가기: 띠 순위 공유');
+    share('열두 띠 순위', dateLabel(fNow.date) + ' 1위는 ' + zTop + '. 당신 띠는 몇 위?', BASE + '?d=' + fNow.date + '#fortune', $('z-toast'));
+  });
   var fNow = null, fBirth = null, fShared = false;
   function renderFortune() {
     var date = fShared || today();
@@ -1225,6 +1632,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     });
     $('f-todo').innerHTML = '<b>오늘 할 일:</b> ';
     $('f-todo').appendChild(document.createTextNode(f.todo));
+    drawWeek(date, fShared ? null : fBirth); drawZodiac(date, fShared ? null : fBirth);
     var app = $('f-app');
     if (f.rows[0].score <= 2) {
       app.hidden = false;
@@ -1278,54 +1686,54 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
   });
 
   /* ---------- 4. 타로 — 메이저 22장, 한 장 / 세 장(과거·현재·미래) ---------- */
-  var CATS = { work: '일', money: '돈', people: '사람', today: '오늘' };
-  var CATQ = { work: '일 고민 — 카드는 뭐라고 할까?', money: '돈 고민 — 카드는 뭐라고 할까?', people: '사람 고민 — 카드는 뭐라고 할까?', today: '오늘 하루 — 카드는 뭐라고 할까?' };
+  var CATS = { work: '일', money: '돈', people: '사람', love: '사랑', today: '오늘' };
+  var CATQ = { work: '일 고민 — 카드는 뭐라고 할까?', money: '돈 고민 — 카드는 뭐라고 할까?', people: '사람 고민 — 카드는 뭐라고 할까?', love: '사랑 고민 — 카드는 뭐라고 할까?', today: '오늘 하루 — 카드는 뭐라고 할까?' };
   // sym 은 그림이 없는 카드 면 가운데 한 글자
   var TAROT = {
     fool: { ko: '바보', en: '0 · The Fool', up: '새로 시작하기 좋은 때. 계획이 덜 됐어도 첫발이 중요해요.', rev: '성급함 주의. 뛰기 전에 발밑부터 보세요.',
-      work: '새 일은 작게 시작해 보세요. 완벽한 계획은 나중에.', money: '즉흥 결제만 조심하면 괜찮아요.', people: '처음 보는 사람에게 먼저 말 걸어 보기.', today: '안 가 본 길로 한 번 돌아가 보기.' },
+      work: '새 일은 작게 시작해 보세요. 완벽한 계획은 나중에.', money: '즉흥 결제만 조심하면 괜찮아요.', people: '처음 보는 사람에게 먼저 말 걸어 보기.', today: '안 가 본 길로 한 번 돌아가 보기.', love: '재지 말고 먼저 인사해 보기. 어색해도 시작은 그거예요.' },
     magician: { ko: '마법사', en: 'I · The Magician', up: '가진 걸로 충분히 해낼 수 있는 때. 도구는 이미 손에 있어요.', rev: '재주를 엉뚱한 데 쓰고 있을 수도. 방향부터 다시.',
-      work: '이미 있는 도구를 다시 보세요. 답이 거기 있을 수 있어요.', money: '새는 돈을 막는 방법을 이미 알고 있어요.', people: '말 한마디로 분위기를 바꿀 수 있는 날.', today: '미뤄 둔 걸 오늘 시작하면 손이 잘 붙어요.' },
+      work: '이미 있는 도구를 다시 보세요. 답이 거기 있을 수 있어요.', money: '새는 돈을 막는 방법을 이미 알고 있어요.', people: '말 한마디로 분위기를 바꿀 수 있는 날.', today: '미뤄 둔 걸 오늘 시작하면 손이 잘 붙어요.', love: '마음을 표현할 말은 이미 알고 있어요. 꺼내기만 하면 돼요.' },
     priestess: { ko: '여사제', en: 'II · The High Priestess', up: '말보다 직감. 조용히 지켜볼 때예요.', rev: '알면서 모른 척하는 게 있지 않나요.',
-      work: '서두르지 말고 자료부터 차분히 읽어 보기.', money: '느낌이 안 좋으면 오늘은 결제하지 않기.', people: '듣기만 해도 많은 걸 알게 되는 날.', today: '혼자 있는 시간 30분 만들기.' },
+      work: '서두르지 말고 자료부터 차분히 읽어 보기.', money: '느낌이 안 좋으면 오늘은 결제하지 않기.', people: '듣기만 해도 많은 걸 알게 되는 날.', today: '혼자 있는 시간 30분 만들기.', love: '말하지 않아도 느껴지는 게 있어요. 오늘은 지켜보는 쪽.' },
     empress: { ko: '여황제', en: 'III · The Empress', up: '돌보면 자라는 때. 꾸준함이 열매가 됩니다.', rev: '남 챙기느라 나를 잊고 있어요.',
-      work: '키우고 있는 일에 물 주듯 조금씩 손대기.', money: '작게 모은 것이 쌓이는 때. 끊지 말고 이어 가기.', people: '먼저 챙겨 주면 돌아오는 날.', today: '맛있는 거 하나 나에게 사 주기.' },
+      work: '키우고 있는 일에 물 주듯 조금씩 손대기.', money: '작게 모은 것이 쌓이는 때. 끊지 말고 이어 가기.', people: '먼저 챙겨 주면 돌아오는 날.', today: '맛있는 거 하나 나에게 사 주기.', love: '잘해 주는 것보다 오래 챙겨 주는 게 통하는 때.' },
     emperor: { ko: '황제', en: 'IV · The Emperor', sym: '帝', up: '틀을 잡으면 일이 굴러가는 때. 정리하는 사람이 이겨요.', rev: '고집이 원칙처럼 보이는 중. 한 발만 물러서 보세요.',
-      work: '누가 무엇을 언제까지 할지 한 장에 정해 두기.', money: '고정 지출부터 한 줄씩 적어 보기.', people: '정할 건 정해 주면 다들 편해하는 날.', today: '책상 위를 반듯하게 해 두고 시작하기.' },
+      work: '누가 무엇을 언제까지 할지 한 장에 정해 두기.', money: '고정 지출부터 한 줄씩 적어 보기.', people: '정할 건 정해 주면 다들 편해하는 날.', today: '책상 위를 반듯하게 해 두고 시작하기.', love: '이끌고 싶은 마음은 반만. 나머지 반은 물어보기.' },
     hierophant: { ko: '교황', en: 'V · The Hierophant', sym: '敎', up: '해 본 사람의 방법이 통하는 때. 선배 말이 맞을 때가 많아요.', rev: '규칙이 일을 막고 있다면 왜 생긴 규칙인지부터 물어보기.',
-      work: '처음 하는 일은 해 본 사람에게 먼저 묻기.', money: '유행하는 방법 말고 오래 쓴 방법으로.', people: '선배나 어른과 밥 한 끼가 도움이 되는 날.', today: '좋은 습관 하나를 오늘도 지키기.' },
+      work: '처음 하는 일은 해 본 사람에게 먼저 묻기.', money: '유행하는 방법 말고 오래 쓴 방법으로.', people: '선배나 어른과 밥 한 끼가 도움이 되는 날.', today: '좋은 습관 하나를 오늘도 지키기.', love: '오래된 방법이 통해요. 밥 먹자는 말부터.' },
     lovers: { ko: '연인', en: 'VI · The Lovers', up: '마음이 맞는 쪽을 고르는 때. 선택이 중요해요.', rev: '둘 다 갖고 싶어서 아무것도 못 고르는 중.',
-      work: '같이 할 사람을 고르는 게 일의 절반.', money: '두 개 중 하나만. 둘 다는 다음에.', people: '솔직하게 말하면 가까워지는 날.', today: '오래 고민한 선택 하나 끝내기.' },
+      work: '같이 할 사람을 고르는 게 일의 절반.', money: '두 개 중 하나만. 둘 다는 다음에.', people: '솔직하게 말하면 가까워지는 날.', today: '오래 고민한 선택 하나 끝내기.', love: '망설이던 마음이 한쪽으로 기우는 때. 솔직한 쪽이 이겨요.' },
     chariot: { ko: '전차', en: 'VII · The Chariot', up: '밀고 나가면 되는 때. 방향만 잃지 않으면 돼요.', rev: '속도는 나는데 방향이 흔들려요.',
-      work: '마감 하나를 정해 두고 끝까지 밀기.', money: '목표 금액을 숫자로 정해 두기.', people: '내 입장을 분명히 말해도 되는 날.', today: '할 일 목록 맨 위 하나만 끝내기.' },
+      work: '마감 하나를 정해 두고 끝까지 밀기.', money: '목표 금액을 숫자로 정해 두기.', people: '내 입장을 분명히 말해도 되는 날.', today: '할 일 목록 맨 위 하나만 끝내기.', love: '밀어붙이기 좋은 때지만, 상대 걸음도 한 번 보기.' },
     strength: { ko: '힘', en: 'VIII · Strength', up: '부드럽게 버티는 힘. 화내지 않고 이기는 때.', rev: '참는 게 한계에 왔다는 신호예요.',
-      work: '어려운 사람도 차분하게 대하면 풀려요.', money: '조급해하지 않으면 손해 볼 일 없어요.', people: '먼저 웃어 주는 쪽이 이기는 날.', today: '무리했다면 오늘은 일찍 자기.' },
+      work: '어려운 사람도 차분하게 대하면 풀려요.', money: '조급해하지 않으면 손해 볼 일 없어요.', people: '먼저 웃어 주는 쪽이 이기는 날.', today: '무리했다면 오늘은 일찍 자기.', love: '다그치지 않고 기다려 주는 게 제일 센 방법.' },
     hermit: { ko: '은둔자', en: 'IX · The Hermit', up: '혼자 정리할 시간이 필요한 때. 등불 하나면 충분해요.', rev: '너무 오래 혼자 끌어안고 있어요.',
-      work: '알림 끄고 한 가지에만 집중하는 시간 갖기.', money: '가계부 한 번 펼쳐 보기.', people: '도움을 청하면 생각보다 쉽게 풀려요.', today: '산책하면서 생각 정리하기.' },
+      work: '알림 끄고 한 가지에만 집중하는 시간 갖기.', money: '가계부 한 번 펼쳐 보기.', people: '도움을 청하면 생각보다 쉽게 풀려요.', today: '산책하면서 생각 정리하기.', love: '혼자 있는 시간이 있어야 같이 있는 시간도 좋아져요.' },
     wheel: { ko: '운명의 수레바퀴', en: 'X · Wheel of Fortune', up: '흐름이 바뀌는 때. 좋은 쪽으로 굴러가요.', rev: '지금은 잠깐 내리막. 곧 다시 올라와요.',
-      work: '바뀌는 상황에 올라타 보기. 버티는 것보다 쉬워요.', money: '들쭉날쭉한 때. 큰 결정은 조금 미루기.', people: '뜻밖의 연락이 반가운 날.', today: '평소와 다른 메뉴 골라 보기.' },
+      work: '바뀌는 상황에 올라타 보기. 버티는 것보다 쉬워요.', money: '들쭉날쭉한 때. 큰 결정은 조금 미루기.', people: '뜻밖의 연락이 반가운 날.', today: '평소와 다른 메뉴 골라 보기.', love: '우연히 마주칠 기운. 머리는 감고 나가기.' },
     justice: { ko: '정의', en: 'XI · Justice', sym: '正', up: '따져 보면 답이 나오는 때. 공정하게 나누면 뒤탈이 없어요.', rev: '한쪽 말만 듣고 정하려는 중일지도.',
-      work: '근거 하나를 붙여서 말하기. 설득이 쉬워져요.', money: '정산은 10원 단위까지 맞추기.', people: '양쪽 말을 다 듣고 나서 말하기.', today: '미뤄 둔 결정 하나, 좋은 점·나쁜 점 적고 정하기.' },
+      work: '근거 하나를 붙여서 말하기. 설득이 쉬워져요.', money: '정산은 10원 단위까지 맞추기.', people: '양쪽 말을 다 듣고 나서 말하기.', today: '미뤄 둔 결정 하나, 좋은 점·나쁜 점 적고 정하기.', love: '서운한 건 쌓지 말고 그때그때 공평하게 말하기.' },
     hanged: { ko: '매달린 사람', en: 'XII · The Hanged Man', sym: '逆', up: '잠깐 멈춰야 보이는 게 있는 때. 거꾸로 보면 답이 보여요.', rev: '멈춘 게 아니라 그냥 미루는 중일 수도.',
-      work: '막힌 일은 반대쪽 끝에서 다시 보기.', money: '사고 싶은 건 사흘만 기다려 보기.', people: '내 쪽에서 한 번 양보해 보기.', today: '10분 동안 아무것도 안 하기.' },
+      work: '막힌 일은 반대쪽 끝에서 다시 보기.', money: '사고 싶은 건 사흘만 기다려 보기.', people: '내 쪽에서 한 번 양보해 보기.', today: '10분 동안 아무것도 안 하기.', love: '내 쪽에서만 보던 걸 그 사람 자리에서 한 번 보기.' },
     death: { ko: '죽음', en: 'XIII · Death', sym: '終', up: '하나가 끝나야 다음이 오는 때. 무서운 카드가 아니라 정리의 카드예요.', rev: '끝난 걸 붙잡고 있어서 다음이 못 오는 중.',
-      work: '안 쓰는 파일, 안 하게 된 일을 목록에서 지우기.', money: '안 쓰는 구독 하나 해지하기.', people: '지난 서운함은 오늘로 털기.', today: '서랍 한 칸 비우기.' },
+      work: '안 쓰는 파일, 안 하게 된 일을 목록에서 지우기.', money: '안 쓰는 구독 하나 해지하기.', people: '지난 서운함은 오늘로 털기.', today: '서랍 한 칸 비우기.', love: '끝난 사이는 끝난 대로 두기. 빈자리가 있어야 누가 앉아요.' },
     temperance: { ko: '절제', en: 'XIV · Temperance', sym: '和', up: '적당히가 제일 어려운데, 오늘은 그게 되는 때.', rev: '한쪽으로 너무 쏠려 있어요. 균형부터.',
-      work: '50분 일하고 10분 쉬기. 오늘은 이 박자로.', money: '쓰는 만큼 조금은 모으기.', people: '다른 의견 사이에 다리를 놓아 주는 날.', today: '커피 한 잔, 물 한 잔 번갈아 마시기.' },
+      work: '50분 일하고 10분 쉬기. 오늘은 이 박자로.', money: '쓰는 만큼 조금은 모으기.', people: '다른 의견 사이에 다리를 놓아 주는 날.', today: '커피 한 잔, 물 한 잔 번갈아 마시기.', love: '답장 속도도 마음도 조금씩 맞춰 가는 때.' },
     devil: { ko: '악마', en: 'XV · The Devil', sym: '縛', up: '끊기 어려운 것에 묶여 있는 때. 알아채는 게 먼저예요.', rev: '묶여 있던 줄이 느슨해지는 중. 지금 끊으면 돼요.',
-      work: '습관처럼 하는데 아무도 안 보는 일 하나 찾기.', money: '자동 결제 목록 한 번 훑어보기.', people: '눈치 보느라 한 약속은 다시 생각해 보기.', today: '폰 보는 시간 30분 줄이기.' },
+      work: '습관처럼 하는데 아무도 안 보는 일 하나 찾기.', money: '자동 결제 목록 한 번 훑어보기.', people: '눈치 보느라 한 약속은 다시 생각해 보기.', today: '폰 보는 시간 30분 줄이기.', love: '좋아서인지 익숙해서인지 한 번 물어보기.' },
     tower: { ko: '탑', en: 'XVI · The Tower', sym: '塔', up: '계획이 흔들릴 수 있는 때. 무너진 자리에 더 튼튼하게 다시 쌓으면 돼요.', rev: '바꿔야 할 걸 알면서 버티는 중.',
-      work: '오늘은 저장을 자주, 백업은 꼭.', money: '비상금이 얼마인지 확인해 두기.', people: '갑작스러운 말에는 바로 답하지 말고 하루 두기.', today: '일정이 틀어져도 웃고 넘기기.' },
+      work: '오늘은 저장을 자주, 백업은 꼭.', money: '비상금이 얼마인지 확인해 두기.', people: '갑작스러운 말에는 바로 답하지 말고 하루 두기.', today: '일정이 틀어져도 웃고 넘기기.', love: '한 번은 부딪힐 일. 피하지 말고 짧게 말하고 풀기.' },
     star: { ko: '별', en: 'XVII · The Star', up: '희망이 보이는 때. 천천히 회복돼요.', rev: '기대가 너무 커서 지쳐 있어요.',
-      work: '멀리 있는 목표를 한 줄로 적어 두기.', money: '작은 목표부터 하나씩.', people: '좋은 말을 해 주는 사람 곁에 있기.', today: '밤하늘 한 번 올려다보기.' },
+      work: '멀리 있는 목표를 한 줄로 적어 두기.', money: '작은 목표부터 하나씩.', people: '좋은 말을 해 주는 사람 곁에 있기.', today: '밤하늘 한 번 올려다보기.', love: '서두르지 않아도 돼요. 좋은 쪽으로 천천히 가고 있어요.' },
     moon: { ko: '달', en: 'XVIII · The Moon', sym: '月', up: '흐릿하고 헷갈리는 때. 확실해질 때까지 기다려도 괜찮아요.', rev: '안개가 걷히는 중. 오해가 풀려요.',
-      work: '애매한 지시는 다시 물어서 확인하기.', money: '잘 모르는 투자 이야기는 흘려듣기.', people: '짐작으로 서운해하지 말고 물어보기.', today: '일찍 자기. 밤에 하는 생각은 대개 부풀려져 있어요.' },
+      work: '애매한 지시는 다시 물어서 확인하기.', money: '잘 모르는 투자 이야기는 흘려듣기.', people: '짐작으로 서운해하지 말고 물어보기.', today: '일찍 자기. 밤에 하는 생각은 대개 부풀려져 있어요.', love: '짐작이 자꾸 커지는 때. 밤에 긴 글 보내지 않기.' },
     sun: { ko: '태양', en: 'XIX · The Sun', up: '다 잘 풀리는 밝은 때. 마음껏 웃어도 돼요.', rev: '좋은 일이 있는데 못 보고 지나치는 중.',
-      work: '잘한 걸 알려도 되는 날. 숨기지 마세요.', money: '기분 좋게 쓰되 영수증은 챙기기.', people: '먼저 밝게 인사하면 하루가 밝아져요.', today: '햇볕 10분 쬐기.' },
+      work: '잘한 걸 알려도 되는 날. 숨기지 마세요.', money: '기분 좋게 쓰되 영수증은 챙기기.', people: '먼저 밝게 인사하면 하루가 밝아져요.', today: '햇볕 10분 쬐기.', love: '같이 웃은 날이 제일 오래 남아요. 낮에 만나기.' },
     judgement: { ko: '심판', en: 'XX · Judgement', sym: '審', up: '다시 부르는 소리가 들리는 때. 미뤄 둔 걸 다시 꺼낼 때예요.', rev: '지난 일로 나를 너무 몰아세우는 중.',
-      work: '예전에 접어 둔 아이디어 다시 꺼내 보기.', money: '잊고 있던 환급이나 포인트 찾아보기.', people: '오래 연락 안 한 사람에게 먼저 연락하기.', today: '지난 한 주 잘한 일 하나 떠올리기.' },
+      work: '예전에 접어 둔 아이디어 다시 꺼내 보기.', money: '잊고 있던 환급이나 포인트 찾아보기.', people: '오래 연락 안 한 사람에게 먼저 연락하기.', today: '지난 한 주 잘한 일 하나 떠올리기.', love: '예전에 못 한 말이 있다면 지금이 다시 할 때.' },
     world: { ko: '세계', en: 'XXI · The World', up: '한 바퀴를 끝내는 때. 마무리가 곧 시작이에요.', rev: '거의 다 왔는데 마지막 한 걸음이 남았어요.',
-      work: '끝나 가는 일을 깔끔하게 닫기.', money: '정산·정리를 끝내기 좋은 때.', people: '고마웠던 사람에게 인사하기.', today: '하나 끝내고 스스로 칭찬하기.' }
+      work: '끝나 가는 일을 깔끔하게 닫기.', money: '정산·정리를 끝내기 좋은 때.', people: '고마웠던 사람에게 인사하기.', today: '하나 끝내고 스스로 칭찬하기.', love: '함께 지나온 길을 돌아보기 좋은 때. 고맙다고 말하기.' }
   };
   var TIMG = { fool: 1, magician: 1, priestess: 1, empress: 1, lovers: 1, chariot: 1, strength: 1, hermit: 1, wheel: 1, star: 1, sun: 1, world: 1 };   // 그림이 있는 카드
   var TKEYS = Object.keys(TAROT);
@@ -1344,6 +1752,17 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     ['num', 'orb', 'nm'].forEach(function (c, i) { var s = document.createElement('span'); s.className = c; s.textContent = [tNum(k), TAROT[k].sym, TAROT[k].ko][i]; tin.appendChild(s); });
     return d;
   }
+  // 도감은 펼칠 때 한 번만 그린다(그림 열두 장을 미리 받지 않게)
+  $('t-dex').addEventListener('toggle', function () {
+    var box = $('t-dexlist'); if (!$('t-dex').open || box.firstChild) return;
+    TKEYS.forEach(function (k) {
+      var t = TAROT[k], d = document.createElement('div'), w = document.createElement('div'), b = document.createElement('b'), e = document.createElement('small'), u = document.createElement('p'), r = document.createElement('p'), f = face(k);
+      if (f.tagName === 'IMG') { f.loading = 'lazy'; f.alt = ''; }
+      b.textContent = t.ko; e.textContent = t.en; u.textContent = '정방향 — ' + t.up; r.textContent = '역방향 — ' + t.rev;
+      w.appendChild(b); w.appendChild(e); w.appendChild(u); w.appendChild(r); d.appendChild(f); d.appendChild(w); box.appendChild(d);
+    });
+    count('rest-tarot-dex', '쉬어가기: 타로 카드 모아 보기');
+  });
   function oriText(o) { return o === 'r' ? '역방향' : '정방향'; }
   document.querySelectorAll('[data-mode]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -1491,11 +1910,179 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     share('타로 세 장', CATS[n.cat] + ' 고민 — ' + flowText(n.list), BASE + '?t3=' + enc3(n.list) + '&c=' + n.cat + '#tarot', $('t3-toast'));
   });
 
+  /* ---------- 9. 고민 책장 — 일곱 권 중 한 권을 뽑으면 펼쳐지는 한 줄 ---------- */
+  // 공유 주소가 「책-번호」라서 줄을 중간에 끼우지 말고 맨 뒤에만 더한다
+  var BOOKS = {
+    slow: { t: '미루기의 역사', bg: '#2F3A3A', fg: '#E9EEE2', h: 96, l: [
+      '역사에 남은 사람들도 전날 밤에 했다. 다만 시작은 했다.', '5분만 해 보고 정해도 늦지 않다.', '미룬 이유가 「하기 싫어서」라면 그건 고민이 아니라 일정이다.', '완벽하게 하려고 안 하는 것보다 대충이라도 해 둔 쪽이 이긴다.',
+      '내일의 나는 오늘의 나와 같은 사람이다. 부탁을 들어줄 리 없다.', '지금 안 해도 되는 일일 수도 있다. 목록에서 지워 보라. 아무도 모르면 안 해도 되는 일이었다.', '가장 작은 조각 하나만. 파일 이름만 정해도 시작이다.', '마감을 하루 앞당겨 남에게 말해 두라.'] },
+    lunch: { t: '점심 이론', bg: '#C9A35A', fg: '#2A2418', h: 78, l: [
+      '배고플 때 내린 결정은 무효다. 먹고 다시 생각하라.', '국물이 있는 쪽으로 가라. 고민도 메뉴도.', '둘 중 하나를 고르지 못하겠다면 덜 짠 쪽이다.', '그 사람과 밥부터 먹어라. 답은 식탁에서 나온다.',
+      '줄이 길다고 다 맛있는 집은 아니다. 남들이 선다고 따라 서지 말 것.', '오늘 먹은 것은 내일 기억나지 않는다. 지금 고민도 그럴 확률이 높다.', '반찬처럼 조금씩 여러 개 해 보라. 하나쯤은 입에 맞는다.', '후식까지 먹고 나서도 하고 싶으면 하라.'] },
+    cat: { t: '고양이의 의견', bg: '#8A4A3A', fg: '#F6EFE6', h: 88, l: [
+      '모르겠으면 일단 높은 곳에 올라가서 내려다보라.', '싫으면 자리를 옮기면 된다. 설명은 필요 없다.', '먼저 다가가지 마라. 조금 떨어져 앉아 있으면 온다.', '그건 네 문제가 아니라 문이 닫혀 있는 문제다. 문 앞에서 울어 보라.',
+      '상자가 작아 보여도 들어가 보기 전엔 모른다.', '하루의 절반은 자도 된다. 나머지 절반이 또렷해진다.', '물건을 하나 떨어뜨려 보라. 무슨 일이 생기는지 보면 답이 나온다.', '부르면 바로 가지 않아도 된다. 두 번째 부를 때 가도 늦지 않다.'] },
+    worry: { t: '걱정 사전', bg: '#4E6470', fg: '#EEF2F4', h: 100, l: [
+      '걱정한 일의 이름을 종이에 적어 보라. 적을 수 없으면 아직 일이 아니다.', '최악의 경우를 끝까지 상상해 보라. 생각보다 그다음 날이 있다.', '그 일은 남들 눈에 네 생각의 십 분의 일만큼 보인다.', '지금 할 수 있는 것과 없는 것으로 줄을 그어라. 아래쪽은 덮어 두어도 된다.',
+      '밤 열한 시 이후의 걱정은 아침에 다시 접수하라.', '1년 뒤에도 기억날 일인가? 아니라면 5분만 걱정하라.', '이미 한 번 지나온 일이다. 그때도 어떻게든 했다.', '누군가에게 소리 내어 말해 보라. 말하는 동안 반은 줄어든다.'] },
+    leave: { t: '퇴근학 개론', bg: '#A9B79A', fg: '#222A1C', h: 82, l: [
+      '그 일은 내일도 거기 있다. 너는 집에 가야 한다.', '「지금 꼭 해야 하나요?」 이 한 문장이 이 과목의 전부다.', '먼저 일어나는 사람이 있어야 다음 사람도 일어난다.', '잘하려 하지 말고 끝내려 하라. 다시 볼 기회는 온다.',
+      '네가 없어도 돌아가게 만드는 것이 제일 잘한 일이다.', '거절은 짧을수록 덜 미안하다.', '세 번 생각해도 그만두고 싶다면, 네 번째는 숫자로 생각하라. 통장과 달력.', '급하다는 말의 절반은 급하지 않다. 언제까지냐고 물어보라.'] },
+    people: { t: '사람 사이', bg: '#6F5A72', fg: '#F4EEF4', h: 92, l: [
+      '짐작하지 말고 물어보라. 대답이 짧아도 짐작보다 낫다.', '먼저 연락하는 쪽이 지는 게 아니다. 먼저 보고 싶었을 뿐.', '고맙다는 말은 늦어도 된다. 안 하는 것보다 늘 낫다.', '그 사람도 지금 네 답장을 어떻게 쓸지 고민 중일 수 있다.',
+      '모두에게 좋은 사람은 없다. 세 명만 골라라.', '사과할 때는 「근데」를 빼라.', '멀어진 것이 아니라 각자 바쁜 것일 수 있다. 안부 한 줄이면 안다.', '거리를 두는 것도 사이를 지키는 방법이다.'] },
+    go: { t: '일단 해 보기', bg: '#5E6B48', fg: '#F3F1E8', h: 86, l: [
+      '하라. 안 되면 이야깃거리가 된다.', '해라. 단, 되돌릴 수 있는 크기로.', '지금이 제일 이르다.', '물어볼 사람을 찾지 말고 해 본 사람을 찾아라.',
+      '반대하는 사람 말고 해 봤다는 사람 말을 들어라.', '오늘 할 수 있는 첫 칸은 무엇인가. 그것만 하라.', '아니, 이번에는 기다려라. 기다리는 것도 하는 것이다.', '동전을 던져라. 공중에 있을 때 바라는 쪽이 답이다.'] }
+  };
+  var bNow = null;
+  function bStep(open) { $('b-pick').hidden = open; $('b-res').hidden = !open; }
+  function drawShelf() {
+    var sh = $('b-shelf'); sh.innerHTML = '';
+    shuffle(Object.keys(BOOKS)).forEach(function (k) {
+      var bk = BOOKS[k], b = document.createElement('button'), v = document.createElement('span');
+      b.type = 'button'; b.className = 'bk'; b.style.background = bk.bg; b.style.color = bk.fg; b.style.height = bk.h + '%';
+      v.textContent = bk.t; b.appendChild(v); b.setAttribute('aria-label', '「' + bk.t + '」 뽑기');
+      b.addEventListener('click', function () {
+        if (sh.classList.contains('done')) return;
+        sh.classList.add('done'); b.classList.add('out');
+        // 같은 책을 또 뽑아도 바로 앞에 나온 줄은 피한다
+        var n; do { n = Math.floor(Math.random() * bk.l.length); } while (bNow && bNow.k === k && bNow.n === n);
+        count('rest-book-open', '쉬어가기: 고민 책장 펼치기');
+        setTimeout(function () { showBook(k, n, false); }, RM ? 0 : 520);
+      });
+      sh.appendChild(b);
+    });
+    sh.classList.remove('done');
+  }
+  function bookPage(k, n) { return 11 + Object.keys(BOOKS).indexOf(k) * 16 + n * 23; }
+  function showBook(k, n, shared) {
+    var bk = BOOKS[k]; bNow = { k: k, n: n };
+    $('b-side').style.background = bk.bg; $('b-side').style.color = bk.fg; $('b-side').textContent = bk.t;
+    $('b-from').textContent = (shared ? '누군가 펼친 쪽 · ' : '') + '「' + bk.t + '」 ' + bookPage(k, n) + '쪽';
+    $('b-line').textContent = bk.l[n];
+    $('b-again').textContent = shared ? '나도 뽑아 보기' : '다른 책 뽑기';
+    $('b-again').className = shared ? 'btn main' : 'ghost'; $('b-save').className = shared ? 'link' : 'btn';
+    $('b-toast').textContent = ''; bStep(true);
+    var r = $('b-res'); r.classList.remove('pop'); void r.offsetWidth; r.classList.add('pop');
+    if (!shared) { try { history.replaceState(null, '', '?b=' + k + '-' + n + '#book'); } catch (e) {} window.scrollTo(0, 0); }
+  }
+  $('b-again').addEventListener('click', function () {
+    try { history.replaceState(null, '', location.pathname + '#book'); } catch (e) {}
+    drawShelf(); bStep(false); window.scrollTo(0, 0);
+  });
+  $('b-save').addEventListener('click', function () {
+    if (!bNow) return; var bk = BOOKS[bNow.k];
+    saveCard({ kicker: '쉬어가기 · 고민 책장 · 「' + bk.t + '」 ' + bookPage(bNow.k, bNow.n) + '쪽', title: bk.l[bNow.n], titleSize: 68, body: '', bodySize: 34,
+      spine: bk, foot: 'swbins.github.io/rest · 재미로 보세요' }, '쉬어가기-고민책장-' + bNow.k + '.png', $('b-toast'), ['rest-book-save', '쉬어가기: 고민 책장 그림 저장']);
+  });
+  $('b-share').addEventListener('click', function () {
+    if (!bNow) return; var bk = BOOKS[bNow.k];
+    count('rest-book-share', '쉬어가기: 고민 책장 공유');
+    share('고민 책장', '「' + bk.t + '」를 펼쳤더니 — ' + bk.l[bNow.n], BASE + '?b=' + bNow.k + '-' + bNow.n + '#book', $('b-toast'));
+  });
+
+  /* ---------- 10. 일 궁합 — 일 유형 둘을 맞춰 본다 ---------- */
+  var MTAG = { repeat: ['야근러', '매일 같은 일을 손으로'], record: ['감성파', '기록은 늘 나중에'], sheet: ['총무', '뭐든 엑셀로'], ai: ['AI 유저', '일단 AI 에게'], calm: ['느긋파', '알림 끄고 산다'] };
+  // 키는 ORDER 순서로 이은 둘. s = 손발 점수(5점)
+  var PAIRS = {
+    'repeat+repeat': { s: 3, n: '나란히 막차 타는 사이', d: '서로의 고생을 제일 잘 알아요. 문제는 둘 다 「이거 왜 매일 손으로 하지?」를 안 묻는다는 것. 같이 지치기 쉬운 조합입니다.', t: '한 사람이 하는 동안 다른 사람이 순서를 받아 적어 보세요.' },
+    'repeat+record': { s: 3, n: '하는 사람과 느끼는 사람', d: '한쪽은 묵묵히 끝내고, 한쪽은 그 옆에서 「이거 남겨 두면 좋겠다」고 합니다. 남기는 건 둘 다 안 해요.', t: '끝난 일 사진 한 장, 설명 한 줄. 둘이 나눠서 하면 1분이에요.' },
+    'repeat+sheet': { s: 5, n: '손과 표의 환상 짝꿍', d: '매일 하는 일을 총무가 시트로 바꿔 주면 야근이 줄어듭니다. 서로 고마워할 일이 제일 많은 조합이에요.', t: '매일 하는 일 하나를 골라 30분만 같이 앉아 보세요.' },
+    'repeat+ai': { s: 4, n: '「그거 시키면 되는데」', d: 'AI 유저 눈에는 야근러의 일이 전부 시킬 일로 보여요. 말은 맞는데, 처음 들으면 조금 얄밉습니다.', t: '말로 권하지 말고 하나만 대신 만들어 주기. 그다음은 알아서 굴러가요.' },
+    'repeat+calm': { s: 4, n: '브레이크와 엔진', d: '한쪽은 멈출 줄 모르고 한쪽은 멈추는 법을 알아요. 같이 있으면 야근러가 처음으로 정시에 일어납니다.', t: '여섯 시에 느긋파가 먼저 가방을 들어 주세요.' },
+    'record+record': { s: 3, n: '추억은 많고 자료는 없는 팀', d: '이야기는 밤새 할 수 있는데 회의록이 없습니다. 분위기 하나는 최고예요.', t: '오늘 나온 얘기 중 하나만 누가 적을지 정하고 헤어지기.' },
+    'record+sheet': { s: 4, n: '글과 숫자의 동업', d: '한쪽은 왜 했는지를, 한쪽은 얼마 들었는지를 기억해요. 둘을 합치면 보고서가 완성됩니다.', t: '서로의 빈칸을 물어봐 주세요. 「그래서 얼마?」 「그래서 왜?」' },
+    'record+ai': { s: 5, n: '드디어 글이 나오는 조합', d: '감성파의 메모 세 줄이 AI 유저 손을 거치면 글 한 편이 됩니다. 사진첩에만 있던 이야기가 처음으로 밖에 나와요.', t: '메모는 거칠어도 되니 있는 그대로 넘기기. 다듬는 건 그다음.' },
+    'record+calm': { s: 4, n: '창가 자리 단골', d: '서두르지 않아서 편해요. 커피가 식을 때까지 이야기하고, 일 얘기는 마지막 5분에 합니다. 그 5분이 의외로 알차요.', t: '마지막 5분에 정한 건 꼭 글로 남겨 두세요.' },
+    'sheet+sheet': { s: 4, n: '탭이 마흔 개인 사이', d: '말이 필요 없어요. 시트 주소만 보내면 다 통합니다. 다만 같은 표를 각자 하나씩 만들고 있을 가능성이 높습니다.', t: '어느 쪽이 진짜 표인지 오늘 정하기. 이름에 「최종」 금지.' },
+    'sheet+ai': { s: 4, n: '검산하는 사이', d: 'AI 유저가 10초 만에 가져온 숫자를 총무가 하나하나 맞춰 봐요. 귀찮아 보여도 이 조합이 사고를 제일 덜 냅니다.', t: '검산할 칸을 미리 정해 두면 서로 덜 피곤해요.' },
+    'sheet+calm': { s: 3, n: '마감표와 하품', d: '한쪽은 날짜를 채우고 한쪽은 날짜를 밉니다. 신기하게 결과는 비슷한 날 나와요. 총무 마음만 조금 더 탔을 뿐.', t: '느긋파는 언제 할지만 먼저 말해 주기. 총무는 그거면 안심해요.' },
+    'ai+ai': { s: 4, n: '한도가 같이 차는 사이', d: '대화의 절반이 「너 그거 써 봤어?」. 만드는 속도는 제일 빠른데, 오후 세 시쯤 둘 다 조용해집니다.', t: '큰 작업은 한 사람은 오전, 한 사람은 오후로 나눠 보세요.' },
+    'ai+calm': { s: 5, n: '빠른 손과 느린 눈', d: '한쪽이 다섯 개를 만들어 오면 한쪽이 「이거 하나면 되겠는데」 합니다. 덜 만들고 더 쓰게 되는 조합이에요.', t: '만들기 전에 느긋파에게 먼저 물어보기. 반은 안 만들어도 돼요.' },
+    'calm+calm': { s: 5, n: '평화 그 자체', d: '둘이 맡은 일은 조용히 흘러가요. 가끔 너무 조용해서 주변이 「저거 하고 있는 거 맞지?」 하고 물어볼 뿐입니다.', t: '일주일에 한 번, 어디까지 했는지 주변에 한 줄만 알려 주기.' }
+  };
+  var mMe = null, mYou = null, mFrom = null;   // mFrom = 친구가 보낸 유형
+  function pairKey(a, b) { return ORDER.indexOf(a) <= ORDER.indexOf(b) ? a + '+' + b : b + '+' + a; }
+  function drawMatch() {
+    [['m-me', 'me'], ['m-you', 'you']].forEach(function (x) {
+      var box = $(x[0]), cur = x[1] === 'me' ? mMe : mYou; box.innerHTML = '';
+      ORDER.forEach(function (k) {
+        var b = document.createElement('button'), t = document.createElement('b'), s = document.createElement('span');
+        b.type = 'button'; b.setAttribute('aria-pressed', String(cur === k));
+        t.textContent = MTAG[k][0]; s.textContent = MTAG[k][1]; b.appendChild(t); b.appendChild(s);
+        b.addEventListener('click', function () {
+          if (x[1] === 'me') mMe = k; else mYou = k;
+          drawMatch(); box.querySelectorAll('button')[ORDER.indexOf(k)].focus({ preventScroll: true });
+          if (mMe && mYou) showMatch(false);
+        });
+        box.appendChild(b);
+      });
+    });
+    $('m-hint').textContent = mFrom ? '상대가 보낸 유형은 「' + TYPES[mFrom].name + '」. 내 유형만 고르면 바로 나와요.' : '내 유형과 상대 유형을 하나씩 고르면 바로 나와요.';
+    $('m-invite').hidden = !mMe;
+  }
+  function showMatch(shared) {
+    var p = PAIRS[pairKey(mMe, mYou)], r = $('m-res'); r.hidden = false;
+    $('m-from').textContent = MTAG[mMe][0] + ' × ' + MTAG[mYou][0];
+    $('m-name').textContent = p.n; $('m-desc').textContent = p.d;
+    $('m-tip').innerHTML = '<b>잘 지내는 법:</b> '; $('m-tip').appendChild(document.createTextNode(p.t));
+    var pp = $('m-pips'); pp.innerHTML = ''; pp.setAttribute('aria-label', '손발 맞는 정도 5점 중 ' + p.s + '점');
+    for (var i = 0; i < 5; i++) { var d = document.createElement('i'); if (i < p.s) { d.className = 'on'; d.style.animationDelay = i * 0.07 + 's'; } pp.appendChild(d); }
+    $('m-toast').textContent = '';
+    r.classList.remove('pop'); void r.offsetWidth; r.classList.add('pop');
+    if (!shared) {
+      count('rest-match-done', '쉬어가기: 일 궁합 보기');
+      try { history.replaceState(null, '', '?m=' + mMe + '.' + mYou + '#match'); } catch (e) {}
+      r.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' });
+    }
+  }
+  $('m-invite').addEventListener('click', function () {
+    if (!mMe) return;
+    count('rest-match-invite', '쉬어가기: 일 궁합 상대에게 보내기');
+    share('일 궁합', '나는 「' + TYPES[mMe].name + '」. 우리 일 궁합은 어떨까?', BASE + '?m=' + mMe + '#match', $('m-toast0'));
+  });
+  $('m-share').addEventListener('click', function () {
+    if (!mMe || !mYou) return;
+    count('rest-match-share', '쉬어가기: 일 궁합 공유');
+    share('일 궁합', MTAG[mMe][0] + ' × ' + MTAG[mYou][0] + ' = 「' + PAIRS[pairKey(mMe, mYou)].n + '」', BASE + '?m=' + mMe + '.' + mYou + '#match', $('m-toast'));
+  });
+  $('m-save').addEventListener('click', function () {
+    if (!mMe || !mYou) return; var p = PAIRS[pairKey(mMe, mYou)];
+    saveCard({ kicker: '쉬어가기 · 일 궁합', title: p.n, titleSize: 72, sub: TYPES[mMe].name + ' × ' + TYPES[mYou].name, body: p.d, bodySize: 38,
+      rows: [{ label: '손발', score: p.s, text: '5점 중 ' + p.s + '점' }], tip: '잘 지내는 법: ' + p.t, foot: 'swbins.github.io/rest · 재미로 보세요' },
+      '쉬어가기-일궁합-' + mMe + '-' + mYou + '.png', $('m-toast'), ['rest-match-save', '쉬어가기: 일 궁합 그림 저장']);
+  });
+  $('m-again').addEventListener('click', function () {
+    mMe = mYou = mFrom = null; $('m-res').hidden = true; drawMatch();
+    try { history.replaceState(null, '', location.pathname + '#match'); } catch (e) {}
+    window.scrollTo(0, 0);
+  });
+
+  /* ---------- 놀이마다 아래에 「다음엔 이거」 ---------- */
+  var ALL = [['fortune', '오늘의 운세', '30초'], ['book', '고민 책장', '30초'], ['tarot', '타로', '1분'], ['match', '일 궁합', '1분'],
+    ['test', '나는 어떤 일 유형?', '2분'], ['reply', '답장 습관으로 보는 나', '2분'], ['evening', '퇴근 후 나의 모드', '2분'], ['meeting', '나의 회의 유형', '2분'], ['lunch', '점심 메뉴로 보는 일 스타일', '2분']];
+  function drawNext(h) {
+    var i = ALL.findIndex(function (x) { return x[0] === h; }), box = $('next-list'); box.innerHTML = '';
+    for (var n = 1; n <= 3; n++) {
+      var x = ALL[(i + n) % ALL.length], a = document.createElement('a'), b = document.createElement('b'), s = document.createElement('span');
+      a.href = '#' + x[0]; b.textContent = x[1]; s.textContent = x[2]; a.appendChild(b); a.appendChild(s); box.appendChild(a);
+    }
+  }
+  $('h-any').addEventListener('click', function () { location.hash = ALL[Math.floor(Math.random() * ALL.length)][0]; });
+  // 첫 화면 「오늘」 한 줄 — 모두의 운세에서
+  (function () {
+    var f = fortuneOf(today(), null);
+    $('h-date').textContent = dateLabel(f.date); $('h-sum').textContent = f.sum;
+    $('h-menu').textContent = f.menu; $('h-item').textContent = f.item;
+  })();
+
   /* ---------- 시작 ---------- */
   var qs = new URLSearchParams(location.search);
   var r = qs.get('r') || '', tk = qs.get('t'), t3 = dec3(qs.get('t3'));
   var rid = 'work', rkey = r, dash = r.indexOf('-');
   if (dash > 0) { rid = r.slice(0, dash); rkey = r.slice(dash + 1); }
+  var bq = /^([a-z]+)-(\d)$/.exec(qs.get('b') || ''), mq2 = (qs.get('m') || '').split('.');
   var qc = own(CATS, qs.get('c') || '') ? qs.get('c') : 'today';
   if (r && own(TESTS, rid) && own(TESTS[rid].types, rkey)) {
     setTest(rid);
@@ -1508,9 +2095,17 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
   } else if (t3) {
     showTarot3(t3, qc, true);
     if (location.hash !== '#tarot') history.replaceState(null, '', location.pathname + location.search + '#tarot');
+  } else if (bq && own(BOOKS, bq[1]) && BOOKS[bq[1]].l[+bq[2]]) {
+    showBook(bq[1], +bq[2], true);
+    if (location.hash !== '#book') history.replaceState(null, '', location.pathname + location.search + '#book');
+  } else if (own(MTAG, mq2[0]) && (mq2.length === 1 || own(MTAG, mq2[1]))) {
+    if (mq2.length === 1) { mYou = mFrom = mq2[0]; } else { mMe = mq2[0]; mYou = mq2[1]; }
+    if (mMe) showMatch(true);
+    if (location.hash !== '#match') history.replaceState(null, '', location.pathname + location.search + '#match');
   } else if (fShared && location.hash !== '#fortune') {
     history.replaceState(null, '', location.pathname + location.search + '#fortune');
   }
+  drawShelf(); drawMatch();
   route();
 })();
 </script>

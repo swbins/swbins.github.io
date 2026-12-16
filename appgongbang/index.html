@@ -40,7 +40,7 @@ dialog.big p { margin: 0; padding: 10px 14px; background: #2b3634; color: #fff; 
 <div class="spine" aria-hidden="true"><span class="v">앱공방</span><small>swbins</small></div>
 <div class="wrap">
   <header class="top">
-    <a class="brand" href="#">앱공방</a>
+    <span class="crumb"><a href="../">swbins</a><a class="brand" href="#">앱공방</a></span>
     <div class="right"><nav aria-label="이 페이지"><a href="#demo">영상</a><a href="#site">홈페이지·앱</a><a href="#templates">업무 틀</a><a href="#get">받기</a><a href="../">다른 앱</a></nav><div class="theme" role="group" aria-label="화면 밝기"><button type="button" data-theme-btn="auto">자동</button><button type="button" data-theme-btn="light">밝게</button><button type="button" data-theme-btn="dark">어둡게</button></div></div>
   </header>
 <script>
@@ -58,6 +58,10 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     <p class="kicker">작은 회사·가게·모임용 · Windows 10/11 · 무료</p>
     <h1>업무 앱도 홈페이지도, <span class="keep"><em>틀 고르면 바로</em></span></h1>
     <p class="lead">휴가 신청은 메신저로, 재고는 엑셀로, 예약은 수첩에 적고 계신가요? 틀 하나를 고르면 결재 칸반·입력 창·달력·폰 신청서까지 갖춘 우리 회사 업무 앱이 생겨요. 가게 홈페이지도 같은 방법으로 만들고, 둘 다 PC 프로그램과 안드로이드 앱으로 뽑아요.</p>
+    <div class="t-acts">
+      <a class="btn main" href="#" data-release data-goatcounter-click="download-appgongbang" data-goatcounter-title="appgongbang 받기">무료로 받기</a>
+      <a class="btn" href="#templates">틀 17개 보기</a>
+    </div>
   </section>
 
   <section class="hero">
@@ -143,6 +147,16 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     </div>
   </section>
 
+  <nav class="others" aria-labelledby="others-h">
+    <h2 id="others-h">이것도 있어요</h2>
+    <ul>
+      <li><a href="../taskhand/"><b>Taskhand</b><span>매일 사이트 들어가 확인하는 일을 대신</span></a></li>
+      <li><a href="../dungilog/"><b>둥이로그</b><span>체험단 글 하나를 6곳에 한 번에</span></a></li>
+      <li><a href="../rest/"><b>쉬어가기</b><span>심리테스트 · 운세 · 타로, 1~2분이면 끝</span></a></li>
+      <li><a href="../"><b>전부 보기</b><span>무료 앱 다섯 · 게임 셋 · 쉬어가기</span></a></li>
+    </ul>
+  </nav>
+
   <footer>
     <span>앱공방 · <a href="https://github.com/swbins/appgongbang/blob/main/PRIVACY.md">개인정보 처리 안내</a> · <a href="https://github.com/swbins/appgongbang/blob/main/TERMS.md">이용 약관</a> · <a href="https://github.com/swbins/appgongbang/blob/main/THIRD-PARTY-NOTICES.md">오픈소스 고지</a></span>
     <span>문의·버그: <a href="https://github.com/swbins/appgongbang/issues">Issues</a> · 방문 수는 쿠키 없는 <a href="https://www.goatcounter.com">GoatCounter</a> 로만 셉니다.</span>
@@ -172,6 +186,7 @@ document.querySelectorAll('[data-release]').forEach(function (a) {
   d.addEventListener('click', function () { d.close(); });
 })();
 </script>
+<script src="../site.js"></script>
 <!-- 방문 수만 셉니다 — GoatCounter(쿠키·개인 식별 없음). 대시보드 https://swbins.goatcounter.com -->
 <script data-goatcounter="https://swbins.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

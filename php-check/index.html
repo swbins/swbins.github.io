@@ -39,7 +39,7 @@
 <div class="spine" aria-hidden="true"><span class="v">옛PHP진단</span><small>swbins</small></div>
 <div class="wrap">
   <header class="top">
-    <a class="brand" href="#">옛 PHP 진단</a>
+    <span class="crumb"><a href="../">swbins</a><a class="brand" href="#">옛 PHP 진단</a></span>
     <div class="right"><nav aria-label="이 페이지"><a href="sample.html">예제 보고서</a><a href="#case">그누보드4 결과</a><a href="#limits">못 하는 것</a><a href="#get">받기</a><a href="../">다른 앱</a></nav><div class="theme" role="group" aria-label="화면 밝기"><button type="button" data-theme-btn="auto">자동</button><button type="button" data-theme-btn="light">밝게</button><button type="button" data-theme-btn="dark">어둡게</button></div></div>
   </header>
 <script>
@@ -57,6 +57,10 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     <p class="kicker">오래된 PHP 사이트를 맡은 분용 · Windows 10/11 · 무료</p>
     <h1>이 사이트, 새 PHP로 올리면 <span class="keep"><em>어디서 멈출까</em></span></h1>
     <p class="lead">PHP 5 때 만든 사이트를 PHP 8 서버로 옮겨야 하는데 어디부터 봐야 할지 모를 때 씁니다. 폴더를 고르면 멈추는 줄을 파일 이름, 줄 번호와 함께 보고서 한 장으로 뽑아요.</p>
+    <div class="t-acts">
+      <a class="btn main" href="#" data-release data-goatcounter-click="download-php-check" data-goatcounter-title="옛 PHP 진단 받기">무료로 받기</a>
+      <a class="btn" href="sample.html">예제 보고서 보기</a>
+    </div>
   </section>
 
   <section class="hero">
@@ -122,6 +126,16 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     </div>
   </section>
 
+  <nav class="others" aria-labelledby="others-h">
+    <h2 id="others-h">이것도 있어요</h2>
+    <ul>
+      <li><a href="../taskhand/"><b>Taskhand</b><span>매일 사이트 들어가 확인하는 일을 대신</span></a></li>
+      <li><a href="../usage-tray/"><b>Usage Tray</b><span>Claude Code 한도를 트레이 숫자로</span></a></li>
+      <li><a href="../hangyeoul/"><b>한겨울 사진관</b><span>사진 한 장으로 범인 찾는 추리 게임</span></a></li>
+      <li><a href="../"><b>전부 보기</b><span>무료 앱 다섯 · 게임 셋 · 쉬어가기</span></a></li>
+    </ul>
+  </nav>
+
   <footer>
     <span>옛 PHP 진단 · <a href="https://github.com/swbins/php-check/blob/main/PRIVACY.md">개인정보 처리 안내</a> · <a href="https://github.com/swbins/php-check/blob/main/TERMS.md">이용 약관</a> · <a href="https://github.com/swbins/php-check/blob/main/THIRD-PARTY-NOTICES.md">오픈소스 고지</a> · 문의·버그: <a href="https://github.com/swbins/php-check/issues">Issues</a></span>
     <span>방문 수는 쿠키 없는 <a href="https://www.goatcounter.com">GoatCounter</a>로만 셉니다.</span>
@@ -137,6 +151,7 @@ document.querySelectorAll('[data-release]').forEach(function (a) {
   else a.addEventListener('click', function (e) { e.preventDefault(); alert('아직 받는 곳이 없습니다. 무료판을 올리면 열립니다.'); });
 });
 </script>
+<script src="../site.js"></script>
 <!-- 방문 수만 셉니다 — GoatCounter(쿠키·개인 식별 없음) -->
 <script data-goatcounter="https://swbins.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>

@@ -66,6 +66,22 @@ header.top { display: flex; align-items: center; justify-content: space-between;
 }
 .tlink { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 
+/* ── 소개 페이지: 제목 아래 단추 · 다른 앱 · 폰에서 따라다니는 줄 ── */
+.crumb { display: inline-flex; align-items: baseline; gap: 10px; }
+.crumb > a:first-child { font-size: 14px; color: var(--sub); text-decoration: none; }
+.crumb > a:first-child::after { content: "/"; margin-left: 10px; color: var(--sub); }
+.crumb > a:first-child:hover { color: var(--ink); }
+.t-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.t-acts + .small { margin-top: 10px; }
+.prod section[id], .prod figure[id], .prod #get { scroll-margin-top: 20px; }
+.others { border-top: 3px solid var(--ink); margin-bottom: 56px; }
+.others h2 { font-size: 13px; color: var(--sub); letter-spacing: 0; padding: 12px 0 6px; }
+.others ul { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(24px, 4vw, 44px); }
+.others a { display: grid; grid-template-columns: 8em minmax(0, 1fr); gap: 2px 14px; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--line); text-decoration: none; word-break: keep-all; }
+.others span { font-size: 14px; color: var(--sub); }
+.others a:hover b { text-decoration: underline; text-underline-offset: 4px; }
+.getbar { display: none; }
+
 /* ── 발 ── */
 footer { border-top: 3px solid var(--ink); padding: 18px 0 40px; font-size: 13px; color: var(--sub);
          display: flex; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; }
@@ -119,7 +135,18 @@ h1 .keep { white-space: nowrap; }
   :root { --spine-w: 32px; }
   .spine { font-size: 14px; padding: 16px 0 12px; }
   header.top { padding: 14px 0 10px; }
-  .top nav { display: none; }
+  /* 폰에서도 목차가 보인다 — 이름·밝기 아래 한 줄, 넘치면 옆으로 민다 */
+  .top .right { display: contents; }
+  .top nav { order: 3; flex: 1 0 100%; gap: 0 18px; overflow-x: auto; scrollbar-width: none; white-space: nowrap; }
+  .top nav::-webkit-scrollbar { display: none; }
+  .top nav a { padding: 7px 0; }
+  .theme button { padding: 7px 9px; }
+  .t-acts .btn { flex: 1 1 auto; text-align: center; padding: 13px 16px; }
+  .others ul { grid-template-columns: minmax(0, 1fr); }
+  .others a { grid-template-columns: 7.4em minmax(0, 1fr); padding: 13px 0; }
+  .getbar:not([hidden]) { position: fixed; left: 0; right: var(--spine-w); bottom: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            padding: 9px var(--gutter) calc(9px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 3px solid var(--ink); font-weight: 700; }
+  .prod footer { padding-bottom: 96px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

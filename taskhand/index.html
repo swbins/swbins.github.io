@@ -20,7 +20,7 @@
 <div class="spine" aria-hidden="true"><span class="v">태스크핸드</span><small>Taskhand</small></div>
 <div class="wrap">
   <header class="top">
-    <a class="brand" href="#">Taskhand</a>
+    <span class="crumb"><a href="../">swbins</a><a class="brand" href="#">Taskhand</a></span>
     <div class="right"><nav aria-label="이 페이지"><a href="#demo">영상</a><a href="#get">받기</a><a href="../">다른 앱</a></nav><div class="theme" role="group" aria-label="화면 밝기"><button type="button" data-theme-btn="auto">자동</button><button type="button" data-theme-btn="light">밝게</button><button type="button" data-theme-btn="dark">어둡게</button></div></div>
   </header>
 <script>
@@ -38,6 +38,10 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     <p class="kicker">Windows 10/11 · 무료 · AI 요금 없음</p>
     <h1>반복 업무는 <span class="keep"><em>한 번 보여 주면</em> 끝,</span> <span class="keep">코드도 <em>여기서 바로</em></span></h1>
     <p class="eg">예: 매일 아침 주문 사이트에 들어가 새 주문 확인하기 · 공지 게시판 첫 글 바뀌면 알림 받기 · 퇴근 전 폴더 백업 · 시험 돌려 틀린 줄 찾아 고치기</p>
+    <div class="t-acts">
+      <a class="btn main" href="#" data-release data-goatcounter-click="download-taskhand" data-goatcounter-title="taskhand 받기">무료로 받기</a>
+      <a class="btn" href="#demo">52초 영상 보기</a>
+    </div>
   </section>
 
   <section class="hero">
@@ -94,6 +98,16 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     </div>
   </section>
 
+  <nav class="others" aria-labelledby="others-h">
+    <h2 id="others-h">이것도 있어요</h2>
+    <ul>
+      <li><a href="../appgongbang/"><b>앱공방</b><span>업무 앱과 홈페이지를 틀로</span></a></li>
+      <li><a href="../usage-tray/"><b>Usage Tray</b><span>Claude Code 한도를 트레이 숫자로</span></a></li>
+      <li><a href="../rest/"><b>쉬어가기</b><span>심리테스트 · 운세 · 타로, 1~2분이면 끝</span></a></li>
+      <li><a href="../"><b>전부 보기</b><span>무료 앱 다섯 · 게임 셋 · 쉬어가기</span></a></li>
+    </ul>
+  </nav>
+
   <footer>
     <span>Taskhand · <a href="https://github.com/swbins/taskhand/blob/main/PRIVACY.md">개인정보 처리 안내</a> · <a href="https://github.com/swbins/taskhand/blob/main/TERMS.md">이용 약관</a> · <a href="https://github.com/swbins/taskhand/blob/main/THIRD-PARTY-NOTICES.md">오픈소스 고지·상표</a></span>
     <span>문의·버그: <a href="https://github.com/swbins/taskhand/issues">Issues</a> · 방문 수는 쿠키 없는 <a href="https://www.goatcounter.com">GoatCounter</a> 로만 셉니다.</span>
@@ -112,6 +126,7 @@ document.querySelectorAll('[data-release]').forEach(function (a) {
 });
 
 </script>
+<script src="../site.js"></script>
 <!-- 방문 수만 셉니다 — GoatCounter(쿠키·개인 식별 없음). 대시보드 https://swbins.goatcounter.com -->
 <script data-goatcounter="https://swbins.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
