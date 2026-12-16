@@ -756,7 +756,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
   /* ════════ 데이터 블록 끝 ════════ */
 
   /* ════════ 화별 설정 — 옮길 때 바뀌는 건 이것뿐 ════════ */
-  var EP = {"cnt": "rest-case1", "cntName": "쉬어가기: 추리 제1화", "share": {"url": "https://swbins.github.io/hangyeoul/play/", "text": "눈 내린 산장에서 사라진 그림, 범인 찾아봐. 나는 ", "title": "한겨울 사진관 사건 수첩"}, "pet": "도토리", "snow": true, "cgNote": "", "label": "한겨울 사진관 사건 수첩 · 제1화", "upcoming": [{"ep": 6, "date": "2026-11-27", "title": "거꾸로 가는 시계와 잠긴 방"}, {"ep": 7, "date": "2026-12-04", "title": "크리스마스 케이크와 잠든 심사위원"}, {"ep": 8, "date": "2026-12-11", "title": "얼어붙은 온실과 하룻밤 꽃"}, {"ep": 9, "date": "2026-12-18", "title": "설산 호텔과 두 명의 손자"}, {"ep": 10, "date": "2026-12-25", "title": "크리스마스이브의 예고장"}]};
+  var EP = {"cnt": "rest-case1", "cntName": "쉬어가기: 추리 제1화", "share": {"url": "https://swbins.github.io/hangyeoul/play/", "text": "눈 내린 산장에서 사라진 그림, 범인 찾아봐. 나는 ", "title": "한겨울 사진관 사건 수첩"}, "pet": "도토리", "snow": true, "cgNote": "", "label": "한겨울 사진관 사건 수첩 · 제1화", "upcoming": []};
   if (typeof PETS === 'undefined') var PETS = ['cat'];
   if (typeof ME === 'undefined') var ME = ['han'];
 
@@ -1797,7 +1797,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
   function begin() { st = fresh(); save(); $('nb-n').textContent = 0; count(EP.cnt + '-start', EP.cntName + ' 시작'); setBg(S.intro.bg); if (S.intro.toon) webtoon(S.intro.lines, hub, S.intro.toon); else play(S.intro.lines, hub); }
   function resume() {
     $('nb-n').textContent = st.clues.length;
-    if (st.scene === 'end') showEnd(); else if (st.scene === 'ded') deduce(); else hub();
+    if (st.scene === 'end') showEnd(); else if (st.scene === 'ded' && st.step >= STEPS.length) finale(); else if (st.scene === 'ded') deduce(); else hub();
   }
   $('b-new').addEventListener('click', function () {
     if (loadSave() && !confirm('처음부터 다시 할까요? 지금까지 모은 단서는 지워져요.')) return;

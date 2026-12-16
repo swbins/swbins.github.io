@@ -113,14 +113,28 @@ a { color: inherit; text-underline-offset: 3px; }
 /* 허리 아래 잘린 단은 대사 판 쪽으로 흐리게 */
 .who-pic:not(.cat) { -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent 99%); mask-image: linear-gradient(to bottom, #000 80%, transparent 99%); }
 .who-pic.cat { height: min(34%, 300px); bottom: 150px; }
+.who-pic.zoom { scale: 1.5; transform-origin: 50% 2%; }   /* 같은 사람이 이어 말할 때·놀랄 때 얼굴 확대 */
+.who-pic.cat.zoom { scale: 1.3; transform-origin: 50% 100%; }
 .who-pic[hidden] { display: block; opacity: 0; }
 .who-pic.enter { animation: whoin .32s cubic-bezier(.2, .8, .2, 1); }
 @keyframes whoin { from { opacity: 0; transform: translateX(24px); } }
+/* 웹툰 감정 기호 — 놀람 「!」 · 당황 땀방울 (그림 위에 얹음) */
+.emo { position: absolute; width: 72px; height: 72px; pointer-events: none; z-index: 3; }
+#t-emo { top: max(18px, calc((100% - 108px) * .06)); left: calc(50% + min(16vw, 120px)); }
+.tb .emo { top: 8px; left: calc(40% - 64px); width: 56px; height: 56px; }
+.tb.me .emo { left: auto; right: calc(40% - 64px); }
+.emo:not([hidden]) { animation: emoin .35s cubic-bezier(.3, 1.8, .5, 1); }
+@keyframes emoin { from { transform: scale(.2) rotate(-20deg); opacity: 0; } }
+.who-pic.jolt, .tb.jolt > img { animation: jolt .42s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes jolt { 0% { transform: translateY(0) scale(1); } 25% { transform: translateY(-14px) scale(1.04); } 50% { transform: translateX(-6px); } 75% { transform: translateX(5px); } }
 /* 장면 컷 — 먹선 테두리 한 장 */
-.cgf { position: absolute; z-index: 3; bottom: 164px; left: 12px; right: 12px; max-width: 780px; margin: 0 auto; padding: 6px; background: var(--bg); border: 3px solid var(--ink); animation: whoin .3s cubic-bezier(.2, .8, .2, 1); }
+/* 컷이 나오는 동안엔 위 장소 띠(리소 판화)를 숨긴다 — 그림체 둘이 한 화면에 겹치지 않게(11-26) */
+.stage:has(#t-cgf:not([hidden])) > .bg { visibility: hidden; }
+.cgf { position: absolute; z-index: 3; top: 12px; bottom: 160px; left: 12px; right: 12px; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; animation: whoin .3s cubic-bezier(.2, .8, .2, 1); }
 .cgf[hidden] { display: none; }
-.cgf img { display: block; width: 100%; aspect-ratio: 1216 / 832; max-height: calc(100dvh - 300px); object-fit: cover; }
-.cgf figcaption { padding: 6px 2px 0; font-size: 13px; line-height: 1.4; color: var(--sub); }
+.cgf img { display: block; min-height: 0; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; padding: 6px; background: var(--bg); border: 3px solid var(--ink); box-sizing: border-box; }
+.cgf:has(figcaption:not(:empty)) img { max-height: calc(100% - 30px); }
+.cgf figcaption { padding: 6px 2px 0; font-size: 13px; line-height: 1.4; color: var(--sub); text-align: center; }
 .cgf figcaption:empty { display: none; }
 /* 대사 판 — 왼쪽 먹색 판에 이름 세로 */
 .box { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; min-height: 150px; padding: 14px 18px 32px 60px; background: var(--bg); border-top: 3px solid var(--ink); cursor: pointer; }
@@ -260,6 +274,7 @@ body .tile.pzt b::before { content: none; }
 .fx { opacity: 0; transform: translateX(14px); transition: opacity .45s ease, transform .45s cubic-bezier(.2, .8, .2, 1); }
 .fx.in { opacity: 1; transform: none; }
 .toon-go { margin: 16px 16px 0; }
+.tfx { margin: 6px 16px; font-family: var(--disp, inherit); font-size: 40px; line-height: 1.15; letter-spacing: -.02em; color: var(--ink); transform: rotate(-3deg); align-self: center; }
 
 /* ═════════ 7. 끝 — 결과 한 쪽 ═════════ */
 .report { max-width: 680px; padding: 26px 20px 56px; }
@@ -307,7 +322,7 @@ body .tile.pzt b::before { content: none; }
 .btn[disabled] { font-family: var(--font); font-weight: 400; }
 
 @media (prefers-reduced-motion: reduce) {
-  .layer, .board, .who-pic.enter, .cgf { animation: none; }
+  .layer, .board, .who-pic.enter, .who-pic.jolt, .tb.jolt > img, .cgf { animation: none; }
   .fx { opacity: 1; transform: none; transition: none; }
   .btn, .tile, .opt, .choices button, .ccard, .board-h button, .viewsw button { transition: none; }
 }
@@ -320,8 +335,7 @@ body .tile.pzt b::before { content: none; }
   .bar .home span, .bar .ttl, #b-hint .pn { display: none; }
   .thm { margin-right: auto; }
   .who-pic.cat { height: 28%; bottom: 160px; }
-  .cgf { bottom: 162px; left: 8px; right: 8px; }
-  .cgf img { max-height: calc(100dvh - 330px); }
+  .cgf { top: 8px; bottom: 156px; left: 8px; right: 8px; }
   .box { padding: 12px 14px 30px 56px; }
   .box .line { font-size: 16px; }
   .file, .ded-in, .report, .board-in { padding-left: 16px; padding-right: 16px; }
@@ -393,6 +407,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     <!-- 2. 대화 -->
     <section class="layer talk" id="L-talk" hidden>
       <img class="who-pic" id="t-pic" alt="" hidden>
+      <span class="emo" id="t-emo" aria-hidden="true" hidden></span>
       <figure class="cgf" id="t-cgf" hidden><img id="t-cg" alt=""><figcaption id="t-cgc"></figcaption></figure>
       <div class="choices" id="t-choices" hidden></div>
       <div class="box paper" id="t-box" role="button" tabindex="0" aria-live="polite">
@@ -524,6 +539,8 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     stairs:   ['2층으로 가는 길', '2층 손님방으로 가는 길은 로비 큰 계단 하나뿐. 엘리베이터는 겨울 점검으로 멈춰 있다. 불꽃놀이 동안 로비는 텅 비었다.'],
     ink:      ['세면대의 수건', '로비 화장실 세면대 옆 젖은 손수건. 검은 잉크가 작게 번졌다. 옆 휴지통엔 뚜껑 열린 잉크 펜.'],
     pot:      ['끓어 넘친 냄비', '주방 화구 위 떡국 육수 냄비. 끓어 넘친 국물이 냄비 옆과 화구에 까맣게 눌어붙었다. 10분은 자리를 비워야 이렇게 된다.'],
+    twelve:   ['불꽃놀이 12분', '12:00 첫 불꽃 → 12:05 진수가 지나간 주방은 비어 있고 냄비가 끓어 넘침 → 12:07 은재의 통화 녹화에 젖은 신발 소리·쿵·콧노래 → 12:11 마지막 불꽃 → 12:15 할머니 비명. 주방이 빈 때와 2층에 누가 다녀간 때가 불꽃 12분 안에 겹친다.'],
+    hwlie:    ['현우의 빈틈', '「육수를 지켰다」 — 냄비는 10분 넘게 비워 끓어 넘쳤다. 「한 발짝도 안 나갔다」 — 12시 5분 주방엔 아무도 없었다(진수 무전). 「2층엔 올라갈 일도 없다」 — 할머니 방 앞에 「주방 2」 행주.'],
     junhyukword: ['준혁의 말', '「저는 일곱 살 때 서울역에서 길을 잃었어요. 사진이랑 똑같이 생겼다고들 해요. 내일 아침이면 다 밝혀지겠죠.」'],
     papers:   ['기찬의 서류 뒷장', '기찬의 서류철 맨 뒤에 끼어 있던 준혁의 출생 기록 사본 — 「1991년 부산 출생, 부모 생존」. 민우는 1991년 서울 출생, 1998년 실종.'],
     sehunword:['세훈의 말', '「민우는 왼쪽 귀 뒤에 점이 있었다면서요. 저도 있어요. 보세요.」 세훈의 귀 뒤 점은 유난히 까맣고 동그랗다.'],
@@ -543,55 +560,58 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     hum:      ['은재가 들은 소리', '「12시 7분쯤이에요. 복도에서 젖은 신발 소리, 옆방에서 쿵 하는 소리… 그리고 누가 콧노래를 몇 마디 흥얼거렸어요. 만찬 때 할머니 오르골에서 나던 그 노래요.」 통화 녹화에도 희미하게 남았다.']
   };
   var KEYS = ['musicbox', 'towel', 'roll', 'pot', 'ink', 'papers', 'lullaby', 'diary'];
-  var WHERE = { musicbox: '2층 할머니 방을 살펴보세요.', towel: '2층 할머니 방을 살펴보세요.', diary: '2층 할머니 방을 살펴보세요.',
-                roll: '로비에서 불꽃놀이 때 찍은 필름을 확인해 보세요.', pot: '주방을 살펴보세요.',
-                ink: '로비를 살펴보세요. 화장실도요.', papers: '사람 찾기 전문가 홍기찬에게 두 사람 서류를 물어보세요.',
+  var WHERE = { musicbox: '2층 할머니 방을 살펴보세요.', towel: '2층 할머니 방을 살펴보세요.', diary: '2층 할머니 방을 살펴본 뒤 퍼즐 「할머니 수첩의 자물쇠」를 풀어 보세요.',
+                roll: '로비를 살펴본 뒤 퍼즐 「필름 첫 장과 마지막 장」을 풀어 보세요.', pot: '주방을 살펴보세요.',
+                ink: '로비를 살펴보세요. 화장실도요.', papers: '사람 찾기 전문가 홍기찬에게 두 사람 서류를 물어본 뒤 퍼즐 「기찬의 서류철」을 풀어 보세요.',
                 lullaby: '프런트 직원 이수아에게 만찬 때 일을 물어보세요.' };
 
-  /* ── 장면 ── */
+  /* ── 장면 — [말하는 사람, 대사, 표정('s' 놀람 · 'a' 당황), 대사 동안 띄울 컷] · 말하는 사람이 '' 면 해설 ── */
   var S = {
-    intro: { bg: 'hotellobby', lines: [
-      ['', '12월 셋째 주 금요일. 눈 덮인 산 중턱의 오래된 호텔 「백설장」. 송년 만찬 날이다.'],
+    intro: { bg: 'hotellobby', toon: '수사 시작 — 호텔 둘러보기', lines: [
+      ['cg', '../img/c9t-road.webp', '12월 셋째 주 금요일. 눈 덮인 산 중턱의 오래된 호텔 「백설장」. 송년 만찬 날이다.'],
       ['cg', '../img/c9-arrive.webp', '창마다 불 켜진 호텔. 도토리가 눈을 털며 계단을 오른다.'],
       ['han', '호텔 주인 윤정애 할머니가 부탁했어. 오늘 밤, 28년 전에 잃어버린 손자를 찾을지도 모른다고. 그 자리를 사진으로 남겨 달래.'],
       ['cat', '냐아.'],
       ['cg', '../img/c9-dinner.webp', '긴 만찬 식탁. 할머니 앞에 낡은 나무 오르골이 놓였다.'],
+      ['cg', '../img/c9t-station.webp', '28년 전 겨울, 서울역.'],
       ['jeongae', '28년 전 겨울, 서울역에서 일곱 살 민우가 사라졌어요. 이 오르골은 그 아이 엄마, 내 딸 선경이 거예요. 뚜껑 안에 둘이 찍은 마지막 사진이 있고요.'],
       ['gichan', '「제가 민우다」 하는 분이 두 분 나타났습니다. 차준혁 씨, 오세훈 씨. 내일 아침, 이 사진과 두 분을 대조하겠습니다.'],
       ['junhyuk', '얼마든지요.'],
       ['sehun', '…네.'],
-      ['', '만찬엔 오지 않은 사람도 있었다. 엘리베이터 점검 중이던 기사 백진수, 할머니 옆방에 묵는 소설가 마은재. 요리사 현우는 주방에 있었다.'],
-      ['', '자정. 손님들은 테라스로 나가 불꽃놀이를 봤다. 한겨울은 12분 동안 1분에 한 장씩 셔터를 눌렀다.'],
+      ['cg', '../img/c9t-kitchen.webp', '만찬엔 오지 않은 사람도 있었다. 엘리베이터 점검 중이던 기사 백진수, 할머니 옆방에 묵는 소설가 마은재. 요리사 현우는 주방에 있었다.'],
+      ['cg', '../img/c9t-sky.webp', '자정. 손님들은 테라스로 나가 불꽃놀이를 봤다. 한겨울은 12분 동안 1분에 한 장씩 셔터를 눌렀다.'],
+      ['fx', '펑 — 펑펑!'],
       ['cg', '../img/c9-fireworks.webp', '눈 덮인 테라스, 밤하늘의 불꽃. 모두가 하늘을 올려다본다.'],
-      ['', '12시 15분. 방으로 돌아간 할머니의 짧은 비명.'],
+      ['cg', '../img/c9t-hall.webp', '12시 15분. 방으로 돌아간 할머니의 —'],
+      ['fx', '「아악—!」'],
       ['bg', 'grandroom'],
       ['cg', '../img/c9-musicbox.webp', '방바닥에 뒤엎어진 오르골 상자. 뚜껑 안 사진틀이 비어 있다.'],
-      ['jeongae', '사진이… 선경이랑 민우 사진이 없어요.'],
-      ['mikyung', '누가 이런 짓을! 대조를 못 하게 하려고?'],
-      ['han', '불꽃놀이 12분 사이에 누군가 2층에 올라왔어요. 하나씩 볼게요.']
+      ['jeongae', '사진이… 선경이랑 민우 사진이 없어요.', 's'],
+      ['mikyung', '누가 이런 짓을! 대조를 못 하게 하려고?', 's'],
+      ['han', '불꽃놀이 12분 사이에 누군가 2층에 올라왔어요. 하나씩 볼게요.'],
+      ['cg', '../img/c9t-room.webp', '창밖엔 눈이 소리 없이 쌓이고 있었다.']
     ], then: 'hub' },
 
     p_room: { bg: 'grandroom', lines: [
       ['', '2층 할머니 방. 흔들의자, 오래된 액자들, 깨진 오르골.'],
-      ['han', '오르골은 선반에서 떨어진 게 아니에요. 바닥에 내리쳤어요. 사진만 빼 가고요.'],
+      ['han', '오르골은 선반에서 떨어진 게 아니에요. 바닥에 내리쳤어요. 사진만 빼 가고요.', '', '../img/c9t-gears.webp'],
       ['cg', '../img/c9-towel.webp', '할머니 방 앞, 붉은 카펫이 깔린 복도.'],
       ['han', '방 앞 카펫에 행주가 떨어져 있어요. 귀퉁이에 「주방 2」 수가 놓였네요. 아직 축축해요.'],
       ['han', '침대맡 수첩… 할머니, 잠깐 읽어도 될까요?'],
-      ['jeongae', '……읽어요. 이제는 괜찮아요.'],
-      ['han', '「3년 전 겨울, 새로 온 요리사가 주방에서 그 노래를 흥얼거렸다…」 다음 장도 있네요. 「기찬 씨에게 부탁했다. 가짜를 둘 데려와 달라고.」'],
+      ['jeongae', '……읽어요. 이제는 괜찮아요. 번호는… 그 아이를 잃은 해예요.'],
+      ['han', '네 자리 번호 자물쇠네요. 숫자판을 찬찬히 들여다봐야겠어요.'],
       ['cat', '(도토리가 깨진 오르골 원통을 앞발로 굴린다. 딩, 하고 한 음이 울린다.)']
     ], clues: ['musicbox', 'towel', 'diary'] },
 
     p_lobby: { bg: 'hotellobby', lines: [
-      ['', '로비. 벽난로, 프런트, 2층으로 가는 큰 계단.'],
-      ['han', '2층 손님방으로 가는 길은 이 계단 하나예요. 엘리베이터는 겨울 점검으로 멈췄고요. 불꽃놀이 동안 로비는 비어 있었죠.'],
-      ['han', '제 필름을 프런트 스캐너로 훑어볼게요. 12분, 12장.'],
-      ['han', '할머니, 미경 씨, 준혁 씨, 세훈 씨, 기찬 씨, 수아 씨 — 여섯 분은 12장 모두에 있어요. 현우 셰프님은 한 장에도 없어요. 만찬에 안 온 진수 씨·은재 씨도요.'],
+      ['', '로비. 벽난로, 프런트, 2층으로 가는 큰 계단.', '', '../img/c9t-lobby.webp'],
+      ['han', '2층 손님방으로 가는 길은 이 계단 하나예요. 엘리베이터는 겨울 점검으로 멈췄고요. 불꽃놀이 동안 로비는 비어 있었죠.', '', '../img/c9t-stairs.webp'],
+      ['han', '제 필름을 프런트 스캐너로 훑어볼게요. 12분, 12장. 첫 장이랑 마지막 장부터 찬찬히 견줘 봐야겠어요.'],
       ['han', '화장실 세면대에 젖은 손수건. 검은 잉크가 번졌어요. 휴지통엔 뚜껑 열린 잉크 펜.']
     ], clues: ['stairs', 'roll', 'ink'] },
 
     p_kitchen: { bg: 'hkitchen', lines: [
-      ['', '호텔 주방. 김이 빠진 화구들, 매달린 국자.'],
+      ['', '호텔 주방. 김이 빠진 화구들, 매달린 국자.', '', '../img/c9t-kitchen2.webp'],
       ['cg', '../img/c9-pot.webp', '떡국 육수 냄비. 끓어 넘친 국물이 까맣게 눌어붙었다.'],
       ['han', '끓어 넘쳤어요. 냄비 옆이랑 화구에 까맣게 눌어붙었네요. 10분은 자리를 비워야 이렇게 돼요.'],
       ['cat', '(도토리가 행주 걸이를 올려다본다. 「주방 1」 「주방 3」… 「주방 2」 자리만 비었다.)'],
@@ -608,7 +628,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
         ['cg', '../img/c9-junhyuk.webp', '바 카운터. 잔을 든 준혁 옆에 수아.']
       ], clue: 'junhyuk' },
       { q: '정말 민우 씨예요?', lines: [
-        ['junhyuk', '저는 일곱 살 때 서울역에서 길을 잃었어요. 사진이랑 똑같이 생겼다고들 해요.'],
+        ['junhyuk', '저는 일곱 살 때 서울역에서 길을 잃었어요. 사진이랑 똑같이 생겼다고들 해요.', '', '../img/c9t-bar.webp'],
         ['junhyuk', '내일 아침이면 다 밝혀지겠죠. …사진이 없어졌으니 어떻게 될지 모르지만.']
       ], clue: 'junhyukword' }
     ],
@@ -618,10 +638,10 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
         ['cg', '../img/c9-sehun.webp', '라운지. 카드를 쥔 세훈 맞은편에 기찬.']
       ], clue: 'sehun' },
       { q: '민우 씨라는 증거가 있어요?', lines: [
-        ['sehun', '민우는 왼쪽 귀 뒤에 점이 있었다면서요. 저도 있어요. 보세요.'],
+        ['sehun', '민우는 왼쪽 귀 뒤에 점이 있었다면서요. 저도 있어요. 보세요.', '', '../img/c9t-sehun.webp'],
         ['', '세훈이 고개를 돌린다. 귀 뒤 점이 유난히 까맣고 동그랗다.'],
         ['han', '만찬 전에 화장실에 다녀오셨죠?'],
-        ['sehun', '…네? 그게 왜요.']
+        ['sehun', '…네? 그게 왜요.', 'a']
       ], clue: 'sehunword' }
     ],
     mikyung: [
@@ -630,22 +650,21 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
         ['cg', '../img/c9-mikyung.webp', '2층 복도. 전화기를 붙든 미경의 얼굴이 굳어 있다.']
       ], clue: 'mikyung' },
       { q: '민우 엄마, 선경 씨는요?', lines: [
-        ['mikyung', '언니는 민우를 잃기 전부터 아팠어요. 그 겨울을 못 넘겼죠.'],
+        ['mikyung', '언니는 민우를 잃기 전부터 아팠어요. 그 겨울을 못 넘겼죠.', '', '../img/c9t-mikyung.webp'],
         ['mikyung', '다들 민우 찾다 그리 됐다고 수군댔지만, 아니에요. 언니 병은 우리 식구만 알았어요.'],
         ['mikyung', '솔직히 저는 가짜가 나타날까 봐 무서웠어요. 엄마 재산이 문제가 아니라, 엄마가 또 다칠까 봐.']
       ], clue: 'sister' }
     ],
     gichan: [
       { q: '불꽃놀이 전후로 어디 계셨어요?', lines: [
-        ['gichan', '세훈 씨랑 카드요. 그러고 테라스. 탐정님 필름에 저 다 나왔죠?'],
+        ['gichan', '세훈 씨랑 카드요. 그러고 테라스. 탐정님 필름에 저 다 나왔죠?', '', '../img/c9t-lounge.webp'],
         ['cg', '../img/c9-gichan.webp', '로비. 서류와 사진 두 장을 할머니 앞에 펼친 기찬.']
       ], clue: 'gichan' },
       { q: '두 사람 서류, 볼 수 있어요?', lines: [
         ['gichan', '…보시죠. 앞장은 깨끗해요.'],
-        ['han', '맨 뒤에 한 장이 더 끼어 있네요. 준혁 씨 출생 기록 사본이요. 「1991년 부산 출생, 부모 생존」.'],
-        ['gichan', '아, 그건…'],
-        ['han', '민우 씨는 1991년 서울 출생이에요.']
-      ], clue: 'papers' },
+        ['han', '맨 뒤에 한 장이 더 끼어 있네요. 민우 씨 실종 기록이랑 한 줄씩 맞춰 봐야겠어요.'],
+        ['gichan', '아, 그건…', 'a']
+      ] },
       { q: '기찬 씨를 부른 사람은 누구예요?', lines: [
         ['gichan', '의뢰인이요? …할머니세요. 올가을에 저를 부르셨죠.'],
         ['gichan', '내일 아침에 사진이랑 대조하자고 한 것도, 그 말을 만찬 자리에서 크게 하라고 한 것도 할머니 뜻이었어요.']
@@ -657,7 +676,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
         ['cg', '../img/c9-sua.webp', '프런트. 계단 쪽을 바라보는 수아.']
       ], clue: 'sua' },
       { q: '만찬 때 이상한 일은 없었어요?', lines: [
-        ['sua', '할머니가 오르골 태엽을 감으셨어요. 노래가 울리는데… 그 노래, 현우 셰프님이 요리할 때 늘 흥얼거리는 노래예요.'],
+        ['sua', '할머니가 오르골 태엽을 감으셨어요. 노래가 울리는데… 그 노래, 현우 셰프님이 요리할 때 늘 흥얼거리는 노래예요.', '', '../img/c9t-sua.webp'],
         ['sua', '셰프님이 떡국 그릇을 들고 주방 문 앞에서 굳어 있었어요. 그러다 그냥 들어가 버렸고요.']
       ], clue: 'lullaby' }
     ],
@@ -665,28 +684,29 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
       { q: '불꽃놀이 동안 어디 계셨어요?', lines: [
         ['hyunwoo', '12시부터 떡국 육수를 지켰어요. 주방에서 한 발짝도 안 나갔어요.'],
         ['cg', '../img/c9-hyunwoo.webp', '김이 오르는 주방. 등을 반쯤 돌린 채 국자를 젓는 현우.'],
-        ['hyunwoo', '불꽃놀이는 원래 안 봐요. 시끄러운 건 별로라서요.']
+        ['hyunwoo', '불꽃놀이는 원래 안 봐요. 시끄러운 건 별로라서요.'],
+        ['hyunwoo', '2층은 객실 담당 일이에요. 저는 올라갈 일도 없어요.']
       ], clue: 'hwword' },
       { q: '눈썹 끝 흉터는 어쩌다?', lines: [
-        ['hyunwoo', '다섯 살 때 넘어진 거래요. 보육원에서 그렇게 들었어요. 저는 기억이 안 나요.'],
-        ['hyunwoo', '…그런 건 왜 물으세요.']
+        ['hyunwoo', '다섯 살 때 넘어진 거래요. 보육원에서 그렇게 들었어요. 저는 기억이 안 나요.', '', '../img/c9t-hyunwoo.webp'],
+        ['hyunwoo', '…그런 건 왜 물으세요.', 'a']
       ], clue: 'scar' }
     ],
     jinsu: [
       { q: '불꽃놀이 때 어디 계셨어요?', lines: [
-        ['jinsu', '기계실이랑 보일러실이요. 동료랑 둘이 11시 반부터 12시 반까지 오르내렸어요. 무전 기록 1~3분마다 남아 있어요.'],
+        ['jinsu', '기계실이랑 보일러실이요. 동료랑 둘이 11시 반부터 12시 반까지 오르내렸어요. 무전 기록 1~3분마다 남아 있어요.', '', '../img/c9t-boiler.webp'],
         ['jinsu', '엘리베이터는 그동안 세워 뒀고요. 2층에 가려면 로비 큰 계단밖에 없는데, 저는 그쪽으로 간 적 없어요.'],
         ['han', '오늘 오후엔 할머니 방에 들어가셨다면서요.'],
-        ['jinsu', '전등 고치러요. 오르골도 만졌죠, 받침대 옮기느라. 지문 나오면 제 거예요. …그래서 더 억울하네요.']
+        ['jinsu', '전등 고치러요. 오르골도 만졌죠, 받침대 옮기느라. 지문 나오면 제 거예요. …그래서 더 억울하네요.', 'a']
       ], clue: 'jinsu' },
       { q: '오가다 뭐 본 건 없어요?', lines: [
-        ['jinsu', '12시 5분쯤 보일러실 내려가는 길에 주방을 지났어요.'],
+        ['jinsu', '12시 5분쯤 보일러실 내려가는 길에 주방을 지났어요.', '', '../img/c9-jinsu.webp'],
         ['jinsu', '아무도 없더라고요. 큰 냄비만 끓어 넘치고. 불 줄이고 무전에 남겼어요. 「주방 무인, 화구 켜짐.」']
       ], clue: 'boil' }
     ],
     eunjae: [
       { q: '불꽃놀이 때 어디 계셨어요?', lines: [
-        ['eunjae', '제 방이요. 할머니 바로 옆방. 11시 50분부터 12시 20분까지 편집자랑 영상 통화를 했어요. 녹화돼 있어요.'],
+        ['eunjae', '제 방이요. 할머니 바로 옆방. 11시 50분부터 12시 20분까지 편집자랑 영상 통화를 했어요. 녹화돼 있어요.', '', '../img/c9t-eunjae.webp'],
         ['eunjae', '「실종된 아이」 이야기를 쓰고 있어요. 그래서 이 호텔에 왔고요. 수상해 보이는 거 알아요. 그래도 저는 화면 밖으로 한 번도 안 나갔어요.']
       ], clue: 'eunjae' },
       { q: '통화하는 동안 들은 건 없어요?', lines: [
@@ -743,7 +763,8 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     ['bg', 'hkitchen'],
     ['han', '주방의 떡국 냄비는 끓어 넘쳐 눌어붙었어요. 10분은 자리를 비운 거예요. 그리고 할머니 방 앞 카펫에 떨어진 「주방 2」 행주.'],
     ['han', '현우 셰프님. 주방에서 한 발짝도 안 나가셨다고 하셨죠.'],
-    ['hyunwoo', '……'],
+    ['hyunwoo', '……', 'a'],
+    ['fx', '부스럭 —'],
     ['', '현우가 앞치마 안주머니에서 낡은 사진 한 장을 꺼냈다. 서울역 앞, 엄마 손을 잡은 일곱 살 아이. 왼쪽 눈썹 끝에 작은 흉터.'],
     ['bg', 'hotellobby'],
     ['han', '세훈 씨 귀 뒤 점은 화장실에서 잉크 펜으로 그린 거예요. 준혁 씨는 1991년 부산 출생이고요. 두 분 다 민우 씨가 아니에요.'],
@@ -754,14 +775,15 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     ['mikyung', '…아니야. 언니는 그 전부터 아팠어. 민우 너 때문이 아니야. 우리 식구만 알았던 거야.'],
     ['han', '그리고 할머니 수첩에는 이렇게 적혀 있었어요. 「3년 전 겨울, 새로 온 요리사가 주방에서 그 노래를 흥얼거렸다.」'],
     ['han', '「기찬 씨에게 부탁했다. 가짜를 둘 데려와 달라고. 그 아이가 가만있지 못하게.」'],
-    ['gichan', '…맞아요. 할머니가 저 두 사람을 데려오라고 하셨어요. 진짜 손자가 스스로 나서게.'],
+    ['gichan', '…맞아요. 할머니가 저 두 사람을 데려오라고 하셨어요. 진짜 손자가 스스로 나서게.', 'a'],
+    ['cg', '../img/c9t-window.webp', '눈 내리는 아침, 주방 창가. 3년 동안 할머니는 하루도 빠짐없이 주방에 들렀다.'],
     ['jeongae', '3년 동안 매일 아침 떡국 간을 봐 주던 아이를, 내가 몰랐을까.'],
     ['cg', '../img/cg9-lullaby.webp', '3년 전 겨울 밤. 주방 문밖에 선 할머니, 문 안에서 흘러나오는 낮은 콧노래.'],
     ['jeongae', '내가 먼저 물으면 또 도망갈까 봐. 네가 스스로 와 주길 기다렸어. 근데 오르골까지 깨 버릴 줄은 몰랐네.'],
     ['hyunwoo', '……할머니.'],
     ['cg', '../img/cg9-hug.webp', '김이 오르는 주방. 할머니가 요리사 앞치마를 두른 손자를 끌어안았다.'],
     ['junhyuk', '…우린 빠져야겠네요.'],
-    ['sehun', '죄송합니다. 기찬 씨가 「할머니가 원하는 일」이라고 해서…'],
+    ['sehun', '죄송합니다. 기찬 씨가 「할머니가 원하는 일」이라고 해서…', 'a'],
     ['jeongae', '고마워요. 두 사람 덕분에 우리 민우가 왔어요. 오르골은 내가 고치면 돼요.'],
     ['han', '그날 밤 마지막 사진은 주방에서 찍었어. 떡국 두 그릇, 그리고 28년 만의 할머니랑 손자.'],
     ['cat', '냐아.']
@@ -769,7 +791,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
   /* ════════ 데이터 블록 끝 ════════ */
 
   /* ════════ 화별 설정 — 옮길 때 바뀌는 건 이것뿐 ════════ */
-  var EP = {"cnt": "rest-case9", "cntName": "쉬어가기: 추리 제9화", "share": {"url": "https://swbins.github.io/hangyeoul/play/9/", "text": "손자라는 사람이 둘인데 사진이 든 오르골이 깨졌어. 범인과 진짜 손자를 찾아봐. 나는 ", "title": "한겨울 사진관 사건 수첩 제9화"}, "pet": "도토리", "snow": true, "cgNote": "", "label": "한겨울 사진관 사건 수첩 · 제9화", "upcoming": [{"ep": 10, "date": "2026-12-25", "title": "크리스마스이브의 예고장"}]};
+  var EP = {"cnt": "rest-case9", "cntName": "쉬어가기: 추리 제9화", "share": {"url": "https://swbins.github.io/hangyeoul/play/9/", "text": "손자라는 사람이 둘인데 사진이 든 오르골이 깨졌어. 범인과 진짜 손자를 찾아봐. 나는 ", "title": "한겨울 사진관 사건 수첩 제9화"}, "pet": "도토리", "snow": true, "cgNote": "", "label": "한겨울 사진관 사건 수첩 · 제9화", "upcoming": []};
   if (typeof PETS === 'undefined') var PETS = ['cat'];
   if (typeof ME === 'undefined') var ME = ['han'];
 
@@ -822,6 +844,681 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
   function loadSave() { try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); return s && s.clues ? s : null; } catch (e) { return null; } }
   var TWO = !!(PLACES.length && S[PLACES[0][0]] && S[PLACES[0][0]].win);   // 시즌 2: 장소마다 겨울·여름 두 눈
 
+/*pz-block*/
+  /* ── 퍼즐(제9화) ── 원본: case-src/pz-ep9.js — 풀면 clues 의 단서가 수첩에 적힌다(장소 대사에선 빠짐) · 그림 pz9img.py (12-10, 그림 공방 없이) */
+  var PZ = [
+    { id: 'book', type: 'lock', title: '할머니 수첩의 자물쇠', sub: '네 자리 번호 맞추기', need: ['p_room'], clues: ['diary'],
+      dial: '189',
+      q: '할머니 침대맡 수첩엔 네 자리 번호 자물쇠가 달려 있다. 할머니는 「그 아이를 잃은 해」라고만 했다. 숫자판엔 손때 묻어 닳은 숫자가 셋. 올해는 2026년이다.',
+      answer: atob('MTk5OA=='), okText: '열어 보기', no: '숫자는 맞는 것 같은데… 차례가 다르다.',
+      hints: [['cat', '(도토리가 숫자판을 앞발로 톡톡 친다.) 닳은 숫자는 셋인데 자리는 넷이야. 하나는 두 번 눌렀겠지. 냐.'],
+              ['cat', '민우가 사라진 건 28년 전 겨울이라고 했어. 2026에서 28을 빼 봐.'],
+              ['cat', '1998. 9가 두 번이다냐.']],
+      win: [['cg', '../img/c9t-listen.webp', '할머니 수첩 첫 장. 「3년 전 겨울, 새로 온 요리사가 주방에서 그 노래를 흥얼거렸다.」'],
+            ['han', '「선경이가 민우 재울 때 부르던 노래. 그 아이는 왜 말을 안 할까. 내가 먼저 물으면 또 도망갈까 봐.」'],
+            ['han', '다음 장도 있네요. 「기찬 씨에게 부탁했다. 가짜를 둘 데려와 달라고. 그 아이가 가만있지 못하게.」'],
+            ['jeongae', '……']] },
+
+    { id: 'film', type: 'twin', title: '필름 첫 장과 마지막 장', sub: '12시와 12시 11분 — 다른 곳 다섯', need: ['p_lobby'], clues: ['roll'],
+      a: '../img/pz9-film1.webp', b: '../img/pz9-film12.webp', la: '첫 장 · 12시 정각', lb: '마지막 장 · 12시 11분',
+      q: '한겨울이 테라스에서 1분에 한 장씩 찍은 필름 열두 장 가운데 첫 장과 마지막 장. 11분 사이에 바뀐 곳 다섯 군데를 찾으세요. 다 찾고 나면, 바뀌지 않은 것이 보인다.',
+      targets: [[34, 8, 22, 34], [55, 37, 12, 18], [60, 8, 20, 20], [0, 67, 6, 16], [12, 2, 12, 17]],   // pz9img.py TWIN_T
+      found: ['가운데 큰 불꽃 — 첫 장엔 분홍, 마지막 장엔 초록.',
+              '파란 불꽃 — 첫 장에만 있다. 금방 꺼지는 불꽃이었다.',
+              '구름 — 11분 사이 바람에 걷혔다.',
+              '왼쪽 건물 노란 창 — 마지막 장에선 불이 꺼졌다.',
+              '왼쪽 위 하늘 — 마지막 장에만 하늘색 작은 불꽃.'],
+      no: '여기는 똑같다. 두 장을 번갈아 보자.',
+      hints: [['cat', '불꽃부터 봐. 색이 바뀐 것도, 없어진 것도 있다냐.'],
+              ['cat', '하늘에 떠 있던 게 불꽃만은 아니야. 구름도 봐. 왼쪽 위 빈 하늘도.'],
+              ['cat', '왼쪽 건물 맨 아래 노란 창. 냐아.']],
+      win: [['han', '하늘도, 구름도, 건너편 창도 바뀌었는데… 난간 앞 사람들은 그대로예요.'],
+            ['han', '열두 장 다 훑어봐도 마찬가지예요. 할머니, 미경 씨, 준혁 씨, 세훈 씨, 기찬 씨, 수아 씨 — 여섯 분은 12장 모두에 있어요.'],
+            ['han', '현우 셰프님은 한 장에도 없어요. 만찬에 안 온 진수 씨·은재 씨도요.']] },
+
+    { id: 'file', type: 'diff', title: '기찬의 서류철', sub: '민우 기록과 어긋나는 줄 찾기', need: ['gichan1'], clues: ['papers'],
+      q: '왼쪽은 기찬이 정리한 민우의 실종 기록, 오른쪽은 서류철 맨 뒤에 끼어 있던 준혁의 서류. 오른쪽에서 민우 기록과 어긋나는 줄을 모두 고르세요.',
+      pick: 'right',
+      left: { title: '민우 실종 기록', items: ['1991년생 · 남자아이', '서울 출생', '엄마 선경 — 그해 겨울 세상을 떠남', '1998년 겨울, 일곱 살 때 서울역에서 실종'] },
+      right: { title: '차준혁 — 서류철 맨 뒤 장', items: ['1991년생 · 남', '출생지 부산', '부모 모두 생존', '본인 말: 일곱 살 때 서울역에서 길을 잃음'] },
+      answer: [1, 2], few: '어긋나는 줄이 더 있어요.', no: '맞는 줄이 섞였어요. 한 줄씩 옆과 견줘 보세요.',
+      hints: [['cat', '같은 높이 줄끼리 짝지어 봐. 냐.'],
+              ['cat', '나이랑 「본인 말」은 맞아. 본인 말은 누구든 할 수 있고.'],
+              ['cat', '태어난 곳, 그리고 엄마. 민우 엄마는 그 겨울에 돌아가셨다냐.']],
+      win: [['han', '준혁 씨 출생 기록 사본이에요. 「1991년 부산 출생, 부모 생존」.'],
+            ['han', '민우 씨는 1991년 서울 출생이에요. 엄마 선경 씨는 그 겨울에 돌아가셨고요.'],
+            ['gichan', '…그 장은 빼 둔다는 게.', 'a']] },
+
+    { id: 'night', type: 'order', title: '불꽃놀이 12분', sub: '일어난 차례대로 놓기', need: ['p_kitchen', 'jinsu1', 'eunjae1'], clues: ['twelve'],
+      q: '사람들의 말과 기록을 이어 붙이면 오늘 밤 일이 한 줄로 선다. 카드를 일어난 차례대로 놓으세요.',
+      cards: ['만찬 자리에서 할머니가 오르골 태엽을 감는다. 주방 문 앞의 요리사가 굳는다.',
+              '자정. 손님들이 테라스로 나가고 첫 불꽃이 터진다. 한겨울이 첫 장을 찍는다.',
+              '보일러실로 내려가던 진수가 빈 주방을 지나며 끓어 넘치는 냄비 불을 줄인다.',
+              '할머니 옆방 은재의 통화 녹화에 젖은 신발 소리, 쿵 소리, 그리고 콧노래가 담긴다.',
+              '마지막 불꽃. 한겨울이 열두 번째 셔터를 누른다.',
+              '방으로 돌아간 할머니의 짧은 비명.'],
+      shuffle: [3, 0, 5, 2, 4, 1],
+      no: '어딘가 차례가 어긋났다. 만찬 → 자정 → 12시 5분 → 12시 7분 … 들은 시각을 떠올려 보자.',
+      hints: [['cat', '만찬은 자정보다 먼저야. 불꽃은 12시에 시작해서 12분 동안. 냐.'],
+              ['cat', '진수 아저씨가 주방을 지난 건 12시 5분. 은재 씨가 소리를 들은 건 12시 7분.'],
+              ['cat', '마지막 불꽃은 12시 11분, 할머니 비명은 12시 15분이다냐.']],
+      win: [['han', '12시 5분엔 주방이 비어 있었고, 12시 7분엔 할머니 방 앞에서 그 노래가 들렸어요.'],
+            ['han', '둘 다 불꽃이 터지던 12분 안이에요. 테라스에 없던 사람이 그 사이 주방과 2층을 오간 거예요.'],
+            ['cat', '(도토리가 주방 쪽으로 귀를 돌린다.)']] },
+
+    { id: 'chef', type: 'contra', title: '현우의 말 대조', sub: '수첩으로 어긋난 말 짚기', need: ['hyunwoo0', 'pot', 'towel', 'boil'], clues: ['hwlie'],
+      who: 'hyunwoo',
+      q: '현우는 불꽃놀이 내내 주방에 있었다고 한다. 그의 말 가운데 수첩과 어긋나는 것을 모두 짚으세요.',
+      says: ['12시부터 떡국 육수를 지켰어요.',
+             '주방에서 한 발짝도 안 나갔어요.',
+             '2층은 객실 담당 일이에요. 저는 올라갈 일도 없어요.',
+             '불꽃놀이는 원래 안 봐요. 시끄러운 건 별로라서요.'],
+      pairs: [[0, ['pot'], '육수를 지켰다면 냄비가 이렇게 끓어 넘쳐 눌어붙을 리 없어요. 10분은 자리를 비운 거예요.'],
+              [1, ['boil', 'twelve'], '12시 5분, 진수 씨가 지나갈 때 주방엔 아무도 없었어요. 무전에도 남았고요.'],
+              [2, ['towel', 'hum'], '할머니 방 앞 카펫에 「주방 2」 행주가 떨어져 있었어요. 아직 축축했고요.']],
+      no: '그 단서로는 저 말을 깰 수 없다. 다른 말이나 다른 단서를 골라 보자.',
+      hints: [['cat', '육수를 지켰다는데, 냄비는 어떻게 됐더라? 냐.'],
+              ['cat', '12시 5분에 주방을 지나간 사람이 있었지. 그때 주방에 누가 있었대?'],
+              ['cat', '2층 할머니 방 앞에 떨어져 있던 거, 어디 물건이었지? 불꽃놀이 이야기는 거짓말이 아니다냐.']],
+      win: [['hyunwoo', '……', 'a'],
+            ['han', '냄비는 끓어 넘쳤고, 주방은 비어 있었고, 「주방 2」 행주는 2층에 있었어요. 세 군데가 어긋나요.']] }
+  ];
+  /* ── 퍼즐 엔진 ── (원본: case-src/puzzle-engine.js — inject_puzzles.py 가 각 화 index.html 에 끼워 넣는다. 페이지에서 직접 고치지 말 것)
+     PZ = [{ id, type, title, sub, need: [본 장소 키], clues: [풀면 얻는 단서], q: 문제 글, hints: [[누가, 말] ×3], win: [풀고 나서 대사], ... }]
+     type: lock · spot · diff · combine · order · cipher · twin(틀린 그림) · contra(수첩 대조) —정답 검사는 PZ_CHECK(순수 함수, 시험 스크립트도 이것을 쓴다) */
+  var PZ_CHECK = {
+    lock: function (d, a) { return String(a) === String(d.answer); },
+    spot: function (d, found) { return d.targets.every(function (_, i) { return found.indexOf(i) >= 0; }); },
+    diff: function (d, picked) { var a = d.answer.slice().sort(), b = picked.slice().sort(); return a.length === b.length && a.every(function (x, i) { return x === b[i]; }); },
+    combine: function (d, steps) {
+      var bag = (d.start || []).slice(), ok = false;
+      (d.pick || []).forEach(function (p) { bag.push(p); });
+      steps.forEach(function (s) { var r = pzMix(d, s[0], s[1], bag); if (!r) return; if (r.goal) ok = true; pzApply(r, bag); });
+      return ok;
+    },
+    order: function (d, seq) { return seq.length === d.cards.length && seq.every(function (x, i) { return x === i; }); },
+    cipher: function (d, a) { var n = pzNorm(a); return d.answers.some(function (x) { return pzNorm(x) === n; }); },
+    twin: function (d, found) { return d.targets.every(function (_, i) { return found.indexOf(i) >= 0; }); },
+    contra: function (d, got) { return d.pairs.every(function (_, i) { return got.indexOf(i) >= 0; }); },
+    // 현상실(앱 전용, 11-26) — 보정(f: 밝기 b·대비 c 퍼센트, 반전 inv)이 cond 안에 들 때 누른 칸만 찾은 것으로 친다
+    darkroom: function (d, found) { return d.targets.every(function (_, i) { return found.indexOf(i) >= 0; }); },
+    // 수사 보드(앱 전용 C, 11-26) — links = [[카드 id, 카드 id], …] 에 맞는 쌍(d.pairs)이 다 있으면(순서 상관없이)
+    board: function (d, links) {
+      var key = function (p) { return p.slice().sort().join('|'); }, got = links.map(key);
+      return d.pairs.every(function (p) { return got.indexOf(key(p)) >= 0; });
+    }
+  };
+  function pzDarkOk(d, f) {
+    var c = d.cond || {};
+    function inR(r, v) { return !r || (v >= r[0] && v <= r[1]); }
+    return inR(c.b, f.b) && inR(c.c, f.c) && (c.inv === undefined || !!c.inv === !!f.inv);
+  }
+  function pzNorm(s) { return String(s || '').replace(/[\s·.,!?'"「」-]/g, '').toUpperCase(); }
+  function pzHit(t, x, y) { for (var i = 0; i < t.length; i++) { var r = t[i]; if (x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3]) return i; } return -1; }
+  /* combine: 가방 물건 a 와 물건/대상 b — recipes: [a, b, 결과 물건 id 또는 '!' (목표), 말, 남길 것('a'·'b'·'ab')] */
+  function pzMix(d, a, b, bag) {
+    for (var i = 0; i < d.recipes.length; i++) {
+      var r = d.recipes[i], hit = (r[0] === a && r[1] === b) || (r[0] === b && r[1] === a);
+      if (!hit) continue;
+      var inBag = function (x) { return bag.indexOf(x) >= 0 || (d.targets && d.targets[x]); };
+      if (!inBag(a) || !inBag(b)) return null;
+      return { a: r[0], b: r[1], out: r[2] === '!' ? null : r[2], goal: r[2] === '!', msg: r[3], keep: r[4] || '' };
+    }
+    return null;
+  }
+  function pzApply(r, bag) {
+    if (r.keep.indexOf('a') < 0) { var i = bag.indexOf(r.a); if (i >= 0) bag.splice(i, 1); }
+    if (r.keep.indexOf('b') < 0) { var j = bag.indexOf(r.b); if (j >= 0) bag.splice(j, 1); }
+    if (r.out && bag.indexOf(r.out) < 0) bag.push(r.out);
+  }
+
+  /* 퍼즐 창 — 공통 디자인 「책등」(design-draft/identity/SPEC.md) 색 변수를 쓴다. 페이지에 변수가 없으면 괄호 안 밝게 값 */
+  var PZ_CSS = '.pz{position:fixed;top:0;bottom:0;left:0;right:var(--sp,0px);z-index:30;background:rgba(20,26,18,.55);display:flex;justify-content:center;align-items:flex-end}'
+    + '.pz[hidden],.pz [hidden]{display:none!important}'
+    + '.pz-in{width:min(680px,100%);max-height:94dvh;overflow-y:auto;background:var(--bg,#F3F5EE);color:var(--ink,#2A3324);border-top:3px solid var(--ink,#2A3324);padding:16px 16px 22px;font-family:var(--font,"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif)}'
+    + '.pz h3{margin:0 0 6px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:20px;font-weight:400;font-family:var(--disp,inherit);letter-spacing:-.02em}'
+    + '.pz h3 button,.pz-bar button{background:var(--face,#E2E8D8);border:0;border-radius:0;box-shadow:inset -4px 0 0 var(--spine,#2F3A3A);padding:9px 14px;font-weight:400;font-size:14px;line-height:1.2;font-family:inherit;color:var(--ink,#2A3324);letter-spacing:0;transition:transform .15s,box-shadow .15s}'
+    + '.pz h3 button:active,.pz-bar button:active{transform:translateX(-6px);box-shadow:inset -10px 0 0 var(--spine,#2F3A3A)}'
+    + '.pz-q{margin:0 0 10px;font-size:15px;line-height:1.65}'
+    + '.pz-bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center;position:sticky;bottom:-22px;padding:10px 0 22px;margin-bottom:-22px;background:var(--bg,#F3F5EE);border-top:1px solid var(--line,#D6DCCB)}'
+    + '.pz-bar .go{font-family:var(--disp,inherit);font-size:15px;background:var(--spine,#2F3A3A);color:var(--on-spine,#E9EEE2);box-shadow:inset -4px 0 0 var(--ink,#2A3324);margin-left:auto}'
+    + '.pz-bar button:disabled{opacity:.45}'
+    + '.pz-msg{min-height:1.4em;margin:8px 0 0;font-size:14px;color:var(--err,#8A4A3A)}.pz-msg.good{color:var(--ink,#2A3324)}'
+    + '.pz-say{display:flex;gap:8px;align-items:flex-start;margin-top:8px}.pz-say img{width:40px;height:40px;object-fit:cover;object-position:50% 10%;background:var(--face,#E2E8D8);flex:none}'
+    + '.pz-say p{margin:0;background:var(--face2,#FAFBF7);border-left:4px solid var(--spine,#2F3A3A);padding:7px 10px;font-size:14px;line-height:1.55}'
+    + '.pz-shake{animation:pzsh .38s}@keyframes pzsh{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}'
+    + '.pz-wheels{display:flex;justify-content:center;gap:8px;padding:10px;background:var(--spine,#2F3A3A)}'
+    + '.pz-wh{display:flex;flex-direction:column;align-items:center;touch-action:none;user-select:none}'
+    + '.pz-wh button{width:52px;height:34px;border:0;background:rgba(255,255,255,.12);color:var(--on-spine,#E9EEE2);font-size:16px}'
+    + '.pz-wh b{display:block;width:52px;height:58px;line-height:58px;text-align:center;font-size:34px;font-weight:700;background:var(--face2,#FAFBF7);color:var(--ink,#2A3324);margin:4px 0}'
+    + '.pz-pic{position:relative;overflow:hidden;cursor:zoom-in;touch-action:manipulation;line-height:0}'
+    + '.pz-pic img{width:100%;display:block;pointer-events:none}'
+    + '.pz-lens{position:absolute;width:120px;height:120px;border-radius:50%;border:3px solid #E9EEE2;box-shadow:0 0 0 2px #2F3A3A;pointer-events:none;background-repeat:no-repeat;transform:translate(-50%,-50%)}'
+    + '.pz-mark{position:absolute;border:3px solid #E9EEE2;border-radius:50%;pointer-events:none;box-shadow:0 0 0 2px #2F3A3A}'
+    + '.pz-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pz-cols h4{margin:0 0 4px;font-size:14px;font-weight:700}'
+    + '.pz-li{display:block;width:100%;text-align:left;padding:8px 10px;margin:0 0 5px;background:var(--face2,#FAFBF7);border:1px solid var(--line,#D6DCCB);border-radius:0;font-size:13.5px;line-height:1.45;color:var(--ink,#2A3324);font-family:inherit}'
+    + 'button.pz-li:hover{border-color:var(--ink,#2A3324)}.pz-li.on{background:var(--face,#E2E8D8);border-color:var(--spine,#2F3A3A);box-shadow:inset -4px 0 0 var(--spine,#2F3A3A);font-weight:700}.pz-li.plain{background:transparent}'
+    + '.pz-sec{margin:0 0 8px}.pz-sec h4{margin:0 0 4px;font-size:13px;font-weight:700;color:var(--sub,#5A6650)}'
+    + '.pz-row{display:flex;flex-wrap:wrap;gap:6px}.pz-row button{padding:8px 11px;border:1px solid var(--ink,#2A3324);background:var(--face2,#FAFBF7);border-radius:0;font-size:14px;color:var(--ink,#2A3324);font-family:inherit}'
+    + '.pz-row button.on{background:var(--spine,#2F3A3A);color:var(--on-spine,#E9EEE2);border-color:var(--spine,#2F3A3A)}.pz-row.tg button{border-style:dashed}'
+    + '.pz-card{display:flex;gap:8px;align-items:center;padding:9px 10px;margin:0 0 6px;background:var(--face2,#FAFBF7);border:1px solid var(--line,#D6DCCB);font-size:14px;line-height:1.45;touch-action:none;user-select:none;cursor:grab}'
+    + '.pz-card i{font-style:normal;font-weight:400;flex:none;width:24px;height:24px;line-height:24px;text-align:center;background:var(--spine,#2F3A3A);color:var(--on-spine,#E9EEE2);font-size:13px}'
+    + '.pz-card.drag{opacity:.6;border-color:var(--spine,#2F3A3A)}.pz-slot{min-height:44px;border:1px dashed var(--sub,#5A6650);padding:6px 6px 0;margin-bottom:8px}'
+    + '.pz-tbl{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:4px;margin:0 0 10px}.pz-tbl span{background:var(--face2,#FAFBF7);border:1px solid var(--line,#D6DCCB);text-align:center;padding:4px 2px;font-size:14px}'
+    + '.pz-clocks{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}.pz-clocks svg{width:72px;height:72px}'
+    + '.pz-msg,.pz-say{scroll-margin-bottom:110px}'
+    + '.pz-dial{display:block;width:min(230px,68%);margin:0 auto 10px}'
+    + '.pz-zoomw{overflow:auto;max-height:62dvh;-webkit-overflow-scrolling:touch}.pz-zoomw.big .pz-pic{width:230%}'
+    + '.pz-zb{display:block;margin:0 0 6px auto;background:var(--face,#E2E8D8);border:0;box-shadow:inset -4px 0 0 var(--spine,#2F3A3A);padding:7px 12px;font-size:13px;font-family:inherit;color:var(--ink,#2A3324)}'
+    + '.pz-cnt{margin:0 0 8px;font-size:13px;color:var(--sub,#5A6650)}.pz-h4{margin:10px 0 4px;font-size:13px;font-weight:700;color:var(--sub,#5A6650)}'
+    + '.pz-twin{display:grid;grid-template-columns:1fr;gap:8px}@media (min-width:620px){.pz-twin{grid-template-columns:1fr 1fr}}'
+    + '.pz-dr{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0 0 8px;padding:8px 10px;background:#1d1a17;color:#f3e6cf;border-radius:6px;font-size:13px}'
+    + '.pz-dr label{display:flex;align-items:center;gap:6px}.pz-dr input[type=range]{width:120px;accent-color:#d9534f}.pz-dr output{min-width:3.2em;font-variant-numeric:tabular-nums}'
+    + '.pz-dr-reset{margin-left:auto;background:transparent;color:#f3e6cf;border:1px solid #f3e6cf55;padding:4px 10px;font-family:inherit;font-size:12px}'
+    + '.pz-board{position:relative;height:440px;border-radius:8px;background:#b8875a radial-gradient(circle at 30% 20%,#c99a6b 0,#a87547 70%);box-shadow:inset 0 0 0 10px #6b4426,inset 0 0 30px #0005;touch-action:none;user-select:none;overflow:hidden}'
+    + '.pz-bd-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.pz-thread{stroke:#c0392b;stroke-width:3;stroke-linecap:round}.pz-thread.temp{stroke-dasharray:6 5;opacity:.8}'
+    + '.pz-board .pz-card{display:block;flex-direction:column;position:absolute;width:28%;max-width:190px;padding:16px 10px 10px;background:#fbf6ea;border:0;box-shadow:2px 3px 6px #0006;text-align:left;font-family:inherit;color:#2a2a2a;cursor:grab}'
+    + '.pz-card i{position:absolute;top:4px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#d9534f;box-shadow:0 1px 2px #0007}'
+    + '.pz-card b{display:block;font-size:13px;margin-bottom:3px}.pz-card span{display:block;font-size:11.5px;line-height:1.4;color:#555}.pz-card.on{outline:3px solid #f1c40f}'
+    + '@media (max-width:620px){.pz-board{height:520px}.pz-card{width:42%}.pz-card span{font-size:11px}}'
+    + '.pz-tw{margin:0}.pz-tw figcaption{font-size:12px;font-weight:700;color:var(--sub,#5A6650);margin:0 0 3px}'
+    + '.pz-in input{width:100%;font-size:18px;padding:10px 12px;border:0;border-bottom:2px solid var(--ink,#2A3324);border-radius:0;background:var(--face2,#FAFBF7);color:var(--ink,#2A3324);font-family:inherit}';
+
+  var pzCur = null, pzEl = {};
+  function pzS(id) { if (!st.pz) st.pz = {}; if (!st.pz[id]) st.pz[id] = { h: 0 }; return st.pz[id]; }
+  function pzById(id) { for (var i = 0; i < PZ.length; i++) if (PZ[i].id === id) return PZ[i]; return null; }
+  function pzInit() {
+    /* 퍼즐이 주는 단서는 장소 대사에서 빼 둔다(퍼즐을 풀어야 수첩에 적힘) */
+    var take = {}; PZ.concat(PZ_LT).forEach(function (d) { (d.clues || []).forEach(function (c) { take[c] = 1; }); });
+    if (PZ_LT.length) setTimeout(function () { var n = pzLtNew(); if (n) toast('📮 새 편지 ' + n + '통이 왔어요'); }, 800);
+    Object.keys(S).forEach(function (k) {
+      [S[k], S[k].win, S[k].sum].forEach(function (o) { if (o && o.clues) o.clues = o.clues.filter(function (c) { return !take[c]; }); });
+    });
+    var css = document.createElement('style'); css.textContent = PZ_CSS; document.head.appendChild(css);
+    var w = document.createElement('div'); w.className = 'pz'; w.id = 'pz'; w.hidden = true;
+    w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true');
+    w.innerHTML = '<div class="pz-in"><h3><span id="pz-t"></span><button type="button" id="pz-x">닫기</button></h3><p class="pz-q" id="pz-q"></p>'
+      + '<div id="pz-body"></div><p class="pz-msg" id="pz-msg" aria-live="polite"></p><div id="pz-says"></div>'
+      + '<div class="pz-bar"><button type="button" id="pz-h"></button><button type="button" id="pz-skip">건너뛰기</button><button type="button" class="go" id="pz-ok">확인</button></div></div>';
+    document.body.appendChild(w);
+    ['t', 'x', 'q', 'body', 'msg', 'says', 'h', 'skip', 'ok'].forEach(function (k) { pzEl[k] = document.getElementById('pz-' + k); });
+    pzEl.w = w;
+    pzEl.x.addEventListener('click', pzClose);
+    w.addEventListener('click', function (e) { if (e.target === w) pzClose(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !w.hidden) pzClose(); });
+    pzEl.h.addEventListener('click', function () {
+      var d = pzCur, s = pzS(d.id); if (s.h >= d.hints.length) return;
+      s.h++; save(); sfx('clue'); pzSays(); pzBar();
+      var last = pzEl.says.lastChild; if (last) requestAnimationFrame(function () { last.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+    });
+    pzEl.skip.addEventListener('click', function () { var s = pzS(pzCur.id); if (s.h < pzCur.hints.length) return; s.skip = 1; pzDone(); });
+    pzEl.ok.addEventListener('click', function () { if (pzCur && pzCur._ok) pzCur._ok(); });
+  }
+  function pzClose() { pzEl.w.hidden = true; pzCur = null; }
+  function pzSays() {
+    var d = pzCur, s = pzS(d.id), box = pzEl.says; box.innerHTML = '';
+    d.hints.slice(0, s.h).forEach(function (h, i) {
+      var p = P[h[0]] || P.cat, r = document.createElement('div'); r.className = 'pz-say';
+      r.innerHTML = '<img alt=""><p></p>'; r.querySelector('img').src = p.img; r.querySelector('img').alt = p.name;
+      r.querySelector('p').textContent = '힌트 ' + (i + 1) + ' · ' + p.name + ' — ' + h[1]; box.appendChild(r);
+    });
+  }
+  function pzBar() {
+    var d = pzCur, s = pzS(d.id), n = d.hints.length;
+    pzEl.h.textContent = s.h < n ? '힌트 ' + s.h + '/' + n : '힌트 다 봤어요';
+    pzEl.h.disabled = s.h >= n;
+    pzEl.skip.disabled = s.h < n; pzEl.skip.title = s.h < n ? '힌트 ' + n + '개를 다 본 뒤에 건너뛸 수 있어요' : '';
+  }
+  function pzMsg(t, bad) {
+    pzEl.msg.textContent = t || ''; pzEl.msg.classList.toggle('good', !bad && !!t);
+    if (t) requestAnimationFrame(function () { pzEl.msg.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+    if (bad) { sfx('bad'); var b = pzEl.body; b.classList.remove('pz-shake'); void b.offsetWidth; b.classList.add('pz-shake'); }
+  }
+  function pzDone() {
+    var d = pzCur, s = pzS(d.id); s.done = 1; save(); sfx('ok'); pzClose();
+    var fin = function () { gain(d.clues); hub(); };
+    if (d.win && d.win.length) play(d.win, fin); else fin();
+  }
+  function pzOpen(d) {
+    pzCur = d; d._ok = null;
+    pzEl.t.textContent = '퍼즐 · ' + d.title; pzEl.q.textContent = d.q || ''; pzEl.body.innerHTML = ''; pzMsg('');
+    pzEl.ok.hidden = false; pzEl.ok.disabled = false; pzEl.ok.textContent = d.okText || '확인';
+    PZ_UI[d.type](d, pzEl.body);
+    pzSays(); pzBar(); pzEl.w.hidden = false; pzEl.x.focus();
+  }
+  /* ── 하루 한 통(앱 전용 B, 11-26) — 화 데이터에 var LETTERS = [{ id, day, from, title, need, lines, clues }] 가 있으면
+     처음 연 날(st.day0)부터 day 일 지나야 편지가 온다. 옵션 「편지 바로 받기」(swbins-letters-now, 기본 끔)면 바로 다. */
+  var PZ_LT = typeof LETTERS !== 'undefined' ? LETTERS : [];
+  function pzToday() { var t = new Date(); return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); }
+  function pzDays() {
+    if (!st.day0) { st.day0 = pzToday(); save(); }
+    var a = st.day0.split('-'), b = pzToday().split('-');
+    return Math.round((new Date(b[0], b[1] - 1, b[2]) - new Date(a[0], a[1] - 1, a[2])) / 864e5);
+  }
+  function pzNow() { try { return localStorage.getItem('swbins-letters-now') === '1'; } catch (e) { return false; } }
+  function pzLtReady(L) { return pzNow() || pzDays() >= L.day; }
+  function pzLtNeed(L) { return (L.need || []).every(function (k) { return st.seen[k] || st.asked[k] || st.clues.indexOf(k) >= 0; }); }
+  function pzLtTiles(pl) {
+    if (!st.lt) st.lt = {};
+    var next = null;
+    PZ_LT.forEach(function (L) {
+      if (!pzLtNeed(L)) return;
+      if (!pzLtReady(L)) { if (!next || L.day < next.day) next = L; return; }
+      var read = st.lt[L.id], b = document.createElement('button'); b.type = 'button';
+      b.className = 'tile pzt' + (read ? ' clear' : '');
+      b.innerHTML = '<i class="dot"></i><b></b><span></span>';
+      b.querySelector('b').textContent = '📮 ' + L.title; b.querySelector('span').textContent = read ? '읽었다' : L.from + ' 에게서 편지가 왔다';
+      b.addEventListener('click', function () {
+        play(L.lines, function () { if (!st.lt[L.id]) { st.lt[L.id] = 1; gain(L.clues || []); save(); } hub(); });
+      });
+      pl.appendChild(b);
+    });
+    if (next) {
+      var w = document.createElement('div'); w.className = 'tile pzt'; w.setAttribute('aria-disabled', 'true'); w.style.opacity = '.6';
+      var left = next.day - pzDays();
+      w.innerHTML = '<i class="dot"></i><b></b><span></span>';
+      w.querySelector('b').textContent = '📮 다음 편지';
+      w.querySelector('span').textContent = (left <= 1 ? '내일' : left + '일 뒤') + ' 도착 · 옵션에서 「바로 다」로 바꿀 수 있어요';
+      pl.appendChild(w);
+    }
+  }
+  function pzLtNew() { if (!st.lt) st.lt = {}; return PZ_LT.filter(function (L) { return pzLtNeed(L) && pzLtReady(L) && !st.lt[L.id]; }).length; }
+  if (typeof window !== 'undefined') window.pzLetters = function () { try { hub(); } catch (e) {} };   // 옵션에서 바꾸면 목록 다시
+
+  function pzTiles(pl) {
+    pzLtTiles(pl);
+    PZ.forEach(function (d) {
+      var ok = (d.need || []).every(function (k) { return st.seen[k] || st.asked[k] || st.clues.indexOf(k) >= 0; });   // 장소 키 · 물어본 질문 키(예: seo0) · 가진 단서 id
+      if (!ok) return;
+      var s = pzS(d.id), b = document.createElement('button'); b.type = 'button';
+      b.className = 'tile pzt' + (s.done ? ' clear' : '');
+      b.innerHTML = '<i class="dot"></i><b></b><span></span>';
+      b.querySelector('b').textContent = d.title; b.querySelector('span').textContent = s.done ? (s.skip ? '건너뜀 · 단서는 적었다' : '풀었다') : d.sub;
+      b.addEventListener('click', function () { if (pzS(d.id).done) { toast('이미 푼 퍼즐이에요.'); return; } pzOpen(d); });
+      pl.appendChild(b);
+    });
+  }
+  /* 별점: 힌트 2개마다 별 하나, 건너뛰기는 힌트 하나 더 친다 */
+  function pzUsed() { var n = 0; PZ.forEach(function (d) { var s = (st.pz || {})[d.id]; if (s) n += (s.h || 0) + (s.skip ? 1 : 0); }); return n; }
+  function pzPen() { return Math.floor(pzUsed() / 2); }
+  function pzNote() { var n = pzUsed(); return n ? ' · 퍼즐 힌트 ' + n + '번(별 -' + Math.floor(n / 2) + ')' : ''; }
+  // 힌트로 별이 깎였으면 등급 문구의 「실수 한 번」 같은 말이 틀린다 — 등급 이름 + 실제 헛짚음·힌트 수로 다시 쓴다
+  function pzRank(stars) {
+    var p = pzPen(); if (!p) return;
+    var name = ['', '탐정 조수', '견습 탐정', '탐정', '일류 탐정', '명탐정'][stars];
+    $('e-rank').textContent = name + ' — ' + (st.miss ? '헛짚음 ' + st.miss + '번' : '추리는 한 번도 안 틀렸어요') + pzNote();
+  }
+
+  /* 금고 다이얼 그림 — 0~9 가 둘러 있고, worn 의 숫자는 손때로 반질반질(밝은 은색 + 흐려진 글자) */
+  function pzDialSvg(worn) {
+    var NS = 'http://www.w3.org/2000/svg', g = '<circle cx="120" cy="120" r="114" fill="#3A403F"/><circle cx="120" cy="120" r="106" fill="#5C6462"/>'
+      + '<circle cx="120" cy="120" r="96" fill="#E9E4D6" stroke="#2A3324" stroke-width="2"/>';
+    for (var i = 0; i < 10; i++) {
+      var a = i / 10 * Math.PI * 2 - Math.PI / 2, x = 120 + Math.cos(a) * 74, y = 120 + Math.sin(a) * 74, w = worn.indexOf(String(i)) >= 0;
+      var tx = 120 + Math.cos(a) * 93, ty = 120 + Math.sin(a) * 93, tx2 = 120 + Math.cos(a) * 85, ty2 = 120 + Math.sin(a) * 85;
+      g += '<line x1="' + tx + '" y1="' + ty + '" x2="' + tx2 + '" y2="' + ty2 + '" stroke="#2A3324" stroke-width="2"/>';
+      if (w) g += '<circle cx="' + x + '" cy="' + y + '" r="17" fill="url(#pzshine)"/>';
+      g += '<text x="' + x + '" y="' + (y + 8) + '" text-anchor="middle" font-size="24" font-weight="700" font-family="Georgia,serif" fill="' + (w ? '#8C8A82' : '#2A3324') + '">' + i + '</text>';
+    }
+    g += '<circle cx="120" cy="120" r="34" fill="#4A5250" stroke="#2A3324" stroke-width="2"/><circle cx="120" cy="120" r="22" fill="#6E7674"/>'
+      + '<path d="M120 4 L112 20 L128 20 Z" fill="#C9472F"/>';
+    var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 240 240'); svg.setAttribute('class', 'pz-dial');
+    svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', '금고 다이얼 — 숫자 ' + worn.split('').sort().join('·') + ' 가 닳아 반질반질하다');
+    svg.innerHTML = '<defs><radialGradient id="pzshine" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#D9DCDA"/><stop offset="1" stop-color="#E9E4D6" stop-opacity="0"/></radialGradient></defs>' + g;
+    return svg;
+  }
+  function pzEls(html) { var t = document.createElement('div'); t.innerHTML = html; return t.firstChild; }
+  function pzPic(src, targets, onHit, onMiss) {
+    var box = pzEls('<div class="pz-pic"><img alt=""><div class="pz-lens" hidden></div></div>');
+    var img = box.querySelector('img'), lens = box.querySelector('.pz-lens'); img.src = src;
+    lens.style.backgroundImage = 'url(' + src + ')';
+    function pos(e) { var r = box.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * 100, y: (e.clientY - r.top) / r.height * 100, r: r }; }
+    function moveLens(e) {
+      var p = pos(e), z = 2.4; lens.hidden = false;
+      lens.style.left = p.x + '%'; lens.style.top = p.y + '%';
+      lens.style.transform = e.pointerType === 'touch' ? 'translate(-50%,-135%)' : '';
+      lens.style.backgroundSize = (p.r.width * z) + 'px ' + (p.r.height * z) + 'px';
+      lens.style.backgroundPosition = (60 - p.r.width * z * p.x / 100) + 'px ' + (60 - p.r.height * z * p.y / 100) + 'px';
+    }
+    box.addEventListener('pointermove', moveLens);
+    box.addEventListener('pointerdown', moveLens);
+    box.addEventListener('pointerleave', function () { lens.hidden = true; });
+    box.addEventListener('click', function (e) {
+      var p = pos(e), i = pzHit(targets, p.x, p.y);
+      if (i >= 0) {
+        var t = targets[i], m = document.createElement('div'); m.className = 'pz-mark';
+        m.style.left = t[0] + '%'; m.style.top = t[1] + '%'; m.style.width = t[2] + '%'; m.style.height = t[3] + '%';
+        box.appendChild(m); onHit(i);
+      } else onMiss();
+    });
+    return box;
+  }
+
+  var PZ_UI = {
+    lock: function (d, body) {
+      var chars = d.chars || '0123456789', n = String(d.answer).length, cur = [];
+      for (var i = 0; i < n; i++) cur.push(0);
+      if (d.dial) body.appendChild(pzDialSvg(d.dial));
+      else if (d.img) { var im = pzEls('<img alt="" style="width:100%;border-radius:6px;margin-bottom:8px">'); im.src = d.img; body.appendChild(im); }
+      var ws = pzEls('<div class="pz-wheels" aria-label="다이얼"></div>'); body.appendChild(ws);
+      function turn(k, dir) { cur[k] = (cur[k] + dir + chars.length) % chars.length; ws.children[k].querySelector('b').textContent = chars[cur[k]]; sfx('shutter'); }
+      cur.forEach(function (_, k) {
+        var w = pzEls('<div class="pz-wh"><button type="button" aria-label="위로">▲</button><b></b><button type="button" aria-label="아래로">▼</button></div>');
+        w.querySelector('b').textContent = chars[0];
+        w.children[0].addEventListener('click', function () { turn(k, 1); });
+        w.children[2].addEventListener('click', function () { turn(k, -1); });
+        var y0 = null;
+        w.querySelector('b').addEventListener('pointerdown', function (e) { y0 = e.clientY; });
+        w.querySelector('b').addEventListener('pointerup', function (e) { if (y0 !== null && Math.abs(e.clientY - y0) > 14) turn(k, e.clientY > y0 ? -1 : 1); y0 = null; });
+        w.addEventListener('wheel', function (e) { e.preventDefault(); turn(k, e.deltaY > 0 ? -1 : 1); }, { passive: false });
+        ws.appendChild(w);
+      });
+      d._ok = function () {
+        var a = cur.map(function (c) { return chars[c]; }).join('');
+        var same = a.split('').sort().join('') === String(d.answer).split('').sort().join('');
+        if (PZ_CHECK.lock(d, a)) pzDone(); else pzMsg((same && d.no) || '딸깍… 열리지 않는다.', true);
+      };
+      pzEl.ok.textContent = d.okText || '열어 보기';
+    },
+    spot: function (d, body) {
+      var found = [], zw = pzEls('<div class="pz-zoomw"></div>'), zb = pzEls('<button type="button" class="pz-zb">🔍 크게 보기</button>');
+      zb.addEventListener('click', function () { var big = zw.classList.toggle('big'); zb.textContent = big ? '↙ 원래 크기' : '🔍 크게 보기'; });
+      body.appendChild(zb); body.appendChild(zw);
+      zw.appendChild(pzPic(d.img, d.targets, function (i) {
+        if (found.indexOf(i) < 0) found.push(i); sfx('clue');
+        pzMsg((d.found && d.found[i]) || '찾았다!');
+        if (PZ_CHECK.spot(d, found)) setTimeout(pzDone, 700);
+      }, function () { pzMsg(d.no || '여기는 아니다.', true); }));
+      pzEl.ok.hidden = true;
+    },
+    darkroom: function (d, body) {
+      // 현상실 — 어두운·흐린 사진을 밝기·대비·반전으로 보정해 숨은 것을 찾는다. 보정이 맞아야 그 칸이 「보인다」
+      var found = [], f = { b: 100, c: 100, inv: false };
+      var zw = pzEls('<div class="pz-zoomw"></div>'), zb = pzEls('<button type="button" class="pz-zb">🔍 크게 보기</button>');
+      zb.addEventListener('click', function () { var big = zw.classList.toggle('big'); zb.textContent = big ? '↙ 원래 크기' : '🔍 크게 보기'; });
+      var pic = pzPic(d.img, d.targets, function (i) {
+        if (!pzDarkOk(d, f)) { pic.lastChild.remove(); pzMsg(d.dark || '어두워서 뭐가 있는지 모르겠다. 보정을 바꿔 보자.', true); return; }
+        if (found.indexOf(i) < 0) found.push(i); sfx('clue');
+        pzMsg((d.found && d.found[i]) || '보였다!');
+        if (PZ_CHECK.darkroom(d, found)) setTimeout(pzDone, 700);
+      }, function () { pzMsg(d.no || '여기는 아니다.', true); });
+      var tools = pzEls('<div class="pz-dr">'
+        + '<label>☀ 밝기 <input type="range" min="40" max="300" step="5" value="100" data-k="b"><output>100%</output></label>'
+        + '<label>◐ 대비 <input type="range" min="40" max="300" step="5" value="100" data-k="c"><output>100%</output></label>'
+        + '<label class="pz-dr-inv"><input type="checkbox" data-k="inv"> 음화 반전</label>'
+        + '<button type="button" class="pz-dr-reset">처음대로</button></div>');
+      function apply() {
+        var flt = 'brightness(' + f.b + '%) contrast(' + f.c + '%)' + (f.inv ? ' invert(1)' : '');
+        pic.querySelector('img').style.filter = flt; pic.querySelector('.pz-lens').style.filter = flt;
+        tools.querySelectorAll('input[type=range]').forEach(function (r) { r.nextElementSibling.textContent = r.value + '%'; });
+      }
+      tools.addEventListener('input', function (e) {
+        var k = e.target.getAttribute('data-k'); if (!k) return;
+        f[k] = k === 'inv' ? e.target.checked : +e.target.value; apply();
+      });
+      tools.querySelector('.pz-dr-reset').addEventListener('click', function () {
+        f = { b: 100, c: 100, inv: false };
+        tools.querySelectorAll('input[type=range]').forEach(function (r) { r.value = 100; });
+        tools.querySelector('input[type=checkbox]').checked = false; apply();
+      });
+      body.appendChild(tools); body.appendChild(zb); body.appendChild(zw); zw.appendChild(pic);
+      pzEl.ok.hidden = true;
+    },
+    board: function (d, body) {
+      // 수사 보드 — 코르크판 위 단서 카드를 끌어(또는 눌러서 둘) 실로 잇는다. 맞는 쌍만 실이 남는다
+      var links = [], from = null, drag = null;
+      var wrap = pzEls('<div class="pz-board"><svg class="pz-bd-svg"></svg></div>'), svg = wrap.querySelector('svg');
+      var NS = 'http://www.w3.org/2000/svg';
+      d.cards.forEach(function (c, i) {
+        var el = pzEls('<button type="button" class="pz-card"><i></i><b></b><span></span></button>');
+        el.dataset.id = c.id; el.style.left = c.x + '%'; el.style.top = c.y + '%';
+        el.style.transform = 'rotate(' + ((i * 37 % 7) - 3) + 'deg)';
+        el.querySelector('b').textContent = c.title; el.querySelector('span').textContent = c.text || '';
+        wrap.appendChild(el);
+      });
+      function center(id) {
+        var el = wrap.querySelector('.pz-card[data-id="' + id + '"]'), r = el.getBoundingClientRect(), w = wrap.getBoundingClientRect();
+        return { x: r.left - w.left + r.width / 2, y: r.top - w.top + 10 };
+      }
+      function line(a, b, cls) {
+        var l = document.createElementNS(NS, 'line'); l.setAttribute('class', cls || 'pz-thread');
+        l.setAttribute('x1', a.x); l.setAttribute('y1', a.y); l.setAttribute('x2', b.x); l.setAttribute('y2', b.y);
+        svg.appendChild(l); return l;
+      }
+      function redraw() {
+        svg.innerHTML = '';
+        links.forEach(function (p) { line(center(p[0]), center(p[1])); });
+      }
+      function pick(el) { wrap.querySelectorAll('.pz-card.on').forEach(function (x) { x.classList.remove('on'); }); if (el) el.classList.add('on'); }
+      function tryLink(a, b) {
+        if (!a || !b || a === b) return;
+        var k = [a, b].sort().join('|');
+        if (links.some(function (p) { return p.slice().sort().join('|') === k; })) return;
+        var hit = -1; d.pairs.forEach(function (p, i) { if (p.slice().sort().join('|') === k) hit = i; });
+        if (hit < 0) { sfx('bad'); pzMsg(d.no || '두 단서는 이어지지 않는다.', true); return; }
+        links.push([a, b]); redraw(); sfx('clue');
+        pzMsg((d.found && d.found[hit]) || '이어졌다!');
+        if (PZ_CHECK.board(d, links)) setTimeout(pzDone, 900);
+      }
+      wrap.addEventListener('pointerdown', function (e) {
+        var el = e.target.closest('.pz-card'); if (!el) return;
+        e.preventDefault(); drag = { id: el.dataset.id, moved: false, l: null };
+        try { wrap.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      wrap.addEventListener('pointermove', function (e) {
+        if (!drag) return;
+        var w = wrap.getBoundingClientRect(), p = { x: e.clientX - w.left, y: e.clientY - w.top };
+        if (!drag.l) { drag.l = line(center(drag.id), p, 'pz-thread temp'); drag.moved = true; }
+        drag.l.setAttribute('x2', p.x); drag.l.setAttribute('y2', p.y);
+      });
+      wrap.addEventListener('pointerup', function (e) {
+        if (!drag) return;
+        var g = drag; drag = null; if (g.l) g.l.remove();
+        var under = document.elementFromPoint(e.clientX, e.clientY), el = under && under.closest('.pz-card');
+        if (g.moved && el && el.dataset.id !== g.id) { pick(null); from = null; tryLink(g.id, el.dataset.id); return; }
+        if (!g.moved) {                                // 눌러서 잇기 — 하나 고르고 다른 하나
+          if (from && from !== g.id) { var a = from; from = null; pick(null); tryLink(a, g.id); }
+          else { from = from === g.id ? null : g.id; pick(from ? wrap.querySelector('.pz-card[data-id="' + g.id + '"]') : null); }
+        }
+      });
+      window.addEventListener('resize', redraw);
+      body.appendChild(pzEls('<p class="pz-cnt">카드를 끌어 다른 카드에 놓거나, 두 장을 차례로 누르면 실로 이어요. 맞는 쌍 ' + d.pairs.length + '개.</p>'));
+      body.appendChild(wrap);
+      pzEl.ok.hidden = true;
+    },
+    diff: function (d, body) {
+      var picked = [];
+      if (d.imgs) {
+        var a = pzEls('<img alt="" style="width:100%;border-radius:6px;margin-bottom:6px">'); a.src = d.imgs[0]; body.appendChild(a);
+        body.appendChild(pzPic(d.imgs[1], d.targets, function (i) { if (picked.indexOf(i) < 0) picked.push(i); sfx('clue'); pzMsg('다른 곳 ' + picked.length + '/' + d.targets.length);
+          if (picked.length === d.targets.length) setTimeout(pzDone, 700); }, function () { pzMsg(d.no || '같아 보인다.', true); }));
+        pzEl.ok.hidden = true; return;
+      }
+      var cols = pzEls('<div class="pz-cols"></div>'); body.appendChild(cols);
+      [d.left, d.right].forEach(function (side, si) {
+        var c = pzEls('<div><h4></h4></div>'); c.querySelector('h4').textContent = side.title; cols.appendChild(c);
+        var mine = (d.pick || 'left') === (si ? 'right' : 'left');
+        side.items.forEach(function (t, i) {
+          var b = pzEls(mine ? '<button type="button" class="pz-li"></button>' : '<div class="pz-li plain"></div>'); b.textContent = t;
+          if (mine) b.addEventListener('click', function () {
+            var k = picked.indexOf(i); if (k >= 0) picked.splice(k, 1); else picked.push(i);
+            b.classList.toggle('on', k < 0); b.setAttribute('aria-pressed', k < 0 ? 'true' : 'false'); sfx('shutter');
+          });
+          c.appendChild(b);
+        });
+      });
+      // 양쪽 칸 수가 같으면 같은 줄끼리 높이를 맞춘다(한쪽이 세 줄이면 아래가 어긋나 짝 비교가 어려움)
+      if (d.left.items.length === d.right.items.length) {
+        var even = function () {
+          if (!cols.isConnected) { removeEventListener('resize', even); return; }
+          var L = cols.children[0].querySelectorAll('.pz-li'), R = cols.children[1].querySelectorAll('.pz-li');
+          for (var i = 0; i < L.length; i++) { L[i].style.minHeight = R[i].style.minHeight = '';
+            var h = Math.max(L[i].offsetHeight, R[i].offsetHeight); L[i].style.minHeight = R[i].style.minHeight = h + 'px'; }
+        };
+        requestAnimationFrame(even); addEventListener('resize', even);
+      }
+      d._ok = function () {
+        if (PZ_CHECK.diff(d, picked)) pzDone();
+        else pzMsg(picked.length < d.answer.length ? (d.few || '아직 덜 골랐어요. 다른 곳이 ' + d.answer.length + '군데예요.') : (d.no || '같은 걸 고른 게 섞여 있어요.'), true);
+      };
+    },
+    combine: function (d, body) {
+      var bag = (d.start || []).slice(), left = (d.pick || []).slice(), sel = null;
+      function name(id) { var x = d.items[id] || d.targets[id]; return x ? x[0] : id; }
+      function draw() {
+        body.innerHTML = '';
+        var a = pzEls('<div class="pz-sec"><h4>보이는 것 — 눌러서 가방에 넣기</h4><div class="pz-row"></div></div>');
+        left.forEach(function (id) { var b = pzEls('<button type="button"></button>'); b.textContent = name(id);
+          b.addEventListener('click', function () { left.splice(left.indexOf(id), 1); bag.push(id); sfx('clue'); pzMsg(d.items[id][2] || name(id) + ' — 가방에 넣었다.'); draw(); }); a.lastChild.appendChild(b); });
+        if (!left.length) a.lastChild.textContent = '(다 주웠다)';
+        var g = pzEls('<div class="pz-sec"><h4>가방 — 하나 고르고, 다른 물건이나 쓸 곳을 누르기</h4><div class="pz-row"></div></div>');
+        bag.forEach(function (id) { var b = pzEls('<button type="button"></button>'); b.textContent = name(id); if (sel === id) b.className = 'on';
+          b.addEventListener('click', function () { if (sel && sel !== id) use(sel, id); else { sel = sel === id ? null : id; pzMsg(sel ? name(id) + ' — 어디에 쓸까?' : ''); draw(); } }); g.lastChild.appendChild(b); });
+        if (!bag.length) g.lastChild.textContent = '(비어 있다)';
+        var t = pzEls('<div class="pz-sec"><h4>쓸 곳</h4><div class="pz-row tg"></div></div>');
+        Object.keys(d.targets).forEach(function (id) { var b = pzEls('<button type="button"></button>'); b.textContent = name(id);
+          b.addEventListener('click', function () { if (!sel) { pzMsg(d.targets[id][2] || '가방에서 물건을 먼저 고르세요.'); return; } use(sel, id); }); t.lastChild.appendChild(b); });
+        body.appendChild(a); body.appendChild(g); body.appendChild(t);
+      }
+      function use(a, b) {
+        var r = pzMix(d, a, b, bag); sel = null;
+        if (!r) { draw(); pzMsg(d.no || '안 맞는다. 다른 걸 써 보자.', true); return; }
+        pzApply(r, bag); draw(); pzMsg(r.msg || ''); sfx('ok');
+        if (r.goal) setTimeout(pzDone, 1100);
+      }
+      draw(); pzEl.ok.hidden = true;
+    },
+    order: function (d, body) {
+      var idx = d.cards.map(function (_, i) { return i; }), placed = [], pool;
+      pool = (d.shuffle || idx.slice().reverse()).slice();
+      var slot = pzEls('<div><h4 style="margin:0 0 4px;font-size:13px;color:#6d655c">놓은 차례 (끌어서 자리 바꾸기 · 누르면 빼기)</h4><div class="pz-slot"></div></div>');
+      var rest = pzEls('<div><h4 style="margin:0 0 4px;font-size:13px;color:#6d655c">남은 카드 — 일어난 차례대로 누르세요</h4><div></div></div>');
+      body.appendChild(slot); body.appendChild(rest);
+      var sl = slot.lastChild, rl = rest.lastChild;
+      function card(i, n) { var c = pzEls('<div class="pz-card" role="button" tabindex="0"><i></i><span></span></div>'); c.querySelector('i').textContent = n || '·'; c.querySelector('span').textContent = d.cards[i]; c.dataset.i = i; return c; }
+      function draw() {
+        sl.innerHTML = ''; rl.innerHTML = '';
+        placed.forEach(function (i, n) { var c = card(i, n + 1); drag(c); sl.appendChild(c); });
+        pool.forEach(function (i) { var c = card(i); c.addEventListener('click', function () { pool.splice(pool.indexOf(i), 1); placed.push(i); sfx('shutter'); draw(); }); rl.appendChild(c); });
+        pzEl.ok.disabled = pool.length > 0;
+      }
+      function drag(c) {
+        var y0 = null, moved = false;
+        c.addEventListener('pointerdown', function (e) { y0 = e.clientY; moved = false; try { c.setPointerCapture(e.pointerId); } catch (x) {} });
+        c.addEventListener('pointermove', function (e) {
+          if (y0 === null) return; if (Math.abs(e.clientY - y0) > 8) moved = true; if (!moved) return;
+          c.classList.add('drag');
+          var o = document.elementFromPoint(e.clientX, e.clientY); o = o && o.closest ? o.closest('.pz-card') : null;
+          if (o && o !== c && o.parentNode === sl) { var r = o.getBoundingClientRect(); sl.insertBefore(c, e.clientY < r.top + r.height / 2 ? o : o.nextSibling); }
+        });
+        c.addEventListener('pointerup', function () {
+          if (y0 === null) return; y0 = null; c.classList.remove('drag');
+          if (moved) { placed = [].map.call(sl.children, function (x) { return +x.dataset.i; }); draw(); }
+          else { var i = +c.dataset.i; placed.splice(placed.indexOf(i), 1); pool.push(i); draw(); }
+        });
+      }
+      d._ok = function () { if (PZ_CHECK.order(d, placed)) pzDone(); else pzMsg(d.no || '어딘가 차례가 어긋났다.', true); };
+      draw();
+    },
+    cipher: function (d, body) {
+      if (d.img) { var im = pzEls('<img alt="" style="width:100%;border-radius:6px;margin-bottom:8px">'); im.src = d.img; body.appendChild(im); }
+      if (d.clocks) {
+        var cw = pzEls('<div class="pz-clocks"></div>');
+        d.clocks.forEach(function (k, n) {
+          var h = k[0] % 12, m = k[1] || 0, ha = (h + m / 60) * 30, ma = m * 6, ticks = '';
+          for (var t = 0; t < 12; t++) { var a = t * Math.PI / 6; ticks += '<line x1="' + (50 + 40 * Math.sin(a)).toFixed(1) + '" y1="' + (50 - 40 * Math.cos(a)).toFixed(1) + '" x2="' + (50 + 46 * Math.sin(a)).toFixed(1) + '" y2="' + (50 - 46 * Math.cos(a)).toFixed(1) + '" stroke="#2A3324" stroke-width="' + (t % 3 ? 1.5 : 3) + '"/>'; }
+          cw.insertAdjacentHTML('beforeend', '<figure style="margin:0;text-align:center"><svg viewBox="0 0 100 100" role="img" aria-label="' + (n + 1) + '번째 시계"><circle cx="50" cy="50" r="48" fill="#FAFBF7" stroke="#2A3324" stroke-width="3"/>' + ticks
+            + '<line x1="50" y1="50" x2="' + (50 + 26 * Math.sin(ha * Math.PI / 180)).toFixed(1) + '" y2="' + (50 - 26 * Math.cos(ha * Math.PI / 180)).toFixed(1) + '" stroke="#2A3324" stroke-width="5" stroke-linecap="round"/>'
+            + (k[1] === null ? '' : '<line x1="50" y1="50" x2="' + (50 + 38 * Math.sin(ma * Math.PI / 180)).toFixed(1) + '" y2="' + (50 - 38 * Math.cos(ma * Math.PI / 180)).toFixed(1) + '" stroke="#5A6650" stroke-width="2.5" stroke-linecap="round"/>')
+            + '<circle cx="50" cy="50" r="3.5" fill="#2A3324"/></svg><figcaption style="font-size:12px;">' + (k[2] || (n + 1) + '번') + '</figcaption></figure>');
+        });
+        body.appendChild(cw);
+      }
+      if (d.code) { var cd = pzEls('<p style="font-size:20px;letter-spacing:3px;text-align:center;margin:0 0 10px;"></p>'); cd.textContent = d.code; body.appendChild(cd); }
+      if (d.table) {
+        var tb = pzEls('<div class="pz-tbl" aria-label="암호표"></div>');
+        d.table.forEach(function (r) { var s = document.createElement('span'); s.textContent = r[0] + ' → ' + r[1]; tb.appendChild(s); });
+        body.appendChild(tb);
+      }
+      var inp = pzEls('<input type="text" autocomplete="off" aria-label="답">'); inp.placeholder = d.ph || '답을 적어 보세요';
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') d._ok(); });
+      body.appendChild(inp);
+      d._ok = function () { if (PZ_CHECK.cipher(d, inp.value)) pzDone(); else pzMsg(d.no || '…아닌 것 같다.', true); };
+    },
+    /* 틀린 그림 찾기 — d.a(그때) · d.b(지금) 두 장, targets 는 두 장에 같은 % 자리. 어느 쪽을 눌러도 된다 */
+    twin: function (d, body) {
+      var found = [], n = d.targets.length;
+      var cnt = pzEls('<p class="pz-cnt"></p>'); body.appendChild(cnt);
+      var wrap = pzEls('<div class="pz-twin"></div>'); body.appendChild(wrap);
+      var boxes = [];
+      function mark(i) {
+        boxes.forEach(function (b) {
+          if (b.querySelector('[data-k="' + i + '"]')) return;
+          var t = d.targets[i], m = document.createElement('div'); m.className = 'pz-mark'; m.dataset.k = i;
+          m.style.left = t[0] + '%'; m.style.top = t[1] + '%'; m.style.width = t[2] + '%'; m.style.height = t[3] + '%'; b.appendChild(m);
+        });
+      }
+      function upd() { cnt.textContent = '찾은 곳 ' + found.length + ' / ' + n; }
+      [[d.a, d.la || '그때'], [d.b, d.lb || '지금']].forEach(function (s) {
+        var f = pzEls('<figure class="pz-tw"><figcaption></figcaption></figure>'); f.firstChild.textContent = s[1];
+        var box = pzPic(s[0], d.targets, function (i) {
+          var dup = found.indexOf(i) >= 0; if (!dup) found.push(i); mark(i); upd(); sfx('clue');
+          pzMsg(dup ? '거긴 벌써 찾았다.' : ((d.found && d.found[i]) || '찾았다!'));
+          if (PZ_CHECK.twin(d, found)) setTimeout(pzDone, 900);
+        }, function () { pzMsg(d.no || '여긴 똑같다.', true); });
+        boxes.push(box); f.appendChild(box); wrap.appendChild(f);
+      });
+      // pzPic 이 그린 표시를 지우고(한쪽에만 생김) 두 장 모두에 다시 그린다
+      boxes.forEach(function (b) { new MutationObserver(function (ms) { ms.forEach(function (m) { [].forEach.call(m.addedNodes, function (x) { if (x.classList && x.classList.contains('pz-mark') && !x.dataset.k) x.remove(); }); }); }).observe(b, { childList: true }); });
+      upd(); pzEl.ok.hidden = true;
+    },
+    /* 수첩 대조 — 증언(d.says) 중 하나를 고르고, 내 수첩 단서 하나를 들이대 모순을 짚는다. d.pairs: [[증언 번호, [맞는 단서 id…], 짚었을 때 말]] */
+    contra: function (d, body) {
+      var got = [], sel = -1, P0 = P[d.who] || {};
+      var head = pzEls('<div class="pz-say"><img alt=""><p></p></div>'); head.querySelector('img').src = P0.img || ''; head.querySelector('p').textContent = (P0.name || '') + ' — 증언';
+      body.appendChild(head);
+      var cnt = pzEls('<p class="pz-cnt"></p>'); body.appendChild(cnt);
+      var list = pzEls('<div class="pz-sec"></div>'); body.appendChild(list);
+      var pickT = pzEls('<h4 class="pz-h4">2. 이 말과 어긋나는 단서를 수첩에서 고르세요</h4>');
+      var cl = pzEls('<div class="pz-sec"></div>');
+      body.appendChild(pickT); body.appendChild(cl);
+      function upd() { cnt.textContent = (d.cntLabel || '짚어 낸 어긋난 말') + ' ' + got.length + ' / ' + d.pairs.length + ' · 1. 수상한 말을 고르세요'; }
+      function draw() {
+        list.innerHTML = '';
+        d.says.forEach(function (t, i) {
+          var b = pzEls('<button type="button" class="pz-li"></button>'); b.textContent = '「' + t + '」';
+          var broke = got.some(function (g) { return d.pairs[g][0] === i; });
+          if (broke) { b.className = 'pz-li plain'; b.style.textDecoration = 'line-through'; b.disabled = true; }
+          else if (i === sel) b.className = 'pz-li on';
+          b.addEventListener('click', function () { sel = i; sfx('shutter'); draw(); });
+          list.appendChild(b);
+        });
+        pickT.hidden = cl.hidden = sel < 0;
+        cl.innerHTML = '';
+        st.clues.forEach(function (id) {
+          var c = pzEls('<button type="button" class="pz-li"><b></b> — <span></span></button>');
+          c.querySelector('b').textContent = CLUES[id][0]; c.querySelector('span').textContent = CLUES[id][1];
+          c.addEventListener('click', function () { tryPair(id); });
+          cl.appendChild(c);
+        });
+      }
+      function tryPair(id) {
+        for (var k = 0; k < d.pairs.length; k++) {
+          var p = d.pairs[k];
+          if (p[0] === sel && p[1].indexOf(id) >= 0 && got.indexOf(k) < 0) {
+            got.push(k); sel = -1; sfx('clue'); pzMsg(p[2] || '어긋난다!'); upd(); draw();
+            if (PZ_CHECK.contra(d, got)) setTimeout(pzDone, 1100);
+            return;
+          }
+        }
+        pzMsg(d.no || '이 단서로는 저 말을 깨지 못한다.', true);
+      }
+      upd(); draw(); pzEl.ok.hidden = true;
+    }
+  };
+  /* ── 퍼즐 엔진 끝 ── */
+  pzInit();
+/*/pz-block*/
   /* ── 화면 전환 ── */
   var LAYERS = ['title', 'talk', 'hub', 'ded', 'toon', 'end'];
   var curLayer = 'title', shutT = null;
@@ -847,26 +1544,50 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
 
   /* ── 대화 진행 ── */
   var queue = [], onDone = null, typing = null, full = '', lastWho = null;
+  /* 표정 — 대사 [누가, 말, 표정키] · P[누가].face = { s: 놀람, a: 당황·화남, h: 웃음 } 그림, 없으면 기본 그림 */
+  function faceOf(p, k) { return (k && p.face && p.face[k]) || p.img; }
+  var EMO = {
+    s: '<svg viewBox="0 0 72 72"><g stroke="#2A3324" stroke-width="5" stroke-linecap="round"><path d="M14 22 L6 14"/><path d="M58 22 L66 14"/><path d="M10 40 L2 42"/></g>'
+      + '<path d="M30 8 h14 l-3 36 h-8 z" fill="#C9472F" stroke="#2A3324" stroke-width="3" stroke-linejoin="round"/><circle cx="37" cy="56" r="7" fill="#C9472F" stroke="#2A3324" stroke-width="3"/></svg>',
+    a: '<svg viewBox="0 0 72 72"><path d="M38 6 C30 22 20 34 20 46 a18 18 0 0 0 36 0 C56 34 46 22 38 6 z" fill="#9CC8E8" stroke="#2A3324" stroke-width="3.5" stroke-linejoin="round"/>'
+      + '<path d="M29 46 a9 9 0 0 0 7 9" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><g stroke="#2A3324" stroke-width="4" stroke-linecap="round"><path d="M8 20 L14 28"/><path d="M4 36 L12 38"/></g></svg>'
+  };
+  function emoSet(el, k) { if (!el) return; if (k && EMO[k]) { el.innerHTML = EMO[k]; el.hidden = false; } else { el.hidden = true; el.innerHTML = ''; } }
   function play(lines, done) { queue = lines.slice(); onDone = done; show('talk'); $('t-choices').hidden = true; $('t-box').hidden = false; $('t-next').hidden = false; lastWho = null; step(); }
   function step() {
     if (typing) { clearInterval(typing); typing = null; $('t-line').textContent = full; return; }
     if (!queue.length) { var f = onDone; onDone = null; if (f) f(); return; }
     var l = queue.shift(), who = l[0], p = P[who];
     if (who === 'bg') { setBg(l[1]); step(); return; }
-    var cgf = $('t-cgf');
-    if (who === 'cg') {
-      sfx('shutter'); $('t-cg').src = l[1]; $('t-cgc').textContent = EP.cgNote || '';
-      cgf.hidden = false; cgf.style.animation = 'none'; void cgf.offsetWidth; cgf.style.animation = '';
-      l = ['', l[2] || '']; who = ''; p = null;
+    /* 컷 — ['cg', 그림, 해설] 또는 대사 넷째 칸에 그림 ['han', 말, 표정, 'img/..'] (말하는 동안 컷을 띄운다, 11-25) */
+    var cgf = $('t-cgf'), cgSrc = who === 'cg' ? l[1] : (typeof l[3] === 'string' ? l[3] : null);
+    if (cgSrc) {
+      var cgi = $('t-cg');
+      if (cgi.getAttribute('src') !== cgSrc) {
+        sfx('shutter'); cgi.onload = function () { cgf.classList.toggle('tall', cgi.naturalHeight > cgi.naturalWidth); }; cgi.src = cgSrc;
+        cgf.style.animation = 'none'; void cgf.offsetWidth; cgf.style.animation = '';
+      }
+      $('t-cgc').textContent = who === 'cg' ? (EP.cgNote || '') : '';
+      cgf.hidden = false;
+      if (who === 'cg') { l = ['', l[2] || '']; who = ''; p = null; }
     } else cgf.hidden = true;
     $('t-name').textContent = p ? p.name : '';
     var line = $('t-line'); line.className = 'line' + (who ? '' : ' narr');
     var pic = $('t-pic');
-    if (p) {
-      if (who !== lastWho) { pic.src = p.img; pic.alt = p.name; pic.classList.remove('enter'); void pic.offsetWidth; if (!RM) pic.classList.add('enter'); }
+    if (p && cgf.hidden) {
+      var src = faceOf(p, l[2]), prevWho = (lastWho || '').split('/')[0], emo = l[2] === 's' || l[2] === 'a';
+      /* 같은 사람이 이어 말하면 얼굴 확대 ↔ 원래 구도를 번갈아, 놀람·당황은 늘 확대 — 화면이 그대로 멈춰 있지 않게 */
+      var zoom = emo || (who === prevWho && !pic.classList.contains('zoom') && PETS.indexOf(who) < 0);
+      var key = who + '/' + (l[2] || '') + (zoom ? '/z' : '');
+      if (key !== lastWho) {
+        pic.src = src; pic.alt = p.name; pic.classList.remove('enter', 'jolt'); void pic.offsetWidth;
+        pic.classList.toggle('zoom', zoom);
+        if (!RM) pic.classList.add(who !== prevWho ? 'enter' : (emo ? 'jolt' : 'enter'));
+      }
       pic.hidden = false; pic.classList.toggle('cat', PETS.indexOf(who) >= 0);
-    } else if (!cgf.hidden) pic.hidden = true;
-    if (p) lastWho = who;
+      lastWho = key;
+    } else if (!cgf.hidden) { pic.hidden = true; lastWho = null; }
+    emoSet($('t-emo'), p && !pic.hidden ? l[2] : null);
     full = l[1];
     if (RM) { line.textContent = full; return; }
     var i = 0; line.textContent = '';
@@ -920,7 +1641,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
       });
       pl.appendChild(b);
     });
-    var pe = $('people'); pe.innerHTML = '';
+    /*pz*/pzTiles(pl);/*/pz*/var pe = $('people'); pe.innerHTML = '';
     SUSPECTS.forEach(function (k) {
       var qs = Q[k] || [], n = qs.filter(function (_, i) { return st.asked[k + i]; }).length, all = n === qs.length;
       var b = document.createElement('button'); b.type = 'button'; b.className = 'tile person' + (all ? ' clear' : '');
@@ -939,8 +1660,8 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
   function ask(k) {
     show('talk'); setBg(P[k].bg || HOME_BG); $('t-cgf').hidden = true;
     var p = P[k], pic = $('t-pic');
-    if (lastWho !== k) { pic.src = p.img; pic.classList.remove('enter'); void pic.offsetWidth; if (!RM) pic.classList.add('enter'); }
-    pic.alt = p.name; pic.hidden = false; pic.classList.toggle('cat', PETS.indexOf(k) >= 0); lastWho = k;
+    if (lastWho !== k + '/') { pic.src = p.img; pic.classList.remove('enter', 'jolt'); void pic.offsetWidth; if (!RM) pic.classList.add('enter'); }
+    pic.alt = p.name; pic.hidden = false; pic.classList.remove('zoom'); pic.classList.toggle('cat', PETS.indexOf(k) >= 0); lastWho = k + '/'; emoSet($('t-emo'), null);
     $('t-name').textContent = p.name; $('t-line').className = 'line'; $('t-line').textContent = '무엇을 물어볼까요?';
     $('t-next').hidden = true;
     var box = $('t-choices'); box.innerHTML = ''; box.hidden = false;
@@ -1057,7 +1778,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
   });
 
   /* ── 엔딩 — 웹툰: 세로 칸, 말풍선, 스크롤하면 한 칸씩 ── */
-  function webtoon(lines, done) {
+  function webtoon(lines, done, label) {
     show('toon');
     var box = $('toon-strip'); box.innerHTML = '';
     var hint = document.createElement('p'); hint.className = 'toon-hint'; hint.textContent = '▼ 아래로 내려 읽어 보세요'; box.appendChild(hint);
@@ -1068,23 +1789,26 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
         el = document.createElement('figure'); el.className = 'tp' + (who === 'bg' ? ' scene' : '');
         var im = document.createElement('img'); im.alt = ''; im.loading = 'lazy'; im.src = who === 'bg' ? BG[l[1]] : l[1]; el.appendChild(im);
         if (who === 'cg' && l[2]) { var fc = document.createElement('figcaption'); fc.textContent = l[2]; el.appendChild(fc); }
+      } else if (who === 'fx') {
+        el = document.createElement('p'); el.className = 'tfx'; el.textContent = l[1];
       } else if (!p) {
         el = document.createElement('p'); el.className = 'tn'; el.textContent = l[1];
       } else {
         var act = /^\(.*\)$/.test(l[1].trim());
         el = document.createElement('div'); el.className = 'tb' + (ME.indexOf(who) >= 0 ? ' me' : '') + (PETS.indexOf(who) >= 0 ? ' cat' : '') + (act ? ' act' : '');
         el.innerHTML = '<img alt=""><div class="bub"><b></b><p></p></div>';
-        el.querySelector('img').src = p.img; el.querySelector('img').alt = p.name; el.querySelector('b').textContent = p.name;
+        el.querySelector('img').src = faceOf(p, l[2]); el.querySelector('img').alt = p.name;
+        if (l[2] === 's' || l[2] === 'a') { el.classList.add('jolt'); var em = document.createElement('span'); em.className = 'emo'; el.appendChild(em); emoSet(em, l[2]); } el.querySelector('b').textContent = p.name;
         el.querySelector('p').textContent = act ? l[1].trim().slice(1, -1) : l[1];
       }
       box.appendChild(el);
     });
-    var go = document.createElement('button'); go.type = 'button'; go.className = 'btn toon-go'; go.textContent = '사건 종결 — 보고서 보기';
+    var go = document.createElement('button'); go.type = 'button'; go.className = 'btn toon-go'; go.textContent = label || '사건 종결 — 보고서 보기';
     go.addEventListener('click', function () { done(); });
     box.appendChild(go);
     if (!RM && 'IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: 0.12 });
-      box.querySelectorAll('.tp, .tn, .tb').forEach(function (x) { x.classList.add('fx'); io.observe(x); });
+      box.querySelectorAll('.tp, .tn, .tb, .tfx').forEach(function (x) { x.classList.add('fx'); io.observe(x); });
     }
   }
 
@@ -1093,9 +1817,9 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
   }
   function showEnd() {
       setBg(HOME_BG); show('end');
-      var stars = Math.max(1, 5 - st.miss); sfx(stars === 5 ? 'five' : 'solve');
+      var stars = Math.max(1, 5 - st.miss/*pz*/ - pzPen()/*/pz*/); sfx(stars === 5 ? 'five' : 'solve');
       $('e-stars').textContent = '★★★★★'.slice(0, stars) + '☆☆☆☆☆'.slice(0, 5 - stars);
-      $('e-rank').textContent = ['', '탐정 조수 — 실수 N번. ' + EP.pet + '가 많이 도와줬네요.', '견습 탐정 — 실수 N번.', '탐정 — 실수 N번, 제법이에요.', '일류 탐정 — 실수 한 번, 거의 완벽해요.', '명탐정 — 한 번도 틀리지 않았어요.'][stars].replace('N', st.miss);
+      $('e-rank').textContent = ['', '탐정 조수 — 실수 N번. ' + EP.pet + '가 많이 도와줬네요.', '견습 탐정 — 실수 N번.', '탐정 — 실수 N번, 제법이에요.', '일류 탐정 — 실수 한 번, 거의 완벽해요.', '명탐정 — 한 번도 틀리지 않았어요.'][stars].replace('N', st.miss)/*pz*/ + pzNote()/*/pz*/;/*pz*/ pzRank(stars);/*/pz*/
       /*side*/ (function () { var el = $('e-side'); if (!el) return; if (stars === 5) { try { localStorage.setItem('swbins-side-9', '1'); } catch (e) {} el.innerHTML = '<a class="btn" href="https://github.com/swbins/hangyeoul/releases/latest" style="text-decoration:none;display:inline-block" data-goatcounter-click="download-hangyeoul-side">★ 번외편 「고쳐진 오르골」 — PC 앱에서 이어져요</a>'; } else { el.innerHTML = '<p style="margin:0;color:var(--muted);font-size:14px">번외편 「고쳐진 오르골」는 PC 앱에서 할 수 있어요(앱에서 본편을 별 다섯 개로 풀면 열려요).</p>'; } })(); /*/side*/
       if (typeof EP_PIECE !== 'undefined') (function () {
         var el = $('e-piece'); if (!el) return;
@@ -1110,10 +1834,10 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
   }
 
   /* ── 시작 · 이어하기 · 다시 ── */
-  function begin() { st = fresh(); save(); $('nb-n').textContent = 0; count(EP.cnt + '-start', EP.cntName + ' 시작'); setBg(S.intro.bg); play(S.intro.lines, hub); }
+  function begin() { st = fresh(); save(); $('nb-n').textContent = 0; count(EP.cnt + '-start', EP.cntName + ' 시작'); setBg(S.intro.bg); if (S.intro.toon) webtoon(S.intro.lines, hub, S.intro.toon); else play(S.intro.lines, hub); }
   function resume() {
     $('nb-n').textContent = st.clues.length;
-    if (st.scene === 'end') showEnd(); else if (st.scene === 'ded') deduce(); else hub();
+    if (st.scene === 'end') showEnd(); else if (st.scene === 'ded' && st.step >= STEPS.length) finale(); else if (st.scene === 'ded') deduce(); else hub();
   }
   $('b-new').addEventListener('click', function () {
     if (loadSave() && !confirm('처음부터 다시 할까요? 지금까지 모은 단서는 지워져요.')) return;
