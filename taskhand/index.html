@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Taskhand — 반복 업무는 한 번 보여 주면 끝</title>
-<meta name="description" content="한 번 해 보이면 그대로 따라 하고, 정한 시각에 돌리는 Windows 업무 자동화 프로그램. 무료 로컬 AI 가 기본이라 AI 요금이 없고, AI 없이도 기본 기능은 그대로 됩니다.">
+<title>Taskhand — 반복 업무는 한 번 보여 주면 끝, 코드도 여기서</title>
+<meta name="description" content="한 번 해 보이면 그대로 따라 하고, 정한 시각에 돌리는 Windows 업무 자동화 프로그램. 개발자라면 시험·디버그·git·DB 를 한 창에서 하는 작업대도 있습니다. 무료 로컬 AI 가 기본이라 AI 요금이 없고, AI 없이도 기본 기능은 그대로 됩니다.">
 <link rel="canonical" href="https://swbins.github.io/taskhand/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="swbins">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="https://swbins.github.io/taskhand/">
-<meta property="og:title" content="Taskhand — 반복 업무는 한 번 보여 주면 끝">
-<meta property="og:description" content="한 번 해 보이면 그대로 따라 하고, 정한 시각에 돌리는 Windows 업무 자동화 프로그램. 무료 로컬 AI 가 기본이라 AI 요금이 없고, AI 없이도 기본 기능은 그대로 됩니다.">
+<meta property="og:title" content="Taskhand — 반복 업무는 한 번 보여 주면 끝, 코드도 여기서">
+<meta property="og:description" content="한 번 해 보이면 그대로 따라 하고, 정한 시각에 돌리는 Windows 업무 자동화 프로그램. 개발자라면 시험·디버그·git·DB 를 한 창에서 하는 작업대도 있습니다. 무료 로컬 AI 가 기본이라 AI 요금이 없고, AI 없이도 기본 기능은 그대로 됩니다.">
 <meta property="og:image" content="https://swbins.github.io/taskhand/assets/poster.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../spine.css">
@@ -36,23 +36,24 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
 
   <section class="title">
     <p class="kicker">Windows 10/11 · 무료 · AI 요금 없음</p>
-    <h1>반복 업무는 <span class="keep"><em>한 번 보여 주면</em> 끝</span></h1>
-    <p class="eg">예: 매일 아침 주문 사이트에 들어가 새 주문 확인하기 · 공지 게시판 첫 글 바뀌면 알림 받기 · 퇴근 전 폴더 백업</p>
+    <h1>반복 업무는 <span class="keep"><em>한 번 보여 주면</em> 끝,</span> <span class="keep">코드도 <em>여기서 바로</em></span></h1>
+    <p class="eg">예: 매일 아침 주문 사이트에 들어가 새 주문 확인하기 · 공지 게시판 첫 글 바뀌면 알림 받기 · 퇴근 전 폴더 백업 · 시험 돌려 틀린 줄 찾아 고치기</p>
   </section>
 
   <section class="hero">
     <figure class="film promo" id="demo">
-      <video src="assets/promo.mp4" poster="assets/promo.jpg" controls playsinline preload="metadata" aria-label="Taskhand 소개 영상, 29초 — 아무도 안 잡은 마우스가 혼자 로그인하고 새 주문을 여는 모습 (소리 있음)"></video>
-      <figcaption class="cap">실제 앱 화면으로 만든 소개 영상 · 29초 · 소리 있음</figcaption>
+      <video src="assets/promo.mp4" poster="assets/promo.jpg" controls playsinline preload="metadata" aria-label="Taskhand 소개 영상, 52초 — 아무도 안 잡은 마우스가 혼자 로그인해 새 주문을 열고, 작업대에서 틀린 코드를 찾아 고치는 모습 (소리 있음)"></video>
+      <figcaption class="cap">실제 앱 화면으로 만든 소개 영상 · 52초 · 소리 있음</figcaption>
       <details class="more">
         <summary>큰 화면으로 보기 — 가로 영상</summary>
-        <video src="assets/demo.mp4" poster="assets/poster.png" controls playsinline preload="none" aria-label="Taskhand 소개 영상 가로판, 29초 — 같은 내용 (소리 있음)"></video>
+        <video src="assets/demo.mp4" poster="assets/poster.png" controls playsinline preload="none" aria-label="Taskhand 소개 영상 가로판, 52초 — 같은 내용 (소리 있음)"></video>
       </details>
     </figure>
 
     <div>
       <ol class="lines">
         <li><b>한 번 해 보이면</b> 그대로 따라 하고, 목록에서 바로 예약하면 정한 시각에 알아서 돌립니다.</li>
+        <li><b>코드도 여기서</b> — 작업대를 켜면 시험을 돌리고, 의심되는 줄에서 멈춰 값을 보고, 고치고, DB 까지 한 창에서 엽니다. <small>(개발자용, 설정에서 켜기)</small></li>
         <li><b>사무실에 맡기면</b> 캐릭터가 책상에 앉아 일하고, 막히면 물어봅니다. 골라만 주세요. <small>(내 Claude 구독과 메일 계정이 있을 때)</small></li>
         <li><b>사이트가 바뀌면 알려 주고</b>, 폴더는 정해 둔 때에 백업합니다.</li>
         <li><b>말로 부탁하면</b> 앱에 든 무료 AI 가 이 PC 안에서 자동화를 만듭니다.</li>
@@ -73,8 +74,14 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
       <h3>전부 무료</h3>
       <div>
         <p>유료판도, 개수 제한도 없습니다. 내 자동화·예약·일 순서·사이트 감시·키 만료 예고를 필요한 만큼 만들고, 실행 횟수도 세지 않습니다.</p>
-        <p>메일·메신저로 일 맡기기와 원격 실행, 슬랙·Teams·웹훅 알림, 나만의 앱(exe 내보내기까지), 폴더 정리·백업·디스크 감시, 아침 브리핑·주간 보고, 할 일·노트·칸반이 모두 들어 있습니다. 개발자라면 편집기·터미널·git 이 있는 작업대를 켤 수 있습니다(기본 꺼짐).
-          Claude Code 를 쓰면 토큰 사용량 탭이 덤으로 열립니다.</p>
+        <p>메일·메신저로 일 맡기기와 원격 실행, 슬랙·Teams·웹훅 알림, 나만의 앱(exe 내보내기까지), 폴더 정리·백업·디스크 감시, 아침 브리핑·주간 보고, 할 일·노트·칸반이 모두 들어 있습니다. Claude Code 를 쓰면 토큰 사용량 탭이 덤으로 열립니다.</p>
+      </div>
+    </div>
+    <div class="row">
+      <h3>개발자용 작업대</h3>
+      <div>
+        <p>편집기·터미널·git 에 시험 돌리기, 디버그(파이썬·PHP), DB 열기, API 시험까지 한 창에 있습니다. 처음엔 꺼져 있고, 메신저 설정의 「작업대」 에서 켭니다. 디버그는 처음 쓸 때 무료 도구(파이썬 debugpy, PHP Xdebug)가 필요합니다.</p>
+        <img src="assets/workbench.png" width="1280" height="720" alt="작업대 — 중단점에서 멈춘 코드와 오른쪽에 그때의 변수 값" loading="lazy" style="margin-top:14px;height:auto;border:1px solid var(--ink)">
       </div>
     </div>
     <div class="row">

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>옛 PHP 진단 — 새 PHP로 올리면 어디서 멈추나</title>
+<meta name="description" content="오래된 PHP 사이트 폴더를 고르면 PHP 8로 올릴 때 멈추는 줄을 모아 보고서 한 장으로 보여 줍니다. 무료, 윈도우 exe 하나, 코드는 내 PC 밖으로 안 나갑니다.">
+<link rel="canonical" href="https://swbins.github.io/php-check/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="swbins">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://swbins.github.io/php-check/">
+<meta property="og:title" content="옛 PHP 진단 — 새 PHP로 올리면 어디서 멈추나">
+<meta property="og:description" content="오래된 PHP 사이트 폴더를 고르면 PHP 8로 올릴 때 멈추는 줄을 모아 보고서 한 장으로 보여 줍니다. 무료, 코드는 내 PC 밖으로 안 나갑니다.">
+<meta property="og:image" content="https://swbins.github.io/php-check/assets/report.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../spine.css">
+<style>
+.prod .film img { aspect-ratio: auto; height: auto; }
+.film a { display: block; }
+.film a:focus-visible img, .film a:hover img { outline: 3px solid var(--ink); outline-offset: 2px; }
+.case { border-top: 3px solid var(--ink); padding: 20px 0 8px; margin-bottom: 56px; }
+.case h2 { font-size: 26px; line-height: 1.35; margin-bottom: 6px; }
+.case > p { color: var(--sub); max-width: 40em; word-break: keep-all; }
+.case table { border-collapse: collapse; width: 100%; margin: 18px 0 10px; font-size: 15px; }
+.case th, .case td { text-align: left; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.case th { font-size: 13px; color: var(--sub); }
+.case td:nth-child(2), .case th:nth-child(2) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; padding-right: 24px; }
+.case code { white-space: nowrap; }
+.two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 44px); align-items: center; margin-bottom: 56px; }
+.two img { width: 100%; height: auto; }
+.two h2 { font-size: 26px; line-height: 1.35; margin-bottom: 10px; }
+.two p { color: var(--sub); word-break: keep-all; margin-top: 8px; max-width: 34em; }
+@media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) { .case code { white-space: normal; overflow-wrap: anywhere; } .case td:nth-child(2), .case th:nth-child(2) { padding-right: 12px; } }
+</style>
+</head>
+<body class="prod">
+<div class="spine" aria-hidden="true"><span class="v">옛PHP진단</span><small>swbins</small></div>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#">옛 PHP 진단</a>
+    <div class="right"><nav aria-label="이 페이지"><a href="sample.html">예제 보고서</a><a href="#case">그누보드4 결과</a><a href="#limits">못 하는 것</a><a href="#get">받기</a><a href="../">다른 앱</a></nav><div class="theme" role="group" aria-label="화면 밝기"><button type="button" data-theme-btn="auto">자동</button><button type="button" data-theme-btn="light">밝게</button><button type="button" data-theme-btn="dark">어둡게</button></div></div>
+  </header>
+<script>
+(function(){var KEY='swbins-theme',mode='auto';try{mode=localStorage.getItem(KEY)||'auto'}catch(e){}
+var mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+function apply(){var d;if(mode==='auto'){var h=new Date().getHours();d=(h>=19||h<7)||(mq&&mq.matches);}else d=(mode==='dark');
+document.documentElement.setAttribute('data-theme',d?'dark':'light');
+document.querySelectorAll('[data-theme-btn]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-theme-btn')===mode));});}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-theme-btn]');if(!b)return;mode=b.getAttribute('data-theme-btn');try{localStorage.setItem(KEY,mode)}catch(x){}apply();});
+apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener('change',apply);})();
+</script>
+  <div class="page">
+
+  <section class="title">
+    <p class="kicker">오래된 PHP 사이트를 맡은 분용 · Windows 10/11 · 무료</p>
+    <h1>이 사이트, 새 PHP로 올리면 <span class="keep"><em>어디서 멈출까</em></span></h1>
+    <p class="lead">PHP 5 때 만든 사이트를 PHP 8 서버로 옮겨야 하는데 어디부터 봐야 할지 모를 때 씁니다. 폴더를 고르면 멈추는 줄을 파일 이름, 줄 번호와 함께 보고서 한 장으로 뽑아요.</p>
+  </section>
+
+  <section class="hero">
+    <figure class="film">
+      <a href="sample.html"><img src="assets/report.png" width="1000" height="760" alt="예제 쇼핑몰 코드의 진단 보고서 — 멈추는 곳 수와 갈래, 고칠 자리 목록"></a>
+      <figcaption class="cap">직접 쓴 예제 코드 파일 5개를 진단한 보고서예요. <a href="sample.html">눌러서 열어 보기</a></figcaption>
+    </figure>
+
+    <div>
+      <ol class="lines">
+        <li><b>멈추는 줄</b> — <code>mysql_query</code>처럼 없어진 함수, <code>$row[name]</code>처럼 이제는 안 되는 문법을 찾아요.</li>
+        <li><b>고친 사본</b> — 뜻이 안 바뀌는 것만 자동으로 고쳐 다른 폴더에 담아요. 원본은 그대로예요.</li>
+        <li><b>옛 한글 코드도</b> — EUC-KR(CP949)로 저장된 파일을 읽고, 고친 사본도 같은 방식으로 저장해요.</li>
+        <li><b>코드는 내 PC에만</b> — 인터넷으로 보내는 것이 없고, PHP를 깔지 않아도 돼요.</li>
+      </ol>
+      <a class="get" id="get" href="#" data-release data-goatcounter-click="download-php-check" data-goatcounter-title="옛 PHP 진단 받기">
+        <strong>무료로 받기</strong>
+        <span>PhpCheck.exe 하나 · 9MB · 설치 과정 없음</span>
+      </a>
+      <p class="small">처음 실행할 때 Windows가 「PC 보호」 창을 띄우면 <b>추가 정보 → 실행</b>을 누르세요. 코드 서명을 하지 않은 개인 프로그램이라 나오는 창입니다.</p>
+    </div>
+  </section>
+
+  <section class="case" id="case" aria-labelledby="case-h">
+    <h2 id="case-h">그누보드4를 넣어 봤더니</h2>
+    <p>공개된 그누보드4 코드(PHP 파일 219개)를 PHP 8.4 기준으로 진단한 결과예요. 1초쯤 걸렸고, 고칠 곳 2,996곳 가운데 2,881곳은 자동으로 고쳐졌어요.</p>
+    <table>
+      <tr><th>많이 나온 것</th><th>곳</th><th>어떻게 되나</th></tr>
+      <tr><td><code>$row[name]</code> 따옴표 없는 이름</td><td>2,235</td><td>그 줄에서 멈춤 · 자동으로 고침</td></tr>
+      <tr><td><code>&lt;?</code> 짧은 여는 표시</td><td>629</td><td>서버 설정에 따라 코드가 화면에 그대로 나옴 · 자동으로 고침</td></tr>
+      <tr><td><code>mysql_*</code> 함수</td><td>55</td><td>그 줄에서 멈춤 · 손으로 고쳐야 함</td></tr>
+      <tr><td><code>each()</code></td><td>9</td><td>그 줄에서 멈춤 · 손으로 고쳐야 함</td></tr>
+    </table>
+    <p class="cap">고친 사본은 PHP 8.4 문법 검사를 모두 통과했어요. 사이트를 실제로 띄워 본 것은 아니고, 손으로 고칠 곳은 남아 있어요.</p>
+  </section>
+
+  <section class="two">
+    <div>
+      <h2>폴더 고르고, 「진단하기」</h2>
+      <p>끝나면 보고서가 브라우저로 열려요. 파일로 남으니 그대로 메일에 붙여 보내도 돼요.</p>
+      <p>올릴 버전은 PHP 7.4부터 8.6까지 고를 수 있어요.</p>
+    </div>
+    <img src="assets/window.png" alt="옛 PHP 진단 창 — 그누보드4 폴더를 진단한 뒤 멈춤 2,329곳이 나온 모습" loading="lazy">
+  </section>
+
+  <section class="spec" id="limits" aria-labelledby="spec-h">
+    <h2 id="spec-h">알아 둘 것</h2>
+    <div class="row">
+      <h3>못 찾는 것도 있어요</h3>
+      <p>코드를 돌리지 않고 글로만 읽어요. <code>count()</code>에 배열이 아닌 값이 들어가는 것처럼 돌려 봐야 아는 문제는 못 찾으니, 고친 뒤에는 시험 서버에서 꼭 돌려 보세요.</p>
+    </div>
+    <div class="row">
+      <h3><code>mysql_*</code>는 아직 손으로</h3>
+      <p>mysqli나 PDO로 바꾸는 일은 자리만 알려 드려요. 이것까지 자동으로 되면 쓰시겠다는 분이 계시면 만들려고 해요. <a href="https://github.com/swbins/php-check/issues">여기에 남겨 주세요</a>.</p>
+    </div>
+    <div class="row">
+      <h3>얼마나 맞나</h3>
+      <p>그누보드4·5, osCommerce, 워드프레스 5.2, OpenMage의 PHP 파일 약 1만 5천 개로 맞춰 봤어요. PHP 8.4 문법 검사가 거부한 파일은 23개였고, 23개를 모두 찾았어요. 열리는 파일을 안 열린다고 한 것은 없었어요. 실행해야 드러나는 문제까지 맞춰 본 숫자는 아니에요.</p>
+    </div>
+    <div class="row">
+      <h3>보안은 덤으로</h3>
+      <p>사용자가 적은 값이 SQL이나 화면으로 바로 가는 자리도 같이 알려 줘요. 한 문장 안에서 보이는 것만 찾으니, 안 나왔다고 안전한 것은 아니에요. 백신이 막아 못 읽은 파일이 있으면 맨 위에 따로 알려요.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>옛 PHP 진단 · <a href="https://github.com/swbins/php-check/blob/main/PRIVACY.md">개인정보 처리 안내</a> · <a href="https://github.com/swbins/php-check/blob/main/TERMS.md">이용 약관</a> · <a href="https://github.com/swbins/php-check/blob/main/THIRD-PARTY-NOTICES.md">오픈소스 고지</a> · 문의·버그: <a href="https://github.com/swbins/php-check/issues">Issues</a></span>
+    <span>방문 수는 쿠키 없는 <a href="https://www.goatcounter.com">GoatCounter</a>로만 셉니다.</span>
+    <p class="legal">그누보드, 워드프레스, osCommerce, OpenMage, PHP는 각 주인의 이름이며 이 프로그램과 제휴 관계가 없습니다.</p>
+  </footer>
+  </div>
+</div>
+
+<script>
+var RELEASE_URL = 'https://github.com/swbins/php-check/releases/latest';
+document.querySelectorAll('[data-release]').forEach(function (a) {
+  if (RELEASE_URL) a.href = RELEASE_URL;
+  else a.addEventListener('click', function (e) { e.preventDefault(); alert('아직 받는 곳이 없습니다. 무료판을 올리면 열립니다.'); });
+});
+</script>
+<!-- 방문 수만 셉니다 — GoatCounter(쿠키·개인 식별 없음) -->
+<script data-goatcounter="https://swbins.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
