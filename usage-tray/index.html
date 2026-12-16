@@ -51,7 +51,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
 
     <div>
       <ol class="lines">
-        <li>지금 <b>5시간 구간을 몇 % 썼는지</b> 아이콘에 바로. 누르면 새 구간까지 남은 시간과 「이 속도면 15:40 에 한도」까지.</li>
+        <li>지금 <b>5시간 구간을 몇 % 썼는지 추정해</b> 아이콘에 바로. 요금제의 실제 한도가 아니라 추정치입니다. 누르면 새 구간까지 남은 시간과 「이 속도면 15:40 에 추정 100%」까지.</li>
         <li><b>한도에 가까우면</b> 75·85·95% 중 고른 곳과 100% 에서 한 번씩 알립니다.</li>
         <li><b>작업이 끝나거나 권한을 기다리면</b> 알림 — 메뉴 한 번으로 훅 연결, 원하면 폰으로도.</li>
       </ol>
@@ -70,9 +70,9 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
       <p>이 PC 의 Claude Code 기록(<code>~/.claude/projects</code>)만 읽습니다. 계정·통계 전송이 없고, 밖으로 나가는 건 폰 알림(ntfy)을 켰을 때뿐입니다.</p>
     </div>
     <div class="row">
-      <h3>% 는 추정치</h3>
+      <h3>% 는 추정치 — 실제 한도가 아닙니다</h3>
       <div>
-      <p>요금제의 진짜 한도는 기록에 없어서, 기본은 최근 8일 중 가장 많이 쓴 구간을 100% 로 봅니다. 직접 숫자(예: <code>15M</code>)를 정할 수도 있습니다.</p>
+      <p>요금제의 진짜 한도는 기록에 없어서, 기본은 최근 8일 중 가장 많이 쓴 구간을 100% 로 봅니다. 직접 숫자(예: <code>15M</code>)를 정할 수도 있습니다. 실제 사용률은 Claude Code 에서 <code>/usage</code> 로 보세요.</p>
       <p>구간은 <a href="https://github.com/ryoppippi/ccusage">ccusage</a> 와 같은 규칙으로 나눕니다 — 첫 메시지 시각에서 시작해 5시간.</p>
       </div>
     </div>
