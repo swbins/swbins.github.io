@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>열대 우림 꼭대기</title></head><body>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -188,7 +188,7 @@ start({
   acts: [
     {id: 'bridge', icon: '🌉', label: '흔들다리', spot: [10.3, 0], face: Math.PI / 2, run(c, done) {
       c.play(`<h3>흔들다리 건너기</h3>
-        <p style="font-size:13px;color:#7a6e5e">다리가 흔들려요. 빨간 표시가 초록 칸을 지날 때 「한 걸음」! 여덟 걸음이면 건너요.</p>
+        <p style="font-size:13px;color:#685c4c">다리가 흔들려요. 빨간 표시가 초록 칸을 지날 때 「한 걸음」! 여덟 걸음이면 건너요.</p>
         <div style="position:relative;height:34px;background:#e7e0c8;border:1.5px solid #2b2620;border-radius:6px;overflow:hidden"><div style="position:absolute;left:35%;width:30%;top:0;bottom:0;background:#9ccf86"></div><div id="mk" style="position:absolute;top:3px;bottom:3px;width:10px;margin-left:-5px;background:#c9472f;border-radius:3px;left:50%"></div></div>
         <p id="dots" style="letter-spacing:5px;margin:8px 0 2px;font-size:14px">○○○○○○○○</p><p id="msg" style="min-height:22px;font-size:14px;margin:4px 0"></p>
         <div class="row" id="ro" style="justify-content:center"><button class="btn main" id="go">시작</button><button class="btn" id="qt">그만두기</button></div>`,
@@ -238,7 +238,7 @@ start({
       setTimeout(done, 4200); }},
   ],
   recExtra: c => { const A = AN[daily(c.now()).a]; return `<p style="font-size:14px;margin:6px 0"><b>오늘 만난 동물 · ${A.n}</b><br>${A.f}</p>
-    <p style="font-size:13px;color:#7a6e5e">나무늘보 찾은 날 ${(c.DB.sloDays || []).length}일 · 다리 안정 건넘 ${c.DB.steady || 0}번 · 들은 새 소리 ${(c.DB.heard || []).length}/3</p>`; },
+    <p style="font-size:13px;color:#685c4c">나무늘보 찾은 날 ${(c.DB.sloDays || []).length}일 · 다리 안정 건넘 ${c.DB.steady || 0}번 · 들은 새 소리 ${(c.DB.heard || []).length}/3</p>`; },
   onEnter(c) { const A = AN[daily(c.now()).a]; c.toast(c.visits() > 1 ? `🌴 오늘 만난 동물: ${A.n}. ${A.f}` : `🌴 발밑은 땅에서 한참 위. 오늘 만난 동물: ${A.n}`, 4600); },
 });
 </script></body></html>

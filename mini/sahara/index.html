@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>사하라 사막 밤</title></head><body>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -234,7 +234,7 @@ start({
     {id: 'camel', icon: '🐪', label: '낙타 곁', spot: [-5.2, 2.3], face: Math.PI, run(c, done) {
       const D = daily(c.now()), n = c.count('camel'); c.doAct(c.player, 'crouch'); S.look = 4; c.beep(160, .5, 0, 'sine', .03);
       setTimeout(() => c.dialog('낙타 곁에서', `${c.hm(c.now())} · 오늘 ${n}번째 쉼`,
-        `<p>${CAMEL[(n - 1) % CAMEL.length]}</p><p style="font-size:16px">「${D.fact}」</p>` + (n > 1 ? '<p style="color:#7a6e5e;font-size:13px">오늘의 한마디는 하루에 하나. 내일은 다른 이야기.</p>' : ''),
+        `<p>${CAMEL[(n - 1) % CAMEL.length]}</p><p style="font-size:16px">「${D.fact}」</p>` + (n > 1 ? '<p style="color:#685c4c;font-size:13px">오늘의 한마디는 하루에 하나. 내일은 다른 이야기.</p>' : ''),
         [['일어나기', () => { if (n === 3) c.stamp('낙타 단짝', '오늘 세 번째 쉼'); done(); }, 'main']]), 1300); }},
     {id: 'slide', icon: '🏜', label: '언덕 미끄럼', spot: [11.5, 3.6], face: Math.PI, run(c, done) {
       const P = c.player, board = c.box(0.55, 0.07, 1.5, 0x8a4a2a, 0, 0.04, 0.05, P), T = 18;
@@ -243,7 +243,7 @@ start({
       c.toast('🏜 언덕 위까지 올라가요. 판을 들고', 1800);
       tw(1600, u => { place(DUNE.x, 3.6 - 6.6 * u); P.rotation.y = Math.PI; }, () => { P.rotation.y = 0; c.doAct(P, 'cheer');
         c.play(`<h3>모래 언덕 미끄럼</h3>
-          <p style="font-size:13px;color:#7a6e5e;margin:2px 0 8px">판이 한쪽으로 기울지 않게 ◀ ▶ 로 잡아 주세요(방향키도 돼요). 18초만 버티면 끝!</p>
+          <p style="font-size:13px;color:#685c4c;margin:2px 0 8px">판이 한쪽으로 기울지 않게 ◀ ▶ 로 잡아 주세요(방향키도 돼요). 18초만 버티면 끝!</p>
           <div style="position:relative;height:40px;background:linear-gradient(90deg,#d98a6a 0 15%,#e8d49a 15% 33.5%,#8fc58a 33.5% 66.5%,#e8d49a 66.5% 85%,#d98a6a 85%);border:1.5px solid #2b2620;border-radius:6px;overflow:hidden"><div id="bd" style="position:absolute;top:10px;left:50%;width:46px;height:14px;margin-left:-23px;background:#8a4a2a;border:1.5px solid #2b2620;border-radius:7px"></div></div>
           <div style="height:6px;background:#e0d4bc;border-radius:3px;margin:10px 0 4px"><div id="pg" style="height:100%;width:0;background:#c9472f;border-radius:3px"></div></div>
           <p id="msg" style="min-height:22px;font-size:14px;margin:4px 0"></p><div class="row" id="ro" style="justify-content:center"><button class="btn main" id="go">출발</button><button class="btn" id="qt">그만두기</button></div>`,
@@ -257,7 +257,7 @@ start({
           addEventListener('keydown', kd); addEventListener('keyup', ku);
           const leave = () => { removeEventListener('keydown', kd); removeEventListener('keyup', ku); };
           const finish = (fell, z) => { if (fin) return; fin = true; alive = false; leave(); const n = c.count('slide'), sec = Math.min(T, t), best = Math.max(c.DB.slideBest || 0, sec); c.DB.slideBest = best; c.save();
-            ro.innerHTML = ''; if (fell) { c.doAct(P, 'crouch'); c.beep(150, .3, 0, 'sawtooth', .04); msg.innerHTML = `<b>엉덩방아!</b> ${sec.toFixed(1)}초 버텼어요<br><span style="font-size:12px;color:#7a6e5e">모래는 푹신해요</span>`; }
+            ro.innerHTML = ''; if (fell) { c.doAct(P, 'crouch'); c.beep(150, .3, 0, 'sawtooth', .04); msg.innerHTML = `<b>엉덩방아!</b> ${sec.toFixed(1)}초 버텼어요<br><span style="font-size:12px;color:#685c4c">모래는 푹신해요</span>`; }
             else { c.beep(880, .08); c.beep(1180, .1, .1); msg.innerHTML = `<b>끝까지 탔어요!</b> 한가운데 ${green.toFixed(1)}초`; }
             setTimeout(() => { end(); const cur = P.position.z; back(Math.min(cur, 3.6), () => { if (!fell) { c.doAct(P, 'cheer'); c.stamp('쭈우욱', `한가운데 ${green.toFixed(1)}초`); } else c.toast(`🏜 ${sec.toFixed(1)}초. 최고 ${best.toFixed(1)}초`); setTimeout(done, fell ? 600 : 1300); }); }, 1700); };
           const hold = (id, d) => { const b = el.querySelector(id); b.onpointerdown = e => { e.preventDefault(); dir = d; }; for (const ev of ['onpointerup', 'onpointerleave', 'onpointercancel']) b[ev] = () => { if (dir === d) dir = 0; }; };
@@ -297,7 +297,7 @@ start({
             setTimeout(done, 900); }, 700); }); }, 1000); }},
   ],
   recExtra: c => { const D = daily(c.now()), seen = c.today().met || 0, w = c.today().water || 0;
-    return `<p style="font-size:13px;color:#7a6e5e">오늘 밤하늘: ${D.moon} · 본 별똥별 ${seen}/${D.met}개<br>물통 ${Math.min(6, w)}/6 · 언덕 최고 ${(c.DB.slideBest || 0).toFixed(1)}초 · 지금까지 별똥별 ${c.DB.meteors || 0}개</p><p style="font-size:13px">${D.fact}</p>`; },
+    return `<p style="font-size:13px;color:#685c4c">오늘 밤하늘: ${D.moon} · 본 별똥별 ${seen}/${D.met}개<br>물통 ${Math.min(6, w)}/6 · 언덕 최고 ${(c.DB.slideBest || 0).toFixed(1)}초 · 지금까지 별똥별 ${c.DB.meteors || 0}개</p><p style="font-size:13px">${D.fact}</p>`; },
   onEnter(c) { const D = daily(c.now()); c.toast(`🌙 오늘 밤하늘: ${D.moon} · 별똥별 ${D.met}개`, 3200); },
 });
 </script></body></html>

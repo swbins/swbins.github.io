@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>에베레스트 베이스캠프</title></head><body>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -160,7 +160,7 @@ start({
     {id: 'breath', icon: '🫁', label: '숨 고르기', spot: [6.6, 1.2], face: 2.0, run(c, done) {
       S.mask.visible = true; c.doAct(c.player, 'crouch');
       c.play(`<h3>숨 고르기</h3>
-        <p style="font-size:13px;color:#7a6e5e">동그라미가 가장 커졌을 때 「쉬이」를 눌러요. 다섯 번.</p>
+        <p style="font-size:13px;color:#685c4c">동그라미가 가장 커졌을 때 「쉬이」를 눌러요. 다섯 번.</p>
         <div style="height:150px;display:flex;align-items:center;justify-content:center"><div id="ring" style="width:120px;height:120px;border-radius:50%;background:#cfe3f1;border:3px solid #2b2620;transform:scale(.5)"></div></div>
         <p id="msg" style="min-height:22px;font-size:14px"></p><div class="row" id="ro" style="justify-content:center"><button class="btn main" id="go">시작</button><button class="btn" id="qt">그만두기</button></div>`,
         (el, close) => {
@@ -216,11 +216,11 @@ start({
       const d = c.now(), D = daily(d), first = !c.today().view; c.doAct(c.player, 'crouch'); c.beep(1500, .05); c.count('view');
       const verdict = D.w >= 24 ? '정상 쪽이 몹시 사나워요. 오늘은 베이스캠프에서 구경만 해요.' : D.w >= 16 ? '바람이 센 편이에요. 서두르지 말아요.' : '비교적 잔잔한 날이에요. 이런 날을 기다리는 거죠.';
       setTimeout(() => c.dialog('오늘의 정상 날씨', `${c.hm(d)} · ${c.visits()}번째 온 날`,
-        `<p style="font-size:28px;margin:4px 0"><b>${MI}${-D.t}°C</b></p><p style="font-size:13px;color:#7a6e5e;margin:0">바람 초속 ${D.w}m · 체감 ${MI}${-D.chill}°C</p>
+        `<p style="font-size:28px;margin:4px 0"><b>${MI}${-D.t}°C</b></p><p style="font-size:13px;color:#685c4c;margin:0">바람 초속 ${D.w}m · 체감 ${MI}${-D.chill}°C</p>
          <p style="font-size:15px">${verdict}</p><p style="font-size:16px">「${FACT[D.dn % FACT.length]}」</p>
-         <p style="color:#7a6e5e;font-size:12px">실제 관측값이 아니라 이 놀이 속 오늘의 날씨예요.${first ? '' : ' 하루에 하나, 내일 또 와요.'}</p>`, [['내려오기', done, 'main']]), 1000); }},
+         <p style="color:#685c4c;font-size:12px">실제 관측값이 아니라 이 놀이 속 오늘의 날씨예요.${first ? '' : ' 하루에 하나, 내일 또 와요.'}</p>`, [['내려오기', done, 'main']]), 1000); }},
   ],
-  recExtra: c => `<p style="font-size:13px;color:#7a6e5e">걸어 둔 깃발 ${c.DB.total.flag || 0}줄 · 숨 고르기 최고 ${c.DB.breathBest || 0}/5<br>오늘 정상 바람 초속 ${daily(c.now()).w}m</p>`,
+  recExtra: c => `<p style="font-size:13px;color:#685c4c">걸어 둔 깃발 ${c.DB.total.flag || 0}줄 · 숨 고르기 최고 ${c.DB.breathBest || 0}/5<br>오늘 정상 바람 초속 ${daily(c.now()).w}m</p>`,
   onEnter(c) { c.toast(c.visits() > 1 ? `🏔 ${c.visits()}번째 날. 오늘도 공기가 얇아요` : '🏔 해발 5,300m대. 천천히 걸어요', 3000); },
 });
 </script></body></html>

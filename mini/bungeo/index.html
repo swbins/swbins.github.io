@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>붕어빵 노점</title></head><body>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -46,7 +46,7 @@ start({
   acts: [
     {id: 'bake', icon: '🔥', label: '굽기', spot: [0, -4.4 + 2.6], face: Math.PI, run(c, done) {
       c.player.rotation.y = Math.PI;
-      c.play(`<h3>뒤집기 타이밍</h3><p style="font-size:13px;color:#7a6e5e">막대가 노란 칸에 들어왔을 때 「뒤집기」 — 두 번</p>
+      c.play(`<h3>뒤집기 타이밍</h3><p style="font-size:13px;color:#685c4c">막대가 노란 칸에 들어왔을 때 「뒤집기」 — 두 번</p>
         <div style="position:relative;height:28px;border:2px solid #2b2620;border-radius:4px;background:#e6dcc8;margin:14px 0">
           <div style="position:absolute;left:62%;width:16%;top:0;bottom:0;background:#e0b040"></div>
           <div id="bar" style="position:absolute;left:0;width:4px;top:-4px;bottom:-4px;background:#c9472f"></div></div>
@@ -86,7 +86,7 @@ start({
       c.doAct(c.player, 'sip'); const n = c.count('eat');
       c.toast(n === 1 ? (filling === '팥' ? '😋 꼬리부터. 팥이 꼬리까지 찼어요' : '😋 슈크림이 흘러요') : `😋 ${n}개째… 사장님이 보고 있어요`); setTimeout(done, 2200); }},
   ],
-  recExtra: c => `<p style="font-size:13px;color:#7a6e5e">황금 붕어빵 모두 ${c.DB.total.gold || 0}판</p>`,
+  recExtra: c => `<p style="font-size:13px;color:#685c4c">황금 붕어빵 모두 ${c.DB.total.gold || 0}판</p>`,
   onEnter(c) { c.toast('🐟 「어서 와요. 틀 좀 봐 줄래요?」', 3000); },
 });
 </script></body></html>

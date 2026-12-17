@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>몽글숲 — 오늘 숨은 몽글이 찾기</title>
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#1d2a1f;font-family:"Pretendard","Malgun Gothic",sans-serif;color:#2b2620}
@@ -19,7 +19,7 @@
   .panel{position:fixed;inset:0;background:rgba(10,18,12,.55);display:none;align-items:center;justify-content:center;z-index:10}
   .card{background:#f4ecdc;border:2px solid #2b2620;box-shadow:4px 4px 0 #2b2620;border-radius:6px;max-width:460px;width:88vw;max-height:82vh;overflow:auto;padding:18px 18px 14px;box-sizing:border-box}
   .card h3{margin:0 0 4px;font-size:18px}
-  .card .who{font-size:12px;color:#7a6e5e;margin-bottom:10px}
+  .card .who{font-size:12px;color:#685c4c;margin-bottom:10px}
   .card p{line-height:1.6;margin:6px 0;font-size:15px}
   .card .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
   #intro .card{text-align:center}
@@ -51,7 +51,7 @@
   <div class="who" id="introW"></div>
   <p>숲 곳곳에 몽글이들이 숨어 있어요.<br>다가가서 열매를 건네면 친구가 돼요.</p>
   <p class="today" id="introToday"></p>
-  <p style="color:#7a6e5e;font-size:13px">바닥을 누르거나 방향키·WASD 로 걷기<br>몽글이는 날마다 바뀌고, 모두 같은 자리에 나와요<br>밤(저녁 7시~아침 6시)에만 나오는 친구도 있어요<br>다른 사람 옆에서 🔁 교환 — 서로 친구를 소개해요(하루 3마리까지)</p>
+  <p style="color:#685c4c;font-size:13px">바닥을 누르거나 방향키·WASD 로 걷기<br>몽글이는 날마다 바뀌고, 모두 같은 자리에 나와요<br>밤(저녁 7시~아침 6시)에만 나오는 친구도 있어요<br>다른 사람 옆에서 🔁 교환 — 서로 친구를 소개해요(하루 3마리까지)</p>
   <div class="row" style="justify-content:center"><button class="btn main" id="start">숲으로 들어가기</button></div>
 </div></div>
 
@@ -65,6 +65,7 @@
 <script type="module">
 import * as THREE from 'three';
 import {makeChibi, animateChibi, doAct} from '../chibi.js';
+import {mountA11y, pixelRatio, shadows} from '../a11y.js';
 
 const Q=new URLSearchParams(location.search),$=id=>document.getElementById(id);
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -120,8 +121,8 @@ $('introW').textContent=dayKey.replace(/^(\d+)-(\d+)-(\d+)$/,(_,y,m,d)=>`${+m}�
 $('introToday').innerHTML=`오늘 나온 몽글이 <b>${TODAY.length}종</b> — 그중 아주 드문 친구: <b>${book[RARE]?MONS[RARE].n:'???'}</b> ${stars(3)}${MONS[RARE].night&&!NIGHT?'<br>(이 친구는 밤에만 나와요)':''}`;
 
 /* ── 장면 ── */
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=true;document.body.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(pixelRatio());renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=shadows();mountA11y();document.body.appendChild(renderer.domElement);
 const scene=new THREE.Scene(),SKY=NIGHT?0x101a2a:0xbfe0f0;scene.background=new THREE.Color(SKY);scene.fog=new THREE.Fog(SKY,35,95);
 const camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,0.1,200);
 scene.add(new THREE.HemisphereLight(NIGHT?0x6a7fb0:0xfff4dc,NIGHT?0x1a2a1a:0x5a7a4a,NIGHT?0.75:1.1));
@@ -273,7 +274,7 @@ function interact(){if(!near&&nearP&&!busy){tradeStart(nearP);return;}
     const first=!book[s.id];book[s.id]={n:(book[s.id]?.n||0)+1,first:book[s.id]?.first||dayKey};LS.set('mong-book',book);
     s.obj.userData.hop=1.2;doAct(player,'cheer');beep(1320);beep(1760,.12,.13);liveSend({t:'a',k:'f'+s.id});refreshCnt();
     setTimeout(()=>dialog(first?'새 친구! '+m.n:jo(m.n,'과','와')+' 또 만났어요',m.k+' · 드묾 '+'★'.repeat(m.r),
-      `<img src="${monThumb(s.id).src}" style="width:160px;display:block;margin:0 auto"><p>${m.d}</p><p style="font-size:13px;color:#7a6e5e">만난 횟수 ${book[s.id].n}번${first?' · 몽글 수첩에 적었어요':''}</p>`,
+      `<img src="${monThumb(s.id).src}" style="width:160px;display:block;margin:0 auto"><p>${m.d}</p><p style="font-size:13px;color:#685c4c">만난 횟수 ${book[s.id].n}번${first?' · 몽글 수첩에 적었어요':''}</p>`,
       [['같이 다니기',()=>setPet(s.id),'main'],['숲으로',null]]),700);
     s.away=60;}   // 1분 동안 이 자리엔 안 보임(다른 친구 찾으러)
 }
@@ -297,7 +298,7 @@ $('bookBtn').onclick=()=>{
     [['혼자 다니기',()=>setPet(null)],['닫기',null,'main']]);
   $('dlgB').querySelectorAll('.mon').forEach(el=>el.onclick=()=>{const i=+el.dataset.i;if(!book[i])return;
     const m=MONS[i];$('dlg').style.display='none';busy=false;
-    dialog(m.n,m.k+' · 드묾 '+'★'.repeat(m.r),`<img src="${monThumb(i).src}" style="width:160px;display:block;margin:0 auto"><p>${m.d}</p><p style="font-size:13px;color:#7a6e5e">처음 만난 날 ${book[i].first} · 만난 횟수 ${book[i].n}번${book[i].from?' · '+esc(book[i].from)+' 님이 소개':''}</p>`,
+    dialog(m.n,m.k+' · 드묾 '+'★'.repeat(m.r),`<img src="${monThumb(i).src}" style="width:160px;display:block;margin:0 auto"><p>${m.d}</p><p style="font-size:13px;color:#685c4c">처음 만난 날 ${book[i].first} · 만난 횟수 ${book[i].n}번${book[i].from?' · '+esc(book[i].from)+' 님이 소개':''}</p>`,
       [['같이 다니기',()=>setPet(i),'main'],['닫기',null]]);});
 };
 

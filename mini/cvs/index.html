@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>새벽 편의점</title></head><body>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -170,7 +170,7 @@ start({
       setTimeout(() => c.toast(`「${line}」`, 3200), 3600);
       setTimeout(() => { const n = c.count('seat'); c.hand.remove(can); c.stamp('새벽', n === 1 ? '창밖은 아직 어둡다' : `오늘 ${n}번째 멍`); setTimeout(done, 1500); }, 6200); }},
   ],
-  recExtra: c => `<p style="font-size:13px;color:#7a6e5e">만난 1+1 상품 ${(c.DB.promos || []).length}/${PROMO.length}${c.DB.pickBest ? ` · 삼각김밥 찾기 최고 ${c.DB.pickBest}초` : ''}</p>`,
+  recExtra: c => `<p style="font-size:13px;color:#685c4c">만난 1+1 상품 ${(c.DB.promos || []).length}/${PROMO.length}${c.DB.pickBest ? ` · 삼각김밥 찾기 최고 ${c.DB.pickBest}초` : ''}</p>`,
   onEnter(c) { const d = c.now(), s = new Set(c.DB.promos || []); s.add(seedOf(d) % PROMO.length); c.DB.promos = [...s]; c.save(); c.beep(1200, .08); c.beep(900, .1, .1);
     c.toast(c.visits() > 1 ? `또 오셨네요. ${c.visits()}번째 — 어서 오세요… (졸린 목소리)` : '띠리링 — 어서 오세요. 새벽이라 조명이 더 하얗다', 3200); },
 });

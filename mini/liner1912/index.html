@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>1912 대서양 여객선</title></head><body>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -134,7 +134,7 @@ start({
           `<p><b>바다</b> ${SEA[D.sea]}<br><b>하늘</b> ${WX[D.wx][0]}</p><p style="font-size:16px">「${FACT[(D.dn + n - 1) % FACT.length]}」</p>`, [['다 읽었어요', () => { if (n % 3 === 0) c.stamp('갑판 한 바퀴', `오늘 ${n}번째`); done(); }, 'main']]), 600); })); }},
     {id: 'morse', icon: '📡', label: '모스 전신', spot: [-9.5, -4.2], face: Math.PI, run(c, done) {
       const pool = n => MORSE.filter(m => m[1].length === n).sort(() => Math.random() - .5), a = pool(3), rounds = [a[0], a[1], pool(4)[0]];
-      c.play(`<h3>전신 두드리기</h3><p style="font-size:13px;color:#7a6e5e">신호를 보고 들은 뒤 똑같이 눌러요.<br>짧게 누르면 점(·), 길게 누르면 선(−)</p>
+      c.play(`<h3>전신 두드리기</h3><p style="font-size:13px;color:#685c4c">신호를 보고 들은 뒤 똑같이 눌러요.<br>짧게 누르면 점(·), 길게 누르면 선(−)</p>
         <div id="lamp" style="width:54px;height:54px;border-radius:50%;margin:8px auto;background:#5a4a2a;border:2px solid #2b2620"></div>
         <div id="pt" style="font-size:30px;letter-spacing:6px;min-height:40px;font-family:monospace"></div><div id="me" style="font-size:24px;letter-spacing:6px;min-height:32px;font-family:monospace;color:#c9472f"></div>
         <p id="msg" style="min-height:22px;font-size:14px"></p>
@@ -180,7 +180,7 @@ start({
       setTimeout(() => { c.toast(`🍵 ${t}`, 3000); if (n % 3 === 0) c.stamp('홍차 세 잔', `오늘 ${n}번째`); }, 700);
       setTimeout(() => { c.hand.remove(cup); done(); }, 2800); }},
   ],
-  recExtra: c => `<p style="font-size:13px;color:#7a6e5e">전신 세 번 모두 맞힌 횟수 ${c.DB.morseOk || 0}번<br>맛본 홍차 ${(c.DB.teas || []).length}/${TEA.length}종: ${(c.DB.teas || []).join(' · ') || '아직 없음'}</p>`,
+  recExtra: c => `<p style="font-size:13px;color:#685c4c">전신 세 번 모두 맞힌 횟수 ${c.DB.morseOk || 0}번<br>맛본 홍차 ${(c.DB.teas || []).length}/${TEA.length}종: ${(c.DB.teas || []).join(' · ') || '아직 없음'}</p>`,
   onEnter(c) { const D = daily(c.now()); c.toast(c.visits() > 1 ? `🚢 항해 ${D.day}일째 밤. 오늘도 바다는 조용해요` : '🚢 밤 갑판. 멀리서 기관 소리만 낮게 들려요', 3000); },
 });
 </script></body></html>

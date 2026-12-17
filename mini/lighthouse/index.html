@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>외딴섬 등대</title></head><body>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -64,7 +64,7 @@ start({
   acts: [
     {id: 'signal', icon: '💡', label: '불빛 세기', spot: [-3, -1.4], face: Math.PI, run(c, done) {
       c.player.rotation.y = Math.PI; const n0 = c.today().signal || 0, N = 3 + (seed(c) + n0) % 5;
-      c.play(`<h3>오늘의 등대 신호</h3><p style="font-size:13px;color:#7a6e5e">등대마다 깜박이는 횟수가 달라요. 몇 번 깜박이는지 세어 보세요</p>
+      c.play(`<h3>오늘의 등대 신호</h3><p style="font-size:13px;color:#685c4c">등대마다 깜박이는 횟수가 달라요. 몇 번 깜박이는지 세어 보세요</p>
         <div id="lp" style="width:70px;height:70px;border-radius:50%;margin:16px auto;border:2px solid #2b2620;background:#3a3a3a;transition:background .08s"></div>
         <div class="row" style="justify-content:center;visibility:hidden" id="ops"></div><p id="msg" style="min-height:24px"></p>`,
         (el, close) => {
@@ -91,9 +91,9 @@ start({
       c.player.rotation.y = Math.PI; c.doAct(c.player, 'crouch'); const d = c.now(), [sky, wave, wind, line] = SEA[seed(c) % SEA.length], first = !c.today().log; c.count('log');
       setTimeout(() => c.dialog('등대 일지', `${d.getMonth() + 1}월 ${d.getDate()}일 ${c.hm(d)} · ${c.visits()}번째 밤`,
         `<div class="stat"><div><b>${sky}</b><span>바다</span></div><div><b>${wave}</b><span>파도 높이</span></div></div><p>바람: ${wind}</p><p style="font-size:16px">「${line}」</p>` +
-        (first ? `<p style="color:#7a6e5e;font-size:13px">아래에 한 줄 — 「불 이상 없음. ${c.DB.nick}」</p>` : '<p style="color:#7a6e5e;font-size:13px">오늘 일지는 벌써 썼어요.</p>'), [['덮기', done, 'main']]), 900); }},
+        (first ? `<p style="color:#685c4c;font-size:13px">아래에 한 줄 — 「불 이상 없음. ${c.DB.nick}」</p>` : '<p style="color:#685c4c;font-size:13px">오늘 일지는 벌써 썼어요.</p>'), [['덮기', done, 'main']]), 900); }},
   ],
-  recExtra: c => `<p style="font-size:13px;color:#7a6e5e">신호 맞힌 횟수 모두 ${c.DB.total.right || 0}번</p>`,
+  recExtra: c => `<p style="font-size:13px;color:#685c4c">신호 맞힌 횟수 모두 ${c.DB.total.right || 0}번</p>`,
   onEnter(c) { c.toast('🗼 「바람 세다. 모자 꽉 쓰고 올라와」', 3000); },
 });
 </script></body></html>

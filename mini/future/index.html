@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>2100 서울 하늘 정류장</title></head><body>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -176,7 +176,7 @@ start({
     {id: 'coffee', icon: '☕', label: '커피', spot: [7, -4.7], face: Math.PI, run(c, done) {
       const ING = ['원두', '물', '우유', '얼음', '시럽', '뚜껑'], pick = [...ING].sort(() => Math.random() - .5).slice(0, 4), menu = MENU[dayNum(c.now()) % MENU.length];
       c.robot.say('talk'); c.robot.wave(1.6); c.beep(700, .08, 0, 'sine');
-      c.play(`<h3>카페-7 의 주문</h3><p style="font-size:13px;color:#7a6e5e">오늘의 메뉴 「${menu}」 · 말한 순서대로 재료를 눌러요</p>
+      c.play(`<h3>카페-7 의 주문</h3><p style="font-size:13px;color:#685c4c">오늘의 메뉴 「${menu}」 · 말한 순서대로 재료를 눌러요</p>
         <div id="ord" style="font-size:17px;font-weight:800;min-height:30px;margin:8px 0"></div>
         <div style="height:6px;background:#d9ceb8;border-radius:3px;overflow:hidden"><i id="bar" style="display:block;height:100%;width:100%;background:#c9472f"></i></div>
         <div id="pad" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px"></div>
@@ -204,14 +204,14 @@ start({
     {id: 'museum', icon: '🏛', label: '옛날 물건', spot: [-7, -4.6], face: Math.PI, run(c, done) {
       const it = c.todayItem, got = new Set(c.DB.museum || []), isNew = !got.has(it.n); got.add(it.n); c.DB.museum = [...got]; c.count('museum');
       c.dialog('오늘의 전시 · ' + it.n, `2020년대 관 · 모은 물건 ${got.size}/${ITEMS.length}`,
-        `<p style="font-size:16px">${it.d}</p><p style="font-size:13px;color:#7a6e5e">사실 하나 — ${it.f}</p>` + (isNew ? '<p style="font-size:13px;color:#c9472f">새로 본 물건이에요</p>' : '') + '<p style="font-size:12px;color:#7a6e5e">전시는 하루에 하나. 내일은 다른 물건.</p>',
+        `<p style="font-size:16px">${it.d}</p><p style="font-size:13px;color:#685c4c">사실 하나 — ${it.f}</p>` + (isNew ? '<p style="font-size:13px;color:#c9472f">새로 본 물건이에요</p>' : '') + '<p style="font-size:12px;color:#685c4c">전시는 하루에 하나. 내일은 다른 물건.</p>',
         [['다음에 또', done, 'main']]); }},
     {id: 'weather', icon: '🌦', label: '날씨 창', spot: [7.4, 1], face: Math.PI / 2, run(c, done) {
       const pickW = w => () => { c.setW(w); c.DB.w = w; c.DB.wd = c.dkey(c.now()); c.count('weather'); c.doAct(c.player, 'stretch'); c.toast(`🌦 ${WEATHER[w][0]} — ${WEATHER[w][1]}`, 4200); c.beep(w === 'rain' ? 300 : 700, .15, 0, 'sine'); setTimeout(done, 1500); };
       c.dialog('날씨 창', '이 정류장 하늘만 바뀌어요 · 오늘 하루', '<p>오늘 하늘은 어떻게 할까요?</p>',
         [['맑음', pickW('clear')], ['비', pickW('rain')], ['눈', pickW('snow')], ['그만두기', done]]); }},
   ],
-  recExtra: c => `<p style="font-size:13px;color:#7a6e5e">모은 옛날 물건: ${(c.DB.museum || []).join(' · ') || '아직 없음'} (${(c.DB.museum || []).length}/${ITEMS.length})</p>`,
+  recExtra: c => `<p style="font-size:13px;color:#685c4c">모은 옛날 물건: ${(c.DB.museum || []).join(' · ') || '아직 없음'} (${(c.DB.museum || []).length}/${ITEMS.length})</p>`,
   onEnter(c) { c.toast(c.visits() > 1 ? `🌃 또 오셨네요. ${c.visits()}번째 정류장` : '🌃 2100년 서울, 하늘 정류장에 어서 오세요', 3200); },
 });
 </script></body></html>

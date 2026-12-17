@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>출근 도장 — 주식회사 오늘도</title>
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#1a2030;font-family:"Pretendard","Malgun Gothic",sans-serif;color:#2b2620}
@@ -26,15 +26,15 @@
   .panel{position:fixed;inset:0;background:rgba(10,14,24,.55);display:none;align-items:center;justify-content:center;z-index:10}
   .card{background:#f4ecdc;border:2px solid #2b2620;box-shadow:4px 4px 0 #2b2620;border-radius:6px;max-width:400px;width:88vw;max-height:82vh;overflow:auto;padding:18px 18px 14px}
   .card h3{margin:0 0 4px;font-size:18px}
-  .card .who{font-size:12px;color:#7a6e5e;margin-bottom:10px}
+  .card .who{font-size:12px;color:#685c4c;margin-bottom:10px}
   .card p{line-height:1.6;margin:6px 0;font-size:15px}
   .card .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
   .stat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
   .stat div{border:1.5px solid #2b2620;border-radius:4px;padding:8px;background:#fffaf0}
   .stat b{display:block;font-size:22px}
-  .stat span{font-size:12px;color:#7a6e5e}
+  .stat span{font-size:12px;color:#685c4c}
   .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;font-size:11px;text-align:center;margin-top:8px}
-  .cal i{font-style:normal;color:#7a6e5e}
+  .cal i{font-style:normal;color:#685c4c}
   .cal div{aspect-ratio:1;border-radius:3px;background:#e6dcc8;display:flex;align-items:center;justify-content:center}
   .cal .in{background:#e9a48f}.cal .early{background:#c9472f;color:#fff}.cal .off{background:transparent;color:#b3a58c}
   #intro .card{text-align:center}
@@ -65,7 +65,7 @@
   <h3>주식회사 오늘도 · 1층 로비</h3>
   <div class="who" id="introW"></div>
   <p>출근 찍고, 커피 한 잔, 기지개 한 번.<br>퇴근은 엘리베이터로.</p>
-  <p style="color:#7a6e5e;font-size:13px">바닥을 누르거나 방향키·WASD 로 걷기<br>기록은 이 기기에만 남아요 (가입 없음)</p>
+  <p style="color:#685c4c;font-size:13px">바닥을 누르거나 방향키·WASD 로 걷기<br>기록은 이 기기에만 남아요 (가입 없음)</p>
   <div class="row" style="justify-content:center"><button class="btn main" id="start">로비로 들어가기</button></div>
 </div></div>
 
@@ -80,6 +80,7 @@
 import * as THREE from 'three';
 import {makeChibi, animateChibi, doAct} from '../chibi.js';
 import {startLive, myScarf} from '../live.js';
+import {mountA11y, pixelRatio, shadows} from '../a11y.js';
 
 const $=id=>document.getElementById(id);
 const Q=new URLSearchParams(location.search);
@@ -133,8 +134,8 @@ function streak(){   // 오늘(또는 어제)부터 거꾸로 평일 연속 출�
 
 /* ── 장면 ─────────────────────── */
 const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=true;document.body.appendChild(renderer.domElement);
+renderer.setPixelRatio(pixelRatio());renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=shadows();mountA11y();document.body.appendChild(renderer.domElement);
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,0.1,200);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
@@ -507,9 +508,9 @@ function leaveCard(tm,m,d,t){
   else{const o=m-18*60;title='오늘도 고생했어요';line=`${tm} 퇴근 · 야근 ${o/60|0}시간 ${o%60}분`;}
   if(FRIDAY&&!isOff(d)&&t.in)line+=m>18*60+30?'<br>불금인데… 주말엔 푹 쉬어요.':'<br>🎉 불금! 좋은 주말 보내요.';
   const work=t.in&&t.out?((mins(t.out)-mins(t.in))):0;
-  dialog(title,'주식회사 오늘도 · 퇴근 기록',`<p>${line}</p>`+(work>0?`<p style="color:#7a6e5e;font-size:13px">출근 ${t.in} → 퇴근 ${t.out} · 회사에 ${work/60|0}시간 ${work%60}분${t.coffee?' · 커피 '+t.coffee+'잔':''}</p>`:''),
+  dialog(title,'주식회사 오늘도 · 퇴근 기록',`<p>${line}</p>`+(work>0?`<p style="color:#685c4c;font-size:13px">출근 ${t.in} → 퇴근 ${t.out} · 회사에 ${work/60|0}시간 ${work%60}분${t.coffee?' · 커피 '+t.coffee+'잔':''}</p>`:''),
     [['📒 내 기록',()=>{back();showRec();}],['로비로 돌아가기',back,'main']]);
-  if(outCount)outCount.then(r=>{if(!r||!r.rank)return;const p=document.createElement('p');p.style.cssText='color:#7a6e5e;font-size:13px';
+  if(outCount)outCount.then(r=>{if(!r||!r.rank)return;const p=document.createElement('p');p.style.cssText='color:#685c4c;font-size:13px';
     p.textContent=`🛗 오늘 전국 ${r.rank}번째 퇴근`+(r.working?` · 아직 ${r.working}명 근무 중`:' · 이제 다 퇴근했어요');$('dlgB').appendChild(p);});
 }
 
@@ -546,7 +547,7 @@ function showRec(){
   dialog('📒 내 기록',DB.nick+' · '+(d.getMonth()+1)+'월',
     `<div class="stat"><div><b>${streak()}일</b><span>연속 출근</span></div><div><b>${list.length}일</b><span>이번 달 출근</span></div>
      <div><b>${early}일</b><span>칼퇴 (18:00~18:30)</span></div><div><b>${avg?pad(avg/60|0)+':'+pad(Math.round(avg%60)):'-'}</b><span>평균 퇴근</span></div></div>
-     <div class="cal">${cal}</div><p style="font-size:12px;color:#7a6e5e">진한 칸 = 칼퇴한 날 · 기록은 이 기기에만 있어요</p>`,
+     <div class="cal">${cal}</div><p style="font-size:12px;color:#685c4c">진한 칸 = 칼퇴한 날 · 기록은 이 기기에만 있어요</p>`,
     [['🖼 카드 이미지',shareCard],['기록 복사',()=>{navigator.clipboard?.writeText(`[출근 도장] ${d.getMonth()+1}월 출근 ${list.length}일 · 칼퇴 ${early}일 · 연속 ${streak()}일 — 주식회사 오늘도`);toast('복사했어요');}],['닫기',null,'main']]);
 }
 $('recBtn').onclick=showRec;
@@ -568,7 +569,7 @@ function drawCard(){
   x.strokeStyle='#2b2620';x.lineWidth=6;x.strokeRect(40,40,W-80,H-80);
   x.fillStyle='#2b2620';x.font=F(800,40);x.textAlign='left';x.fillText('주식회사 오늘도 · 출근 도장',90,130);
   x.font=F(800,96);x.fillText(`${d.getMonth()+1}월의 나`,90,250);
-  x.font=F(600,40);x.fillStyle='#7a6e5e';x.fillText(DB.nick,90,315);
+  x.font=F(600,40);x.fillStyle='#685c4c';x.fillText(DB.nick,90,315);
   // 도장
   x.save();x.translate(W-230,230);x.rotate(-0.25);x.strokeStyle='#c9472f';x.lineWidth=10;x.beginPath();x.arc(0,0,120,0,7);x.stroke();
   x.lineWidth=3;x.beginPath();x.arc(0,0,104,0,7);x.stroke();x.fillStyle='#c9472f';x.textAlign='center';x.font=F(800,58);x.fillText(S.early?'칼퇴':'출근',0,10);
@@ -576,15 +577,15 @@ function drawCard(){
   // 숫자 넷
   const cells=[[streak()+'일','연속 출근'],[S.list.length+'일','이번 달 출근'],[S.early+'일','칼퇴 18:00~18:30'],[S.avg?pad(S.avg/60|0)+':'+pad(Math.round(S.avg%60)):'-','평균 퇴근']];
   cells.forEach(([v,l],i)=>{const cx=90+(i%2)*460,cy=380+(i/2|0)*200;x.fillStyle='#fffaf0';x.fillRect(cx,cy,440,170);x.strokeStyle='#2b2620';x.lineWidth=4;x.strokeRect(cx,cy,440,170);
-    x.fillStyle='#2b2620';x.textAlign='left';x.font=F(800,72);x.fillText(v,cx+30,cy+95);x.font=F(600,32);x.fillStyle='#7a6e5e';x.fillText(l,cx+30,cy+145);});
+    x.fillStyle='#2b2620';x.textAlign='left';x.font=F(800,72);x.fillText(v,cx+30,cy+95);x.font=F(600,32);x.fillStyle='#685c4c';x.fillText(l,cx+30,cy+145);});
   // 달력
   const first=new Date(d.getFullYear(),d.getMonth(),1),days=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),cw=128,top=820;
-  x.font=F(700,28);x.textAlign='center';'일월화수목금토'.split('').forEach((w,i)=>{x.fillStyle='#7a6e5e';x.fillText(w,90+i*cw+cw/2-6,top);});
+  x.font=F(700,28);x.textAlign='center';'일월화수목금토'.split('').forEach((w,i)=>{x.fillStyle='#685c4c';x.fillText(w,90+i*cw+cw/2-6,top);});
   for(let i=1;i<=days;i++){const k=S.ym+'-'+pad(i),v=DB.days[k]||{},p=first.getDay()+i-1,cx=90+(p%7)*cw,cy=top+20+(p/7|0)*72;
     x.fillStyle=S.isEarly(v)?'#c9472f':v.in?'#e9a48f':((p%7===0||p%7===6)?'rgba(0,0,0,0)':'#e6dcc8');x.fillRect(cx,cy,cw-12,62);
     x.fillStyle=S.isEarly(v)?'#fff':'#2b2620';x.font=F(600,26);x.fillText(i,cx+(cw-12)/2,cy+41);}
   x.fillStyle='#2b2620';x.textAlign='left';x.font=F(600,32);
-  x.fillText(`☕ 커피 ${S.coffee}잔`,90,H-90);x.textAlign='right';x.fillStyle='#7a6e5e';x.fillText('swbins.github.io/mini/office',W-90,H-90);
+  x.fillText(`☕ 커피 ${S.coffee}잔`,90,H-90);x.textAlign='right';x.fillStyle='#685c4c';x.fillText('swbins.github.io/mini/office',W-90,H-90);
   return c;
 }
 function shareCard(){

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>빙하기 들판</title></head><body>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -174,7 +174,7 @@ start({
   acts: [
     {id: 'fire', icon: '🔥', label: '모닥불', spot: [-7.5, -4.3], face: Math.PI, run(c, done) {
       c.play(`<h3>부싯돌 두 번</h3>
-        <p style="font-size:13px;color:#7a6e5e">막대가 초록 칸 안에 있을 때 「탁!」 두 번 맞춰요. 기회는 여섯 번.</p>
+        <p style="font-size:13px;color:#685c4c">막대가 초록 칸 안에 있을 때 「탁!」 두 번 맞춰요. 기회는 여섯 번.</p>
         <div style="position:relative;height:34px;background:#d8cdb8;border:1.5px solid #2b2620;border-radius:4px;overflow:hidden;margin:8px 0">
           <div id="zn" style="position:absolute;top:0;height:100%;background:#7fae6a"></div><div id="mk" style="position:absolute;top:0;width:6px;height:100%;background:#2b2620"></div></div>
         <p id="msg" style="min-height:22px;font-size:14px">불꽃 0/2 · 기회 6</p>
@@ -205,7 +205,7 @@ start({
     {id: 'paint', icon: '🎨', label: '벽화', spot: [-4.6, -8], face: Math.PI, run(c, done) {
       const D = daily(c.now());
       c.play(`<h3>동굴 벽화</h3>
-        <p style="font-size:13px;color:#7a6e5e;margin:2px 0 8px">오늘 그려 볼 것: <b>${D.topic}</b></p>
+        <p style="font-size:13px;color:#685c4c;margin:2px 0 8px">오늘 그려 볼 것: <b>${D.topic}</b></p>
         <canvas id="cv" width="280" height="190" style="width:100%;max-width:280px;border:1.5px solid #2b2620;border-radius:4px;touch-action:none;cursor:crosshair"></canvas>
         <div id="sw" style="display:flex;gap:8px;justify-content:center;margin:8px 0"></div>
         <div class="row" style="justify-content:center"><button class="btn" id="tl">✋ 손바닥</button><button class="btn" id="cl">지우기</button><button class="btn main" id="sv">벽에 남기기</button><button class="btn" id="qt">닫기</button></div>`,
@@ -239,14 +239,14 @@ start({
       const d = c.now(), D = daily(d), i = D.dn % FACT.length, first = !c.today().fact; c.beep(260, .08, 0, 'sine', .05); c.count('fact');
       const seen = new Set(c.DB.facts || []); seen.add(i); c.DB.facts = [...seen]; c.save();
       setTimeout(() => c.dialog('오늘의 빙하기 사실', `${c.hm(d)} · ${c.visits()}번째 온 날`,
-        `<p style="font-size:13px;color:#7a6e5e;margin:0">오늘 들판 ${D.t}°C · ${SNOWTXT[D.snow]}</p>
+        `<p style="font-size:13px;color:#685c4c;margin:0">오늘 들판 ${D.t}°C · ${SNOWTXT[D.snow]}</p>
          <p style="font-size:16px">「${FACT[i]}」</p>
-         <p style="font-size:13px;color:#7a6e5e;margin:4px 0">오늘 벽에 그려 볼 것: ${D.topic}</p>` + (first ? '' : '<p style="color:#7a6e5e;font-size:13px">오늘의 사실은 하루에 하나. 내일 또 와요.</p>'), [['잘 읽었다', done, 'main']]), 500); }},
+         <p style="font-size:13px;color:#685c4c;margin:4px 0">오늘 벽에 그려 볼 것: ${D.topic}</p>` + (first ? '' : '<p style="color:#685c4c;font-size:13px">오늘의 사실은 하루에 하나. 내일 또 와요.</p>'), [['잘 읽었다', done, 'main']]), 500); }},
   ],
   recExtra: c => { const arts = (c.DB.art || []).slice().reverse();
-    return `<p style="font-size:13px;color:#7a6e5e">읽은 사실 ${(c.DB.facts || []).length}/${FACT.length}개 · 불 붙인 횟수 ${c.DB.fireOk || 0}번</p>`
+    return `<p style="font-size:13px;color:#685c4c">읽은 사실 ${(c.DB.facts || []).length}/${FACT.length}개 · 불 붙인 횟수 ${c.DB.fireOk || 0}번</p>`
       + `<p style="font-size:13px;margin:8px 0 4px"><b>최근 벽화 ${arts.length}점</b></p>`
-      + (arts.length ? `<div style="display:flex;flex-wrap:wrap;gap:8px">${arts.map(a => `<div style="font-size:11px;color:#7a6e5e;text-align:center"><img src="${a.img}" style="width:96px;border:1.5px solid #2b2620;border-radius:3px;display:block"><span>${a.d.slice(5)} ${a.t}<br>${a.topic}</span></div>`).join('')}</div>` : '<p style="font-size:13px;color:#7a6e5e">아직 남긴 그림이 없어요</p>'); },
+      + (arts.length ? `<div style="display:flex;flex-wrap:wrap;gap:8px">${arts.map(a => `<div style="font-size:11px;color:#685c4c;text-align:center"><img src="${a.img}" style="width:96px;border:1.5px solid #2b2620;border-radius:3px;display:block"><span>${a.d.slice(5)} ${a.t}<br>${a.topic}</span></div>`).join('')}</div>` : '<p style="font-size:13px;color:#685c4c">아직 남긴 그림이 없어요</p>'); },
   onEnter(c) { c.toast(c.visits() > 1 ? `🦣 ${c.visits()}번째 나들이. 오늘도 눈이 와요` : '🦣 매머드들은 오늘도 느긋해요. 불부터 쬐어 볼까요', 3000); },
 });
 </script></body></html>

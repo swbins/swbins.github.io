@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import {makeChibi, animateChibi, doAct} from './chibi.js';
 import {startLive, myScarf} from './live.js';
-export {THREE, doAct};
+import {A, mountA11y, pixelRatio, shadows} from './a11y.js';
+export {THREE, doAct, A};
 
 const CSS = `
 html,body{margin:0;height:100%;overflow:hidden;background:#1a2030;font-family:"Pretendard","Malgun Gothic",sans-serif;color:#2b2620}
@@ -14,17 +15,17 @@ canvas{display:block;touch-action:none}
 .btn.main{background:#c9472f;color:#fff8ec}
 #acts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:10px;z-index:5}
 #acts .btn{width:66px;height:62px;padding:4px 0 0;font-size:22px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center}
-#acts .btn small{font-size:11px;margin-top:3px}
+#acts .btn small{font-size:12px;margin-top:3px}
 #toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:#2b2620;color:#f4ecdc;padding:8px 14px;border-radius:4px;font-size:14px;opacity:0;transition:opacity .3s;z-index:6;pointer-events:none;max-width:86vw;text-align:center}
 #stamp{position:fixed;left:50%;top:40%;width:170px;height:170px;margin:-85px 0 0 -85px;border:6px double #c9472f;border-radius:50%;color:#c9472f;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;z-index:7;pointer-events:none;opacity:0;transform:scale(2.2) rotate(-14deg);transition:transform .25s cubic-bezier(.2,1.6,.4,1),opacity .2s;background:rgba(244,236,220,.88);text-align:center}
 #stamp.on{opacity:1;transform:scale(1) rotate(-14deg)}
 #stamp b{font-size:28px;letter-spacing:2px}#stamp span{font-size:15px;margin-top:6px;padding:0 14px}
 .panel{position:fixed;inset:0;background:rgba(10,14,24,.55);display:none;align-items:center;justify-content:center;z-index:10}
 .card{background:#f4ecdc;border:2px solid #2b2620;box-shadow:4px 4px 0 #2b2620;border-radius:6px;max-width:400px;width:88vw;max-height:82vh;overflow:auto;padding:18px 18px 14px}
-.card h3{margin:0 0 4px;font-size:18px}.card .who{font-size:12px;color:#7a6e5e;margin-bottom:10px}
+.card h3{margin:0 0 4px;font-size:18px}.card .who{font-size:12px;color:#685c4c;margin-bottom:10px}
 .card p{line-height:1.6;margin:6px 0;font-size:15px}.card .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
 .stat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
-.stat div{border:1.5px solid #2b2620;border-radius:4px;padding:8px;background:#fffaf0}.stat b{display:block;font-size:22px}.stat span{font-size:12px;color:#7a6e5e}
+.stat div{border:1.5px solid #2b2620;border-radius:4px;padding:8px;background:#fffaf0}.stat b{display:block;font-size:22px}.stat span{font-size:12px;color:#685c4c}
 #intro .card{text-align:center}
 #play{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:9;background:rgba(10,14,24,.35)}
 `;
@@ -32,7 +33,7 @@ const HTML = `
 <div class="hud"><span class="chip" id="nick"></span><span class="chip" id="clock"></span><span class="chip" id="crowd" style="display:none"></span><button class="btn" id="waveBtn" style="display:none" title="손 흔들기">👋</button><button class="btn" id="recBtn">📒 오늘</button><a class="btn" href="../" style="text-decoration:none">↩ 목록</a></div>
 <div id="acts"></div><div id="toast"></div><div id="stamp"><b></b><span></span></div><div id="play"></div>
 <div class="panel" id="intro" style="display:flex"><div class="card"><h3 id="inT"></h3><div class="who" id="inW"></div><div id="inB"></div>
-<p style="color:#7a6e5e;font-size:13px">바닥을 누르거나 방향키·WASD 로 걷기 · 기록은 이 기기에만</p>
+<p style="color:#685c4c;font-size:13px">바닥을 누르거나 방향키·WASD 로 걷기 · 기록은 이 기기에만</p>
 <div class="row" style="justify-content:center"><button class="btn main" id="start"></button></div></div></div>
 <div class="panel" id="dlg"><div class="card"><h3 id="dlgT"></h3><div class="who" id="dlgW"></div><div id="dlgB"></div><div class="row" id="dlgR"></div></div></div>`;
 
@@ -40,6 +41,7 @@ export function start(G) {
   document.title = G.title + ' — 쉬어가기 미니게임';
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
   document.body.insertAdjacentHTML('beforeend', HTML);
+  const a11y = mountA11y(G.timer ? {timer: G.timer} : {});
   const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search);
   const pad = n => String(n).padStart(2, '0');
   const now = () => { const d = new Date(); if (Q.has('hour')) { const h = +Q.get('hour'); d.setHours(h | 0, Math.round((h % 1) * 60)); } return d; };
@@ -58,7 +60,7 @@ export function start(G) {
 
   /* 장면 */
   const renderer = new THREE.WebGLRenderer({antialias: true});
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight); renderer.shadowMap.enabled = true;
+  renderer.setPixelRatio(pixelRatio()); renderer.setSize(innerWidth, innerHeight); renderer.shadowMap.enabled = shadows();   // ⚙ 가볍게면 그림자 끔·화질 1배
   document.body.appendChild(renderer.domElement);
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 300);
   addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });

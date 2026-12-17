@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>김장하는 마당</title></head><body>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -59,7 +59,7 @@ start({
     {id: 'stuff', icon: '🥬', label: '속 넣기', spot: [-2, 1.4], face: Math.PI, run(c, done) {
       c.player.rotation.y = Math.PI; c.doAct(c.player, 'crouch');
       const need = 6 + seed(c) % 4;
-      c.play(`<h3>잎 사이사이</h3><p style="font-size:13px;color:#7a6e5e">8초 안에 「한 장」을 ${need}번 — 잎마다 속 한 번씩</p>
+      c.play(`<h3>잎 사이사이</h3><p style="font-size:13px;color:#685c4c">8초 안에 「한 장」을 ${need}번 — 잎마다 속 한 번씩</p>
         <p style="font-size:44px;margin:8px 0" id="leaf">🥬</p><p id="msg" style="min-height:24px;font-size:20px">0 / ${need}</p>
         <div style="height:10px;border:1.5px solid #2b2620;border-radius:3px;margin:0 20px 12px;background:#e6dcc8"><div id="tm" style="height:100%;width:100%;background:#c9472f"></div></div>
         <div class="row" style="justify-content:center"><button class="btn main" id="go" style="font-size:18px;padding:12px 26px">한 장</button></div>`,
@@ -84,9 +84,9 @@ start({
       c.player.rotation.y = Math.PI; c.halmi.talk = true; c.doAct(c.halmi.o, 'wave');
       const first = !c.today().halmi, line = HALMI[seed(c) % HALMI.length]; c.count('halmi');
       setTimeout(() => { c.halmi.talk = false; c.dialog('할머니 한마디', `${c.hm(c.now())} · ${c.visits()}번째 온 날`, `<p style="font-size:17px">「${line}」</p>` +
-        (first ? '' : '<p style="color:#7a6e5e;font-size:13px">한마디는 하루에 하나. 내일 또 와요.</p>'), [['네!', done, 'main']]); }, 900); }},
+        (first ? '' : '<p style="color:#685c4c;font-size:13px">한마디는 하루에 하나. 내일 또 와요.</p>'), [['네!', done, 'main']]); }, 900); }},
   ],
-  recExtra: c => `<p style="font-size:13px;color:#7a6e5e">속 꽉 찬 포기 모두 ${c.DB.total.full || 0}포기</p>`,
+  recExtra: c => `<p style="font-size:13px;color:#685c4c">속 꽉 찬 포기 모두 ${c.DB.total.full || 0}포기</p>`,
   onEnter(c) { c.toast('🥬 「왔니? 장갑 끼고 저기 앉아」', 3000); },
 });
 </script></body></html>

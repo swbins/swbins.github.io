@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>밤 비행기 창가 자리</title></head><body>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -52,7 +52,7 @@ start({
     {id: 'window', icon: '🪟', label: '창밖', spot: [-0.55, 0.1], face: -Math.PI / 2, run(c, done) {
       c.player.rotation.y = -Math.PI / 2; const n = c.count('window'), [what, col, line] = VIEW[(seed(c) + n - 1) % VIEW.length];
       c.wins.forEach(m => m.color.setHex(col));
-      setTimeout(() => { c.dialog('창밖 — ' + what, `${c.hm(c.now())} · 고도 1만 1천 m`, `<p style="font-size:16px">${line}</p>` + (n > 1 ? `<p style="color:#7a6e5e;font-size:13px">오늘 ${n}번째로 내다봤어요</p>` : ''), [['창 덮개 내리기', done, 'main']]); }, 800); }},
+      setTimeout(() => { c.dialog('창밖 — ' + what, `${c.hm(c.now())} · 고도 1만 1천 m`, `<p style="font-size:16px">${line}</p>` + (n > 1 ? `<p style="color:#685c4c;font-size:13px">오늘 ${n}번째로 내다봤어요</p>` : ''), [['창 덮개 내리기', done, 'main']]); }, 800); }},
     {id: 'meal', icon: '🍱', label: '기내식', spot: [0, -3.2], face: Math.PI, run(c, done) {
       c.crew.path = [[0, -4.6]]; c.crew.face = 0; c.crew.o.position.set(0, 0, -4.6);
       const pick = m => { const n = c.count('meal'); c.doAct(c.player, 'sip');
@@ -61,7 +61,7 @@ start({
       c.doAct(c.crew.o, 'wave');
       setTimeout(() => c.dialog('기내식', '승무원: 「두 가지 있어요」', '<p>비빔밥, 아니면 닭고기 덮밥?</p>', [['비빔밥', () => pick(0), 'main'], ['닭고기', () => pick(1)]]), 700); }},
     {id: 'bump', icon: '🔔', label: '흔들림', run(c, done) {
-      c.play(`<h3>난기류</h3><p style="font-size:13px;color:#7a6e5e">좌석벨트 불이 켜지면 바로 「딸깍」 — 세 번</p>
+      c.play(`<h3>난기류</h3><p style="font-size:13px;color:#685c4c">좌석벨트 불이 켜지면 바로 「딸깍」 — 세 번</p>
         <div id="lp" style="width:90px;height:60px;margin:14px auto;border:2px solid #2b2620;border-radius:6px;background:#3a3a3a;display:flex;align-items:center;justify-content:center;font-size:28px">🔔</div>
         <p id="msg" style="min-height:24px"></p><div class="row" style="justify-content:center"><button class="btn main" id="go">딸깍</button></div>`,
         (el, close) => {
@@ -83,7 +83,7 @@ start({
       c.toast(n === 1 ? '😴 담요 덮고 눈 감아요. 엔진 소리가 자장가 같아요' : `😴 깜박 졸다 깼어요 — ${DREAM[(seed(c) + n) % DREAM.length]}`, 3200);
       [0, .6, 1.2].forEach(w => c.beep(90, .5, w, 'sine', .03)); setTimeout(done, 2600); }},
   ],
-  recExtra: c => `<p style="font-size:13px;color:#7a6e5e">벨트 반응 최고 ${c.DB.fast ? c.DB.fast + 'ms' : '아직 없음'}</p>`,
+  recExtra: c => `<p style="font-size:13px;color:#685c4c">벨트 반응 최고 ${c.DB.fast ? c.DB.fast + 'ms' : '아직 없음'}</p>`,
   onEnter(c) { c.toast('✈️ 「손님, 창가 자리는 이쪽이에요」', 3000); },
 });
 </script></body></html>

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>공룡 시대 숲가</title></head><body>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -143,7 +143,7 @@ start({
   lamps: [],
   acts: [
     {id: 'egg', icon: '🥚', label: '알 지키기', spot: [7, 5.7], face: Math.PI, run(c, done) {
-      c.play(`<h3>알 지키기</h3><p style="font-size:13px;color:#7a6e5e">알이 굴러가요. 둥지 위에서 「멈춰!」 (세 번)</p>
+      c.play(`<h3>알 지키기</h3><p style="font-size:13px;color:#685c4c">알이 굴러가요. 둥지 위에서 「멈춰!」 (세 번)</p>
         <div id="trk" style="position:relative;height:96px;background:#d8c9a0;border-radius:6px;overflow:hidden;border:1.5px solid #2b2620;margin:8px 0">
           <div id="zn" style="position:absolute;bottom:0;height:36px;background:#8a6a3a;border-radius:18px 18px 0 0"></div>
           <div id="eg" style="position:absolute;top:8px;font-size:30px;transform:translateX(-50%);line-height:1">🥚</div></div>
@@ -185,11 +185,11 @@ start({
       const d = c.now(), S = DINO[dayN(d) % DINO.length], seen = new Set(c.DB.seen || []), isNew = !seen.has(S.n); seen.add(S.n); c.DB.seen = [...seen]; c.count('today');
       if (isNew) c.stamp('만났다', S.n);
       setTimeout(() => c.dialog('오늘의 공룡', `${c.hm(d)} · 만난 공룡 ${seen.size}/${DINO.length}`,
-        `<p style="font-size:21px"><b>${S.n}</b></p><p style="font-size:13px;color:#7a6e5e">${S.era}</p><p>${S.f}</p>` +
-        (isNew ? '<p style="font-size:13px">새로 만났어요.</p>' : '<p style="color:#7a6e5e;font-size:13px">하루에 한 종. 내일은 다른 친구가 와요.</p>'), [['알겠어요', done, 'main']]), isNew ? 1600 : 200); }},
+        `<p style="font-size:21px"><b>${S.n}</b></p><p style="font-size:13px;color:#685c4c">${S.era}</p><p>${S.f}</p>` +
+        (isNew ? '<p style="font-size:13px">새로 만났어요.</p>' : '<p style="color:#685c4c;font-size:13px">하루에 한 종. 내일은 다른 친구가 와요.</p>'), [['알겠어요', done, 'main']]), isNew ? 1600 : 200); }},
   ],
-  recExtra: c => `<p style="font-size:13px;color:#7a6e5e">지킨 알 ${c.DB.eggs || 0}개 · 남긴 발자국 ${c.DB.total.fossil || 0}개</p>` +
-    `<p style="font-size:13px;color:#7a6e5e">만난 공룡 ${(c.DB.seen || []).length}/${DINO.length}: ${(c.DB.seen || []).join(' · ') || '아직 없음'}</p>`,
+  recExtra: c => `<p style="font-size:13px;color:#685c4c">지킨 알 ${c.DB.eggs || 0}개 · 남긴 발자국 ${c.DB.total.fossil || 0}개</p>` +
+    `<p style="font-size:13px;color:#685c4c">만난 공룡 ${(c.DB.seen || []).length}/${DINO.length}: ${(c.DB.seen || []).join(' · ') || '아직 없음'}</p>`,
   onEnter(c) { c.toast(c.visits() > 1 ? `🦕 또 왔네요. ${c.visits()}번째 날` : '🦕 쿵, 쿵. 저기 긴 목이 보여요', 3000); },
 });
 </script></body></html>

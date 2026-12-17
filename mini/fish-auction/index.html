@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>새벽 수산시장 경매</title></head><body>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -62,7 +62,7 @@ start({
       const [name, , , , base] = todayFish(c), s = seed(c), n = (c.today().bid || 0);
       const real = base + ((s * 7 + n * 3) % 9) - 3, three = [real - 2 - (s % 2), real, real + 3 + (n % 2)], r = (s + n) % 3, opts = [...three.slice(r), ...three.slice(0, r)];
       [0, .25, .5].forEach(w => c.beep(1300, .12, w, 'triangle', .07)); c.doAct(c.boss.o, 'wave'); c.bell.rotation.z = .4; setTimeout(() => c.bell.rotation.z = 0, 700);
-      c.play(`<h3>${name} 한 상자 — 얼마에 떨어질까?</h3><p style="font-size:13px;color:#7a6e5e">경매사: 「자, ${base - 4}부터! 올라갑니다~」<br>중매인들 손가락이 바쁘게 움직여요</p>
+      c.play(`<h3>${name} 한 상자 — 얼마에 떨어질까?</h3><p style="font-size:13px;color:#685c4c">경매사: 「자, ${base - 4}부터! 올라갑니다~」<br>중매인들 손가락이 바쁘게 움직여요</p>
         <div class="row" style="justify-content:center;margin:14px 0" id="ops">${opts.map(v => `<button class="btn" data-v="${v}">${v}만 원</button>`).join('')}</div><p id="msg" style="min-height:24px"></p>`,
         (el, close) => {
           el.querySelectorAll('#ops button').forEach(b => b.onclick = () => {
@@ -82,7 +82,7 @@ start({
       c.doAct(c.player, 'sip'); const n = c.count('soup');
       c.toast('🍲 ' + SOUP[(seed(c) + n - 1) % SOUP.length], 3000); setTimeout(done, 2400); }},
   ],
-  recExtra: c => `<p style="font-size:13px;color:#7a6e5e">낙찰가 맞힌 횟수 모두 ${c.DB.total.hit || 0}번</p>`,
+  recExtra: c => `<p style="font-size:13px;color:#685c4c">낙찰가 맞힌 횟수 모두 ${c.DB.total.hit || 0}번</p>`,
   onEnter(c) { c.toast(`🦀 「오늘은 ${todayFish(c)[0]}가 좋아요. 종 곧 울려요」`, 3200); },
 });
 </script></body></html>

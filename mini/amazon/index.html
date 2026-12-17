@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>아마존 강 배</title></head><body>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -156,7 +156,7 @@ start({
         const q = s => el.querySelector(s); let k = 0, score = 0, dead = false, lock = false;
         const pl = i => BIRDS[i].pat.forEach(([f, l, w, t]) => c.beep(f, l, w, t, .045));
         const quit = () => { dead = true; close(); done(); };
-        const learn = () => { q('#bx').innerHTML = `<p style="font-size:13px;color:#7a6e5e">진짜 새소리가 아니라 흉내 낸 신호음이에요.<br>세 마리 소리를 눌러 들어 보세요.</p>`
+        const learn = () => { q('#bx').innerHTML = `<p style="font-size:13px;color:#685c4c">진짜 새소리가 아니라 흉내 낸 신호음이에요.<br>세 마리 소리를 눌러 들어 보세요.</p>`
           + BIRDS.map((b, i) => `<button class="btn" data-l="${i}" style="margin:3px">🔈 ${b.n}</button>`).join('')
           + `<p><button class="btn main" data-go="1">시작</button> <button class="btn" data-q="1">그만두기</button></p>`;
           q('#bx').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.q) quit(); else if (b.dataset.go) round(); else pl(+b.dataset.l); }; };
@@ -165,12 +165,12 @@ start({
             + BIRDS.map((b, i) => `<button class="btn" data-a="${i}" style="margin:3px">${b.n}</button>`).join('') + `</p><p id="msg" style="min-height:44px;font-size:14px"></p>`;
           q('#bx').onclick = e => { const b = e.target.closest('button'); if (!b || lock) return; if (b.dataset.r) return pl(seq[k]);
             lock = true; const ok = +b.dataset.a === seq[k]; if (ok) { score++; c.beep(900, .1, 0, 'sine'); c.beep(1200, .12, .1, 'sine'); } else c.beep(180, .25, 0, 'sine');
-            q('#msg').innerHTML = `<b>${ok ? '맞아요' : '아쉬워요'}</b> — ${BIRDS[seq[k]].n}<br><span style="font-size:13px;color:#7a6e5e">${BIRDS[seq[k]].fact}</span>`;
+            q('#msg').innerHTML = `<b>${ok ? '맞아요' : '아쉬워요'}</b> — ${BIRDS[seq[k]].n}<br><span style="font-size:13px;color:#685c4c">${BIRDS[seq[k]].fact}</span>`;
             k++; setTimeout(round, 2000); };
           setTimeout(() => !dead && pl(seq[k]), 300); };
         const finish = () => { const msg = score === 4 ? '귀가 밝아요' : score === 3 ? '꽤 잘 들어요' : '내일 또 들어 봐요';
           c.DB.bird = Math.max(c.DB.bird || 0, score); c.save(); c.count('bird');
-          q('#bx').innerHTML = `<p style="font-size:26px;margin:6px"><b>${score}/4</b></p><p>${msg}</p><p style="font-size:13px;color:#7a6e5e">새 순서는 날마다 달라져요</p>`;
+          q('#bx').innerHTML = `<p style="font-size:26px;margin:6px"><b>${score}/4</b></p><p>${msg}</p><p style="font-size:13px;color:#685c4c">새 순서는 날마다 달라져요</p>`;
           setTimeout(() => { if (dead) return; close(); c.stamp(`${score}/4`, msg); done(); }, 2000); };
         learn();
       }); }},
@@ -188,8 +188,8 @@ start({
       setTimeout(() => { c.stand(p, 3.8, 2.6); c.doAct(p, 'stretch'); setTimeout(done, 1000); }, 4600); }},
   ],
   recExtra: c => { const d = c.now();
-    return `<p style="font-size:13px;color:#7a6e5e">오늘의 강 이야기<br><span style="color:#2b2620;font-size:14px">${STORY[dayN(d) % STORY.length]}</span></p>`
-      + `<p style="font-size:13px;color:#7a6e5e">새소리 최고 점수: ${c.DB.bird || 0}/4</p>`; },
+    return `<p style="font-size:13px;color:#685c4c">오늘의 강 이야기<br><span style="color:#2b2620;font-size:14px">${STORY[dayN(d) % STORY.length]}</span></p>`
+      + `<p style="font-size:13px;color:#685c4c">새소리 최고 점수: ${c.DB.bird || 0}/4</p>`; },
   onEnter(c) { const d = c.now(); c.doAct(c.captain.o, 'wave'); c.toast(`🛶 선장: 「${STORY[dayN(d) % STORY.length]}」`, 5500); },
 });
 </script></body></html>

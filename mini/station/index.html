@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>우주정거장 한 칸</title></head><body>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -159,8 +159,8 @@ start({
       c.dialog('창밖 — 지금 지구', `${c.hm(d)} · 이 시각 기준`,
         `<p>한낮인 곳: <b>${near(noon)}</b> 근처<br>한밤중인 곳: <b>${near(noon + 180)}</b> 근처</p>
          <p style="font-size:14px;border-top:1.5px dashed #2b2620;padding-top:8px"><b>오늘의 사실</b><br>${FACTS[fi]}</p>
-         <p style="color:#7a6e5e;font-size:12px">${isNew ? '새로 알게 된 사실이에요 · ' : ''}모은 사실 ${got.size}/${FACTS.length} · 내일은 다른 이야기</p>
-         <p style="color:#7a6e5e;font-size:12px">정거장은 90분쯤에 지구를 한 바퀴 돌아요.</p>`, [['닫기', done, 'main']]); }},
+         <p style="color:#685c4c;font-size:12px">${isNew ? '새로 알게 된 사실이에요 · ' : ''}모은 사실 ${got.size}/${FACTS.length} · 내일은 다른 이야기</p>
+         <p style="color:#685c4c;font-size:12px">정거장은 90분쯤에 지구를 한 바퀴 돌아요.</p>`, [['닫기', done, 'main']]); }},
     {id: 'meal', icon: '🥤', label: '우주식', spot: [-8.2, -3.5], face: -Math.PI / 2, run(c, done) {
       const d = c.now(), m = MENU[dayNo(d) % MENU.length], tube = new c.THREE.Group();
       c.box(0.1, 0.5, 0.1, 0xd9dde4, 0, 0.1, 0, tube); c.box(0.12, 0.14, 0.12, 0xe8732a, 0, 0.38, 0, tube); c.hand.add(tube);
@@ -172,7 +172,7 @@ start({
         const f = dt => { t += dt; w.position.y = 1.4 + t * 0.35; w.position.x += dt * 0.25; w.position.z += Math.sin(t * 1.3) * dt * 0.3; w.visible = t < 8; if (t > 8) { c.fx.splice(c.fx.indexOf(f), 1); c.scene.remove(w); } }; c.fx.push(f);
         if (n === 1) setTimeout(() => c.toast('🫧 흘린 방울은 떠다녀요. 입으로 잡아야 해요', 2800), 3800); done(); }, 3000); }},
     {id: 'dock', icon: '🛰', label: '도킹', spot: [8.2, -2], face: Math.PI / 2, run(c, done) {
-      c.play(`<h3>도킹</h3><p style="font-size:13px;color:#7a6e5e">움직이는 십자가가 가운데 원에 들어왔을 때 「맞추기」 (스페이스) · 3단계 · 30초</p>
+      c.play(`<h3>도킹</h3><p style="font-size:13px;color:#685c4c">움직이는 십자가가 가운데 원에 들어왔을 때 「맞추기」 (스페이스) · 3단계 · 30초</p>
         <div id="dk" style="position:relative;width:240px;height:240px;margin:8px auto;background:radial-gradient(#16224a,#070b1c);border-radius:6px;overflow:hidden;touch-action:none">
           <div id="rg" style="position:absolute;left:50%;top:50%;border:3px solid #66e0a8;border-radius:50%;transform:translate(-50%,-50%)"></div>
           <div id="cx" style="position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;color:#ffd27a;font-size:26px;line-height:26px;font-weight:800;text-align:center">+</div></div>
@@ -198,7 +198,7 @@ start({
           raf = requestAnimationFrame(loop);
         }); }},
   ],
-  recExtra: c => `<p style="font-size:13px;color:#7a6e5e">오늘의 우주식: ${MENU[dayNo(c.now()) % MENU.length]}<br>모은 사실 ${(c.DB.facts || []).length}/${FACTS.length} · 도킹 성공 ${c.DB.total.dock || 0}번 (한 번에 ${c.DB.dockClean || 0}번)</p>`,
+  recExtra: c => `<p style="font-size:13px;color:#685c4c">오늘의 우주식: ${MENU[dayNo(c.now()) % MENU.length]}<br>모은 사실 ${(c.DB.facts || []).length}/${FACTS.length} · 도킹 성공 ${c.DB.total.dock || 0}번 (한 번에 ${c.DB.dockClean || 0}번)</p>`,
   onEnter(c) { c.toast('🛰 어서 와요. 여기는 위아래가 없어요', 3000); },
 });
 </script></body></html>

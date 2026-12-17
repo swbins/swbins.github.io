@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>비 오는 버스 정류장</title></head><body>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -201,12 +201,12 @@ start({
       const n = c.count('ear'), d = c.now(); S.bob = true; c.toast('🎧 이어폰을 꽂는다. 빗소리가 한 칸 멀어진다', 2200);
       [523, 659, 784].forEach((f, i) => c.beep(f, .18, i * .2, 'sine', .05));
       setTimeout(() => c.dialog('이어폰 · 오늘의 노래', `${d.getMonth() + 1}월 ${d.getDate()}일 · ${n}번째`, `<p style="font-size:17px">「${MOODS[seedOf(d) % MOODS.length]}」</p>` +
-        `<p style="color:#7a6e5e;font-size:13px">${n > 1 ? AGAIN[n % 2] : '곡 이름은 모른다. 분위기만 들린다. 분위기는 하루에 하나.'}</p>`, [['빼기', () => { S.bob = false; done(); }, 'main']]), 2400); }},
+        `<p style="color:#685c4c;font-size:13px">${n > 1 ? AGAIN[n % 2] : '곡 이름은 모른다. 분위기만 들린다. 분위기는 하루에 하나.'}</p>`, [['빼기', () => { S.bob = false; done(); }, 'main']]), 2400); }},
   ],
   recExtra: c => { const L = (c.DB.doodles || []).slice(-4).reverse();
-    return `<p style="font-size:13px;color:#7a6e5e">탄 버스 ${c.DB.rides || 0}번 · 오늘 노선 ${S.route}번</p>` +
+    return `<p style="font-size:13px;color:#685c4c">탄 버스 ${c.DB.rides || 0}번 · 오늘 노선 ${S.route}번</p>` +
       (L.length ? `<div style="display:flex;gap:6px;flex-wrap:wrap">${L.map(x => `<figure style="margin:0"><img src="${x.img}" width="84" style="border:1.5px solid #2b2620;display:block"><figcaption style="font-size:11px">${String(x.d).slice(5)} · ${x.theme}</figcaption></figure>`).join('')}</div>`
-        : '<p style="font-size:13px;color:#7a6e5e">유리에 남긴 그림이 아직 없다</p>'); },
+        : '<p style="font-size:13px;color:#685c4c">유리에 남긴 그림이 아직 없다</p>'); },
   onEnter(c) { c.toast(c.visits() > 1 ? `🌧 또 왔네요. ${c.visits()}번째 — 안내판엔 「${S.route}번 ${S.label()}」` : `🌧 비 오는 저녁. 안내판엔 「${S.route}번 ${S.label()}」`, 3200); },
 });
 </script></body></html>

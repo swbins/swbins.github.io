@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>바닷속 용궁</title></head><body>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -153,10 +153,10 @@ start({
       const d = c.now(), i = dnum(d) % STORY.length, first = !c.today().story; c.count('story'); c.teller.talk = true; c.doAct(c.teller.o, 'wave'); c.beep(440, .08, 0, 'sine', .05);
       const heard = new Set(c.DB.heard || []); heard.add(i); c.DB.heard = [...heard]; c.save();
       setTimeout(() => { c.teller.talk = false; c.dialog('별주부 이야기 — ' + STORY[i][0], `${c.hm(d)} · 장면 ${i + 1}/${STORY.length} · ${c.visits()}번째 온 날`,
-        `<p style="font-size:16px">${STORY[i][1]}</p>` + (first ? '<p style="color:#7a6e5e;font-size:13px">옛이야기 「별주부전」(토끼전)의 줄거리예요.</p>' : '<p style="color:#7a6e5e;font-size:13px">장면은 하루에 하나. 내일은 다음 장면이에요.</p>'), [['잘 들었어요', done, 'main']]); }, 900); }},
+        `<p style="font-size:16px">${STORY[i][1]}</p>` + (first ? '<p style="color:#685c4c;font-size:13px">옛이야기 「별주부전」(토끼전)의 줄거리예요.</p>' : '<p style="color:#685c4c;font-size:13px">장면은 하루에 하나. 내일은 다음 장면이에요.</p>'), [['잘 들었어요', done, 'main']]); }, 900); }},
     {id: 'pearl', icon: '🦪', label: '진주 찾기', spot: [6.5, 4.5], face: Math.PI, run(c, done) {
       c.play(`<style>.cl{width:62px;height:62px;border:1.5px solid #2b2620;border-radius:6px;background:#bfe0ee;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;font-family:inherit}.cl.ok{background:#bfe8c0}.cl.no{background:#f0c0b8}</style>
-        <h3>진주 고르기</h3><p style="font-size:13px;color:#7a6e5e">조개가 잠깐 열려요. 하얗게 빛나는 진주만 눌러요. 회색 돌은 안 돼요!</p>
+        <h3>진주 고르기</h3><p style="font-size:13px;color:#685c4c">조개가 잠깐 열려요. 하얗게 빛나는 진주만 눌러요. 회색 돌은 안 돼요!</p>
         <div id="row" style="display:flex;gap:8px;justify-content:center;margin:10px 0"></div>
         <p id="msg" style="min-height:22px;font-size:14px"></p><div class="row" id="ro" style="justify-content:center"><button class="btn main" id="go">시작</button><button class="btn" id="qt">그만두기</button></div>`,
         (el, close) => {
@@ -185,7 +185,7 @@ start({
       setTimeout(() => { c.doAct(c.king.o, 'wave'); c.toast('용왕님: 「' + KING[(dnum(d) + n * 2) % KING.length] + '」', 3400); if (n === 1) c.stamp('문안', '오늘 첫 인사'); }, 900);
       setTimeout(() => { c.king.talk = false; done(); }, 3600); }},
   ],
-  recExtra: c => `<p style="font-size:13px;color:#7a6e5e">고른 진주 모두 ${c.DB.pearls || 0}알 · 한 번에 가장 많이 ${c.DB.pearlBest || 0}알<br>들은 이야기 장면 ${(c.DB.heard || []).length}/${STORY.length}</p>`,
+  recExtra: c => `<p style="font-size:13px;color:#685c4c">고른 진주 모두 ${c.DB.pearls || 0}알 · 한 번에 가장 많이 ${c.DB.pearlBest || 0}알<br>들은 이야기 장면 ${(c.DB.heard || []).length}/${STORY.length}</p>`,
   onEnter(c) { c.toast(c.visits() > 1 ? `🐚 또 내려왔네요. ${c.visits()}번째` : '🐚 물속인데도 숨이 쉬어져요. 용궁이니까요', 3200); },
 });
 </script></body></html>

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>화산 관측소</title></head><body>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -170,7 +170,7 @@ start({
       setTimeout(() => { const n = c.count('lava'); c.toast(`🔥 ${LAVA[(n - 1) % LAVA.length]}`, 4200); }, 3200);
       setTimeout(() => { S.to = 0; done(); }, 7200); }},
     {id: 'seis', icon: '📈', label: '지진계', spot: [7.5, -4.2], face: Math.PI, run(c, done) {
-      c.play(`<h3>지진계 바늘</h3><p style="font-size:13px;color:#7a6e5e">바늘이 크게 흔들릴 때 「지금!」을 눌러요. 작은 떨림엔 참아요.</p>
+      c.play(`<h3>지진계 바늘</h3><p style="font-size:13px;color:#685c4c">바늘이 크게 흔들릴 때 「지금!」을 눌러요. 작은 떨림엔 참아요.</p>
         <canvas id="cv" width="300" height="110" style="width:100%;max-width:300px;background:#fffaf0;border:1.5px solid #2b2620;border-radius:6px"></canvas>
         <p id="msg" style="min-height:22px;font-size:14px">큰 진동 0/5</p><div class="row" id="ro" style="justify-content:center"><button class="btn main" id="go">시작</button><button class="btn" id="qt">그만두기</button></div>`,
         (el, close) => {
@@ -209,12 +209,12 @@ start({
     {id: 'log', icon: '📓', label: '관측 일지', spot: [-1.5, -4.4], face: Math.PI, run(c, done) {
       const d = c.now(), D = daily(d), key = c.dkey(d); c.DB.logs = c.DB.logs || {}; const prev = c.DB.logs[key]; c.beep(700, .05);
       c.dialog('관측 일지', `${c.hm(d)} · ${c.visits()}번째 온 날`,
-        `<p><b>오늘의 화산: ${D.st.n}</b></p><p style="font-size:13px;color:#7a6e5e">${D.st.note}</p><p style="font-size:15px">「${D.fact}」</p>` +
-        (prev ? `<p style="font-size:13px;color:#7a6e5e">오늘 적은 줄: ${prev}</p>` : '') + '<p style="font-size:13px;margin-bottom:0">한 줄 남기기</p>',
+        `<p><b>오늘의 화산: ${D.st.n}</b></p><p style="font-size:13px;color:#685c4c">${D.st.note}</p><p style="font-size:15px">「${D.fact}」</p>` +
+        (prev ? `<p style="font-size:13px;color:#685c4c">오늘 적은 줄: ${prev}</p>` : '') + '<p style="font-size:13px;margin-bottom:0">한 줄 남기기</p>',
         [...NOTES.map(t => [t, () => { c.DB.logs[key] = t; c.count('log'); c.stamp('기록 완료', `「${t}」`); setTimeout(done, 1200); }]), ['덮기', done]]); }},
   ],
   recExtra: c => { const L = c.DB.logs || {}, ks = Object.keys(L).sort().slice(-3).reverse();
-    return `<p style="font-size:13px;color:#7a6e5e">모은 시료 ${(c.DB.ashes || []).length}/${SAMPLES.length}종: ${(c.DB.ashes || []).join(' · ') || '아직 없음'}<br>지진계 큰 진동 최고 ${c.DB.seisBest || 0}/5<br>${ks.map(k => k.slice(5) + ' ' + L[k]).join('<br>') || '일지는 아직 비어 있어요'}</p>`; },
+    return `<p style="font-size:13px;color:#685c4c">모은 시료 ${(c.DB.ashes || []).length}/${SAMPLES.length}종: ${(c.DB.ashes || []).join(' · ') || '아직 없음'}<br>지진계 큰 진동 최고 ${c.DB.seisBest || 0}/5<br>${ks.map(k => k.slice(5) + ' ' + L[k]).join('<br>') || '일지는 아직 비어 있어요'}</p>`; },
   onEnter(c) { const D = daily(c.now()); c.toast(c.visits() > 1 ? `🌋 ${c.visits()}번째 야간 근무. 오늘 화산은 「${D.st.n}」` : `🌋 오늘 화산은 「${D.st.n}」. 멀리서 붉게 숨 쉬어요`, 3200); },
 });
 </script></body></html>

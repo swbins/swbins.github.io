@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>동네 찜질방</title></head><body>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -141,7 +141,7 @@ start({
         }); }},
   ],
   recExtra: c => { const d = c.now(), sd = seedOf(d);
-    return `<p style="font-size:13px;color:#7a6e5e">오늘 가마 ${78 + sd % 13}도 · 메뉴 ${MENU[sd % MENU.length][0]} · TV ${TV[(sd * 3 + 1) % TV.length]}${c.DB.kilnBest ? `<br>불가마 최고 ${c.DB.kilnBest}초` : ''}${c.DB.sheepBest ? ` · 양머리 최고 ${c.DB.sheepBest}초` : ''}</p>`; },
+    return `<p style="font-size:13px;color:#685c4c">오늘 가마 ${78 + sd % 13}도 · 메뉴 ${MENU[sd % MENU.length][0]} · TV ${TV[(sd * 3 + 1) % TV.length]}${c.DB.kilnBest ? `<br>불가마 최고 ${c.DB.kilnBest}초` : ''}${c.DB.sheepBest ? ` · 양머리 최고 ${c.DB.sheepBest}초` : ''}</p>`; },
   onEnter(c) { c.toast(c.visits() > 1 ? `또 왔네요. ${c.visits()}번째 — 오늘도 목침은 딱딱하다` : '찜질복이 한 치수 크다. 바닥은 따뜻하다', 3200); },
 });
 </script></body></html>

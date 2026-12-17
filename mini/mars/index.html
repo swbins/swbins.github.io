@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>화성 기지</title></head><body>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -163,7 +163,7 @@ start({
       setTimeout(() => { S.to = 0; const n = c.count('storm'); c.stamp('버텼다', `오늘 ${n}번째`); c.toast('🌪 잦아들었어요. 공기가 얇아서 바람이 세 보여도 몸이 밀리진 않아요', 3400); setTimeout(done, 1200); }, 4800); }},
     {id: 'rover', icon: '🛞', label: '로버 조종', spot: [-8, 3.5], face: -Math.PI / 2, run(c, done) {
       c.play(`<h3>로버 조종</h3>
-        <p style="font-size:13px;color:#7a6e5e">바위를 피해 위쪽 깃발(표본 지점)까지 가요.<br>◀ ▶ 를 누르고 있거나 방향키로 옆으로 움직여요</p>
+        <p style="font-size:13px;color:#685c4c">바위를 피해 위쪽 깃발(표본 지점)까지 가요.<br>◀ ▶ 를 누르고 있거나 방향키로 옆으로 움직여요</p>
         <canvas id="cv" width="240" height="300" style="border:1.5px solid #2b2620;border-radius:6px;touch-action:none"></canvas>
         <p id="msg" style="min-height:22px;font-size:14px;margin:6px 0"></p>
         <div class="row" id="ro" style="justify-content:center"><button class="btn main" id="go">시작</button><button class="btn" id="qt">그만두기</button></div>`,
@@ -228,12 +228,12 @@ start({
       const d = c.now(), D = daily(d), first = !c.today().dusk; c.beep(400, .5, 0, 'sine', .02); c.beep(300, .6, .5, 'sine', .02); S.dTo = 1; c.count('dusk'); c.toast('🌅 해가 기울어요…', 3000);
       setTimeout(() => c.dialog('화성의 노을', `${c.hm(d)} · 화성 날짜 ${D.msd}`,
         `<p style="font-size:15px;margin:4px 0"><b>오늘의 화성</b>: 낮 ${MI}${-D.hi}°C · 밤 ${MI}${-D.lo}°C · 바람 초속 ${D.w}m</p>
-         <p style="font-size:12px;color:#7a6e5e;margin:0">${D.sky}. 화성 노을은 해 둘레가 파랗게 보여요. 고운 먼지가 푸른빛을 해 쪽으로 더 퍼뜨려서예요. 하늘의 작은 점 둘은 포보스와 데이모스.</p>
-         <p style="font-size:16px">「${FACT[D.dn % FACT.length]}」</p>` + (first ? '' : '<p style="color:#7a6e5e;font-size:13px">오늘의 날씨와 한마디는 하루에 하나. 내일 또 와요.</p>'),
+         <p style="font-size:12px;color:#685c4c;margin:0">${D.sky}. 화성 노을은 해 둘레가 파랗게 보여요. 고운 먼지가 푸른빛을 해 쪽으로 더 퍼뜨려서예요. 하늘의 작은 점 둘은 포보스와 데이모스.</p>
+         <p style="font-size:16px">「${FACT[D.dn % FACT.length]}」</p>` + (first ? '' : '<p style="color:#685c4c;font-size:13px">오늘의 날씨와 한마디는 하루에 하나. 내일 또 와요.</p>'),
         [['잘 봤어요', () => { S.dTo = 0; done(); }, 'main']]), 3800); }},
   ],
   recExtra: c => { const P = c.DB.potato || {days: 0, harvest: 0}, b = c.DB.roverBest;
-    return `<p style="font-size:13px;color:#7a6e5e">감자 ${P.days}/${MAXD}일째 · 수확 ${P.harvest}번<br>로버 최고 기록 ${b ? b + '초' : '아직 없음'} · 표본 지점 도착 ${c.DB.roverOk || 0}번</p>`; },
+    return `<p style="font-size:13px;color:#685c4c">감자 ${P.days}/${MAXD}일째 · 수확 ${P.harvest}번<br>로버 최고 기록 ${b ? b + '초' : '아직 없음'} · 표본 지점 도착 ${c.DB.roverOk || 0}번</p>`; },
   onEnter(c) { const P = c.DB.potato; c.toast(c.visits() > 1 ? `🔴 ${c.visits()}번째 근무. 감자는 ${P.days}/${MAXD}일째예요` : '🔴 하늘이 주황빛이에요. 감자 싹은 오늘도 무사해요', 3200); },
 });
 </script></body></html>

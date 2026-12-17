@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>추리마을 — 눈길 뺑소니</title>
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#0d1424;font-family:"Pretendard","Malgun Gothic",sans-serif;color:#2b2620}
@@ -21,7 +21,7 @@
   .card{background:#f4ecdc;border:2px solid #2b2620;box-shadow:4px 4px 0 #2b2620;border-radius:6px;max-width:440px;width:88vw;max-height:80vh;overflow:auto;padding:18px 18px 14px}
   .card a{color:#c9472f;font-weight:600}
   .card h3{margin:0 0 4px;font-size:18px}
-  .card .who{font-size:12px;color:#7a6e5e;margin-bottom:10px}
+  .card .who{font-size:12px;color:#685c4c;margin-bottom:10px}
   .card p{line-height:1.6;margin:6px 0;font-size:15px}
   .card .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
   .clue{border-top:1px dashed #b3a58c;padding:8px 0}
@@ -51,7 +51,7 @@
   <div class="who" id="introW"></div>
   <div id="introB"></div>
   <p id="introPast" style="font-size:13px"></p>
-  <p style="color:#7a6e5e;font-size:13px">바닥을 누르거나 방향키·WASD 로 걷기 · 가까이 가면 「살펴보기」<br>용의자들은 시간 따라 마을을 오가요 — 수상한 순간엔 📷 · 눈은 발자국을 덮어요 · 고양이 도토리가 냄새로 도와줘요</p>
+  <p style="color:#685c4c;font-size:13px">바닥을 누르거나 방향키·WASD 로 걷기 · 가까이 가면 「살펴보기」<br>용의자들은 시간 따라 마을을 오가요 — 수상한 순간엔 📷 · 눈은 발자국을 덮어요 · 고양이 도토리가 냄새로 도와줘요<br>⚙ 에서 글자 크기·움직임 줄이기·눈 덮임 끄기</p>
   <div class="row" style="justify-content:center"><button class="btn main" id="start">마을로 들어가기</button></div>
 </div></div>
 
@@ -65,6 +65,7 @@
 <script type="module">
 import * as THREE from 'three';
 import {makeChibi, animateChibi, doAct, makeCat, animateCat} from './chibi.js';
+import {A, mountA11y, pixelRatio, shadows} from './a11y.js';
 
 /* ── 사건 고르기 — 사건 내용은 cases/caseN.js 하나에 ─────────── */
 const Q=new URLSearchParams(location.search);
@@ -91,9 +92,9 @@ document.getElementById('tot').textContent=NC;
 
 /* ── 기본 장면 ─────────────────────────── */
 const renderer = new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setPixelRatio(pixelRatio());
 renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = shadows();   // ⚙ 가볍게면 그림자 끔
 document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x1a2440);
@@ -187,7 +188,7 @@ for(const c of CLUES){
 const SN=2500,snowGeo=new THREE.BufferGeometry(),sp=new Float32Array(SN*3);
 for(let i=0;i<SN;i++){sp[i*3]=(Math.random()-.5)*100;sp[i*3+1]=Math.random()*30;sp[i*3+2]=(Math.random()-.5)*100;}
 snowGeo.setAttribute('position',new THREE.BufferAttribute(sp,3));
-const snow=new THREE.Points(snowGeo,new THREE.PointsMaterial({color:0xffffff,size:2.5,sizeAttenuation:false,transparent:true,opacity:.85}));scene.add(snow);
+const snow=new THREE.Points(snowGeo,new THREE.PointsMaterial({color:0xffffff,size:2.5,sizeAttenuation:false,transparent:true,opacity:.85}));scene.add(snow);snow.visible=!A.calm;   // ⚙ 움직임 줄이기면 내리는 눈 숨김
 
 /* ── 상태 ─────────────────────────── */
 const ADJ=['졸린','수상한','포근한','조용한','눈치 빠른','느긋한','꼼꼼한','추운'],NOUN=['외투','장갑','목도리','수첩','손전등','털모자','우산','발자국'];
@@ -219,6 +220,9 @@ function dialog(title,who,html,buttons){
   $('dlg').style.display='flex';
 }
 const close=['닫기'];
+const a11y=mountA11y({timer:'눈이 단서를 덮지 않아요 — 천천히 둘러봐도 돼요',onChange:(k,v)=>{if(k==='calm')snow.visible=!v;}});
+// 창(소개·대화·설정)이 떠 있는 동안은 마을 시계가 멈춘다 — 읽는 사이 눈이 단서를 덮지 않게(WCAG 2.2.1)
+const paused=()=>$('intro').style.display!=='none'||$('dlg').style.display==='flex'||a11y.isOpen();
 
 function interact(){
   if(!near)return;
@@ -244,7 +248,7 @@ function accuse(id){
   if(!n.culprit){miss++;dialog('헛짚었어요',n.name,`<p>「${n.name} 씨는 아니에요. ${found.size<NC?'아직 못 본 단서가 있어요.':'알리바이를 다시 봐요.'}」</p>`,[close]);return;}
   solved=true;localStorage.setItem(CASE.key+'-solved','1');
   const stars='★'.repeat(Math.max(1,5-miss))+'☆'.repeat(5-Math.max(1,5-miss));
-  dialog('해결 — '+n.name,CASE.title+' '+stars,`<div class="ending">${CASE.ending}<p style="border:none;color:#7a6e5e">${CASE.next}</p></div>`,[close]);
+  dialog('해결 — '+n.name,CASE.title+' '+stars,`<div class="ending">${CASE.ending}<p style="border:none;color:#685c4c">${CASE.next}</p></div>`,[close]);
 }
 
 /* ── 입력 ─────────────────────────── */
@@ -378,8 +382,8 @@ function tick(){
     stepAcc+=sp;if(stepAcc>0.75){stepAcc=0;footstep(player.position.x,player.position.z,Math.atan2(dx,dz));}
   }
   animateChibi(player,t,dt,{walk:len>0});updateBalls(dt);liveTick(t,dt);
-  gmin+=dt;$('clock').textContent='🕑 '+hhmm(gmin);if(CASE.update)CASE.update(gmin%PERIOD,dt);   // 사건별 시간 소품(꺼지는 가로등 등)
-  for(const c of CLUES)if(c.snow&&!c.covered&&!found.has(c.id)&&gmin>=c.snow){c.covered=true;c.obj.visible=false;c.glow.visible=false;toast('❄ 눈이 「'+c.t+'」 을(를) 덮어 버렸어요');}
+  if(!paused())gmin+=dt;$('clock').textContent='🕑 '+hhmm(gmin);if(CASE.update)CASE.update(gmin%PERIOD,dt);   // 사건별 시간 소품(꺼지는 가로등 등)
+  for(const c of CLUES)if(!A.notimer&&c.snow&&!c.covered&&!found.has(c.id)&&gmin>=c.snow){c.covered=true;c.obj.visible=false;c.glow.visible=false;toast('❄ 눈이 「'+c.t+'」 을(를) 덮어 버렸어요');}
   const mo=momentNow();
   for(const n of NPCS)if(n.route){const [x,z]=routePos(n,gmin),g=n.obj,ddx=x-g.position.x,ddz=z-g.position.z,mv=Math.hypot(ddx,ddz);
     n.walking=mv>0.02&&talking!==g;if(n.walking){g.position.x=x;g.position.z=z;turnTo(g,Math.atan2(ddx,ddz),0.2);}}
@@ -407,7 +411,7 @@ function tick(){
   const act=$('act');
   if(near){act.style.display='block';act.textContent=near.kind==='cat'?'🐈 도토리 쓰다듬기':near.kind==='clue'?'🔍 살펴보기':near.kind==='han'?(found.size>=NEED&&!solved?'🗂 범인 찍기':'💬 한겨울'):'💬 '+near.ref.name+'에게 말 걸기';}
   else act.style.display='none';
-  for(const c of CLUES){c.obj.rotation.y=t*2;c.obj.position.y=0.9+Math.sin(t*3+c.id)*0.15;}
+  if(!A.calm)for(const c of CLUES){c.obj.rotation.y=t*2;c.obj.position.y=0.9+Math.sin(t*3+c.id)*0.15;}
   const a=snowGeo.attributes.position.array;
   for(let i=0;i<SN;i++){a[i*3+1]-=dt*2;a[i*3]+=Math.sin(t+i)*dt*0.3;if(a[i*3+1]<0)a[i*3+1]=30;}
   snowGeo.attributes.position.needsUpdate=true;snow.position.set(p.x,0,p.z);lantern.position.set(p.x,3.2,p.z+1.5);

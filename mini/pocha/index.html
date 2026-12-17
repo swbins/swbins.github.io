@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>퇴근길 포장마차</title></head><body>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -65,7 +65,7 @@ start({
     {id: 'talk', icon: '👵', label: '이모', spot: [0.6, -2.7], face: Math.PI, run(c, done) {
       c.player.rotation.y = 0; c.imo.talk = true; c.doAct(c.imo.o, 'wave'); const d = c.now(), first = !c.today().talk, line = IMO[(d.getDate() * 3 + d.getMonth() * 7) % IMO.length];
       c.count('talk');
-      setTimeout(() => { c.imo.talk = false; c.dialog('이모의 오늘 한마디', `${c.hm(d)} · ${c.visits()}번째 온 날`, `<p style="font-size:17px">「${line}」</p>` + (first ? '' : '<p style="color:#7a6e5e;font-size:13px">한마디는 하루에 하나. 내일 또 와요.</p>'), [['고마워요', done, 'main']]); }, 900); }},
+      setTimeout(() => { c.imo.talk = false; c.dialog('이모의 오늘 한마디', `${c.hm(d)} · ${c.visits()}번째 온 날`, `<p style="font-size:17px">「${line}」</p>` + (first ? '' : '<p style="color:#685c4c;font-size:13px">한마디는 하루에 하나. 내일 또 와요.</p>'), [['고마워요', done, 'main']]); }, 900); }},
   ],
   onEnter(c) { c.toast(c.visits() > 1 ? `🍢 또 왔네. ${c.visits()}번째` : '🍢 어서 와. 앉아.', 3000); },
 });

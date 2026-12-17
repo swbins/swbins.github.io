@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>동네 빨래방</title></head><body>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -141,9 +141,9 @@ start({
       c.doAct(c.player, 'stretch'); c.count('note'); const got = new Set(c.DB.notes || []); got.add(idx); c.DB.notes = [...got]; c.save();
       setTimeout(() => { c.stamp('📌', '오늘의 쪽지');
         setTimeout(() => c.dialog('게시판 · 오늘 새로 붙은 쪽지', `${d.getMonth() + 1}월 ${d.getDate()}일 · ${c.visits()}번째 온 날`,
-          `<p style="font-size:17px;background:#fff7d0;border:1.5px solid #2b2620;padding:12px;transform:rotate(-1deg)">${NOTES[idx]}</p>` + (first ? '' : '<p style="color:#7a6e5e;font-size:13px">쪽지는 하루에 하나씩 바뀐다. 이건 아까 읽은 것.</p>'), [['잘 읽었다', done, 'main']]), 700); }, 900); }},
+          `<p style="font-size:17px;background:#fff7d0;border:1.5px solid #2b2620;padding:12px;transform:rotate(-1deg)">${NOTES[idx]}</p>` + (first ? '' : '<p style="color:#685c4c;font-size:13px">쪽지는 하루에 하나씩 바뀐다. 이건 아까 읽은 것.</p>'), [['잘 읽었다', done, 'main']]), 700); }, 900); }},
   ],
-  recExtra: c => `<p style="font-size:13px;color:#7a6e5e">읽은 쪽지 ${(c.DB.notes || []).length}/${NOTES.length}${c.DB.foldBest ? ` · 빨래 개기 최고 ${c.DB.foldBest}초` : ''}</p>`,
+  recExtra: c => `<p style="font-size:13px;color:#685c4c">읽은 쪽지 ${(c.DB.notes || []).length}/${NOTES.length}${c.DB.foldBest ? ` · 빨래 개기 최고 ${c.DB.foldBest}초` : ''}</p>`,
   onEnter(c) { c.toast(c.visits() > 1 ? `🧺 또 왔네요. ${c.visits()}번째 — 오늘도 건조기 한 대는 비었다` : '🧺 삑— 자동문이 열린다. 빗소리, 세탁기 소리', 3200); },
 });
 </script></body></html>

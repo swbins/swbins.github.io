@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>코인 노래방</title></head><body>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -57,7 +57,7 @@ start({
     {id: 'sing', icon: '🎤', label: '부르기', spot: [1.0, -3.8], face: Math.PI, run(c, done) {
       if (!booked) { c.toast('🪙 동전부터 넣어요. 반주기 앞에서'); done(); return; }
       c.player.rotation.y = Math.PI;
-      c.play(`<h3>「${booked}」</h3><p style="font-size:13px;color:#7a6e5e">음표가 노란 칸에 들어오면 「♪」 — 네 번</p>
+      c.play(`<h3>「${booked}」</h3><p style="font-size:13px;color:#685c4c">음표가 노란 칸에 들어오면 「♪」 — 네 번</p>
         <div style="position:relative;height:28px;border:2px solid #2b2620;border-radius:4px;background:#e6dcc8;margin:14px 0">
           <div style="position:absolute;left:44%;width:14%;top:0;bottom:0;background:#e0b040"></div>
           <div id="bar" style="position:absolute;left:0;top:-2px;font-size:22px;line-height:28px;margin-left:-8px">♪</div></div>
@@ -86,9 +86,9 @@ start({
     {id: 'doodle', icon: '✏️', label: '방명록', spot: [-7.6, 2], face: -Math.PI / 2, run(c, done) {
       c.doAct(c.player, 'crouch'); const n = c.count('doodle'), s = seed(c), line = DOODLE[(s + n) % DOODLE.length];
       setTimeout(() => { c.dialog('벽 방명록', `${c.hm(c.now())} · ${c.visits()}번째 온 날`, `<p>누가 남긴 낙서:</p><p style="font-size:17px">${line}</p>` +
-        (n === 1 ? '<p style="color:#7a6e5e;font-size:13px">나도 한 줄 — 「' + c.DB.nick + ' 다녀감」</p>' : ''), [['나가기', done, 'main']]); }, 900); }},
+        (n === 1 ? '<p style="color:#685c4c;font-size:13px">나도 한 줄 — 「' + c.DB.nick + ' 다녀감」</p>' : ''), [['나가기', done, 'main']]); }, 900); }},
   ],
-  recExtra: c => `<p style="font-size:13px;color:#7a6e5e">최고 점수 ${c.DB.best || 0}점</p>`,
+  recExtra: c => `<p style="font-size:13px;color:#685c4c">최고 점수 ${c.DB.best || 0}점</p>`,
   onEnter(c) { c.toast('🎤 「아아, 마이크 테스트… 동전부터 넣어요」', 3000); },
 });
 </script></body></html>

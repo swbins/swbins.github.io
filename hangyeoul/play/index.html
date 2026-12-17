@@ -509,7 +509,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
 <script>
 (function () {
   'use strict';
-  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var RM = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || (function () { try { return localStorage.getItem('swbins-case-calm') === '1'; } catch (e) { return false; } })();   // 글자 설정 창의 「움직임 줄이기」
   var KEY = 'swbins-case1';
   function $(id) { return document.getElementById(id); }
   function count(path, title) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: path, title: title, event: true }); } catch (e) {} }
@@ -1009,6 +1009,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     pzEl.h.addEventListener('click', function () {
       var d = pzCur, s = pzS(d.id); if (s.h >= d.hints.length) return;
       s.h++; save(); sfx('clue'); pzSays(); pzBar();
+      count(EP.cnt + '-pz' + d.id + '-hint' + s.h, EP.cntName + ' 퍼즐 힌트 ' + s.h + ' · ' + d.title);
       var last = pzEl.says.lastChild; if (last) requestAnimationFrame(function () { last.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
     });
     pzEl.skip.addEventListener('click', function () { var s = pzS(pzCur.id); if (s.h < pzCur.hints.length) return; s.skip = 1; pzDone(); });
@@ -1036,11 +1037,13 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
   }
   function pzDone() {
     var d = pzCur, s = pzS(d.id); s.done = 1; save(); sfx('ok'); pzClose();
+    count(EP.cnt + '-pz' + d.id + (s.skip ? '-skip' : '-done'), EP.cntName + ' 퍼즐 ' + (s.skip ? '건너뜀' : '풂') + ' · ' + d.title);
     var fin = function () { gain(d.clues); hub(); };
     if (d.win && d.win.length) play(d.win, fin); else fin();
   }
   function pzOpen(d) {
     pzCur = d; d._ok = null;
+    count(EP.cnt + '-pz' + d.id + '-open', EP.cntName + ' 퍼즐 열기 · ' + d.title);
     pzEl.t.textContent = '퍼즐 · ' + d.title; pzEl.q.textContent = d.q || ''; pzEl.body.innerHTML = ''; pzMsg('');
     pzEl.ok.hidden = false; pzEl.ok.disabled = false; pzEl.ok.textContent = d.okText || '확인';
     PZ_UI[d.type](d, pzEl.body);
@@ -1679,6 +1682,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
 
   /* ── 동물 조수 힌트 ── */
   $('b-hint').addEventListener('click', function () {
+    count(EP.cnt + '-hint', EP.cntName + ' 도토리 힌트');
     var msg;
     if (!$('L-ded').hidden) msg = STEPS[st.step].tip || '단서판을 다시 읽어 보세요. 서로 부딪히는 두 장이 있어요.';
     else {
@@ -1694,6 +1698,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
   function deduce() {
     st.scene = 'ded'; save(); setBg(DED_BG); show('ded'); lives();
     var s = STEPS[st.step];
+    count(EP.cnt + '-q' + (st.step + 1), EP.cntName + ' 추리 질문 ' + (st.step + 1));
     $('d-n').textContent = '질문 ' + (st.step + 1) + ' / ' + STEPS.length; $('d-q').textContent = s.q; $('d-sub').textContent = s.sub;
     $('d-say').hidden = true;
     var box = $('d-opts'); box.innerHTML = ''; box.className = 'opts';
@@ -1841,5 +1846,6 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
 </script>
 <!-- 방문 수만 셉니다 — GoatCounter(쿠키·개인 식별 없음). 대시보드 https://swbins.goatcounter.com -->
 <script data-goatcounter="https://swbins.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script src="a11y.js"></script>
 </body>
 </html>

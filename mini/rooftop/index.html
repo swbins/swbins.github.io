@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>옥상 별 캠핑</title></head><body>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -56,7 +56,7 @@ start({
   acts: [
     {id: 'stars', icon: '✨', label: '별 잇기', spot: [0, -0.5], face: Math.PI, run(c, done) {
       const d = c.now(), S = SKY[(d.getDate() + d.getMonth() * 3) % SKY.length];
-      c.play(`<h3>오늘의 별자리</h3><p style="font-size:13px;color:#7a6e5e">밝은 별부터 차례로 눌러 이어요 (1번이 깜빡여요)</p>
+      c.play(`<h3>오늘의 별자리</h3><p style="font-size:13px;color:#685c4c">밝은 별부터 차례로 눌러 이어요 (1번이 깜빡여요)</p>
         <svg id="sv" viewBox="0 0 100 100" style="width:100%;max-width:320px;background:#0b1030;border-radius:6px;touch-action:none"></svg><p id="msg"></p>`,
         (el, close) => {
           const sv = el.querySelector('#sv'); let k = 0;
@@ -68,7 +68,7 @@ start({
             if (i !== k) { c.beep(220, .08); el.querySelector('#msg').textContent = '그 별 말고, 깜빡이는 별'; return; }
             k++; c.beep(600 + k * 90, .1, 0, 'sine'); draw();
             if (k === S.p.length) { const got = new Set(c.DB.sky || []); const isNew = !got.has(S.n); got.add(S.n); c.DB.sky = [...got]; c.count('stars');
-              el.querySelector('#msg').innerHTML = `<b>${S.n}</b>${isNew ? ' — 새로 찾았어요!' : ''}<br><span style="font-size:13px;color:#7a6e5e">모은 별자리 ${got.size}/${SKY.length} · 내일은 다른 별자리</span>`;
+              el.querySelector('#msg').innerHTML = `<b>${S.n}</b>${isNew ? ' — 새로 찾았어요!' : ''}<br><span style="font-size:13px;color:#685c4c">모은 별자리 ${got.size}/${SKY.length} · 내일은 다른 별자리</span>`;
               setTimeout(() => { close(); c.stamp('✨', S.n); done(); }, 1800); } };
         }); }},
     {id: 'ramen', icon: '🍜', label: '라면', spot: [2.8, -1.9], face: Math.PI, run(c, done) {
@@ -87,7 +87,7 @@ start({
       c.doAct(c.player, 'crouch'); c.meteor(); const n = c.count('lie');
       setTimeout(() => c.toast(n % 3 === 1 ? '🌠 방금 별똥별! 소원 빌었어요?' : ['🌙 바람이 시원해요', '🌙 멀리 차 소리', '🌙 내일 걱정은 내일'][n % 3]), 900); setTimeout(done, 1600); }},
   ],
-  recExtra: c => `<p style="font-size:13px;color:#7a6e5e">모은 별자리: ${(c.DB.sky || []).join(' · ') || '아직 없음'}</p>` + ((c.DB.wishes || []).length ? `<p style="font-size:13px">최근 소원: 「${c.DB.wishes.at(-1).w}」</p>` : ''),
+  recExtra: c => `<p style="font-size:13px;color:#685c4c">모은 별자리: ${(c.DB.sky || []).join(' · ') || '아직 없음'}</p>` + ((c.DB.wishes || []).length ? `<p style="font-size:13px">최근 소원: 「${c.DB.wishes.at(-1).w}」</p>` : ''),
   onEnter(c) { c.toast('🌙 바람 좋다. 오늘 별 잘 보여요', 3000); },
 });
 </script></body></html>

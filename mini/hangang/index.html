@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>한강 돗자리</title></head><body>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -155,11 +155,11 @@ start({
       const d = c.now(), lvl = windLevel(d), base = 0.22 + lvl * 0.1, ph = seedOf(d) % 7, k = S.kite, LIMIT = 25;
       c.play(`<h3>연 날리기</h3><p style="font-size:13px;margin:4px 0">바람 세기에 줄을 맞춰요. ${LIMIT}초 동안 연을 높이 띄워 둬요.</p>
         <div style="position:relative;height:90px;background:#bfe0f4;border:1.5px solid #2b2620;border-radius:4px;margin:8px 0;overflow:hidden"><span id="kt" style="position:absolute;left:46%;font-size:28px">🪁</span></div>
-        <div style="font-size:12px;text-align:left">바람 <span style="color:#7a6e5e">(${lvl}단계 ${WIND[lvl - 1]})</span></div>
+        <div style="font-size:12px;text-align:left">바람 <span style="color:#685c4c">(${lvl}단계 ${WIND[lvl - 1]})</span></div>
         <div style="height:10px;background:#e4d9c2;border:1.5px solid #2b2620;border-radius:4px;margin:2px 0 6px"><div id="wd" style="height:100%;background:#4a7ab0"></div></div>
-        <div style="font-size:12px;text-align:left">줄 <span style="color:#7a6e5e">(초록 띠 안에 맞춰요)</span></div>
+        <div style="font-size:12px;text-align:left">줄 <span style="color:#685c4c">(초록 띠 안에 맞춰요)</span></div>
         <div style="position:relative;height:10px;background:#e4d9c2;border:1.5px solid #2b2620;border-radius:4px;margin:2px 0 6px"><div id="bd" style="position:absolute;top:0;height:100%;background:rgba(106,160,112,.55)"></div><div id="ln" style="position:relative;height:100%;background:#c9472f"></div></div>
-        <div style="height:6px;background:#e4d9c2;border-radius:3px;margin:6px 0"><div id="tm" style="height:100%;width:100%;background:#7a6e5e"></div></div>
+        <div style="height:6px;background:#e4d9c2;border-radius:3px;margin:6px 0"><div id="tm" style="height:100%;width:100%;background:#685c4c"></div></div>
         <p id="msg" style="font-size:14px;min-height:22px;margin:4px 0"></p>
         <div class="row" style="justify-content:center;user-select:none;touch-action:none"><button class="btn" id="rw" style="width:90px">감기</button><button class="btn main" id="ou" style="width:90px">풀기</button><button class="btn" id="gu">그만</button></div>`,
         (el, close) => {
@@ -201,7 +201,7 @@ start({
       setTimeout(() => c.doAct(c.player, 'sip'), 7300);
       setTimeout(() => { c.hand.remove(cup); const n = c.count('ramen'); c.stamp('후루룩', n === 1 ? '한강에선 이 맛' : `오늘 ${n}번째 라면`); done(); }, 8600); }},
   ],
-  recExtra: c => `<p style="font-size:13px;color:#7a6e5e">노을 본 날 ${(c.DB.sunDays || []).length}일${c.DB.kiteBest ? ` · 연 최고 ${c.DB.kiteBest}초` : ''}</p>`,
+  recExtra: c => `<p style="font-size:13px;color:#685c4c">노을 본 날 ${(c.DB.sunDays || []).length}일${c.DB.kiteBest ? ` · 연 최고 ${c.DB.kiteBest}초` : ''}</p>`,
   onEnter(c) { const d = c.now(), l = windLevel(d), s = `바람 ${l}단계(${WIND[l - 1]}) · 강에는 「${shipOf(d)}」`;
     c.toast(c.visits() > 1 ? `🧺 또 왔네요. ${c.visits()}번째 — ${s}` : `🧺 돗자리 깔기 좋은 자리다. ${s}`, 3800); },
 });

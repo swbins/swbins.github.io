@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>조선 장터</title></head><body>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -110,7 +110,7 @@ start({
     {id: 'haggle', icon: '🪙', label: '흥정', spot: [-4.5, -0.9], face: Math.PI, run(c, done) {
       const D = daily(c.now()), P = D.w.p, Rd = 0.28 + Math.random() * 0.12, GW = 0.08, MAX = 0.5, a = (Rd - GW) / MAX * 100, b = Rd / MAX * 100;
       c.play(`<h3>엽전 흥정</h3><p style="font-size:15px;margin:2px 0">오늘의 물건 <b>${D.w.n}</b><br>상인이 부른 값 <b>${P}닢</b></p>
-        <p style="font-size:13px;color:#7a6e5e">움직이는 막대가 초록 칸에 있을 때 「깎기」를 눌러요.<br>너무 깎으면 상인이 안 팔아요. (값은 놀이용)</p>
+        <p style="font-size:13px;color:#685c4c">움직이는 막대가 초록 칸에 있을 때 「깎기」를 눌러요.<br>너무 깎으면 상인이 안 팔아요. (값은 놀이용)</p>
         <div style="position:relative;height:34px;margin:10px 4px;border:1.5px solid #2b2620;border-radius:6px;overflow:hidden;background:linear-gradient(90deg,#f1e2a8 0%,#f1e2a8 ${a}%,#9ccf7a ${a}%,#9ccf7a ${b}%,#d98a7a ${b}%,#d98a7a 100%)"><div id="mk" style="position:absolute;top:0;bottom:0;width:5px;margin-left:-2px;left:0;background:#2b2620"></div></div>
         <div class="row" style="justify-content:center"><button class="btn main" id="cut">깎기</button><button class="btn" id="qt">그만두기</button></div>`,
         (el, close) => {
@@ -141,10 +141,10 @@ start({
       const d = c.now(), D = daily(d), first = !c.today().rumor, got = new Set(c.DB.rumors || []); c.beep(500, .06); c.beep(700, .06, .08); c.count('rumor');
       got.add(D.dn % FACT.length); c.DB.rumors = [...got]; c.save();
       setTimeout(() => c.dialog('장돌뱅이 소문', `${c.hm(d)} · ${c.visits()}번째 온 날`,
-        `<p style="font-size:14px;margin:0">오늘 ${D.day}일은 <b>${D.lab}일</b>장이 서는 날이에요.<br><span style="font-size:12px;color:#7a6e5e">날짜 끝자리로 닷새마다 열리는 장이에요.</span></p>
-         <p style="font-size:16px">「${D.fact}」</p><p style="font-size:13px">오늘 장터엔 <b>${D.w.n}</b>이 나왔어요.</p>` + (first ? '' : '<p style="color:#7a6e5e;font-size:13px">소문은 하루에 하나. 내일 또 와요.</p>'), [['알았소', done, 'main']]), 600); }},
+        `<p style="font-size:14px;margin:0">오늘 ${D.day}일은 <b>${D.lab}일</b>장이 서는 날이에요.<br><span style="font-size:12px;color:#685c4c">날짜 끝자리로 닷새마다 열리는 장이에요.</span></p>
+         <p style="font-size:16px">「${D.fact}」</p><p style="font-size:13px">오늘 장터엔 <b>${D.w.n}</b>이 나왔어요.</p>` + (first ? '' : '<p style="color:#685c4c;font-size:13px">소문은 하루에 하나. 내일 또 와요.</p>'), [['알았소', done, 'main']]), 600); }},
   ],
-  recExtra: c => `<p style="font-size:13px;color:#7a6e5e">흥정 성공 ${c.DB.hgWin || 0}번 · 최고 ${c.DB.hgBest || 0}% 깎음 · 거절당함 ${c.DB.refused || 0}번<br>모은 소문 ${(c.DB.rumors || []).length}/${FACT.length}</p>`,
+  recExtra: c => `<p style="font-size:13px;color:#685c4c">흥정 성공 ${c.DB.hgWin || 0}번 · 최고 ${c.DB.hgBest || 0}% 깎음 · 거절당함 ${c.DB.refused || 0}번<br>모은 소문 ${(c.DB.rumors || []).length}/${FACT.length}</p>`,
   onEnter(c) { const D = daily(c.now()); c.toast(c.visits() > 1 ? `🏮 ${c.visits()}번째 장 구경. 오늘은 ${D.lab}일장이에요` : `🏮 오늘은 ${D.lab}일장이 서는 날. 구경하고 가요`, 3200); },
 });
 </script></body></html>
