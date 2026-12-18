@@ -108,14 +108,11 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
 </div>
 
 <script>
-// 무료판 받는 곳 — 저장소를 만들면 이 줄만 바꾼다
-var RELEASE_URL = 'https://github.com/swbins/dungilog/releases/latest';
-document.querySelectorAll('[data-release]').forEach(function (a) {
-  if (RELEASE_URL) a.href = RELEASE_URL;
-  else a.addEventListener('click', function (e) { e.preventDefault(); alert('아직 받는 곳이 없습니다 — 무료판을 올리면 열립니다.'); });
-});
+// 받기 — 단추·버전·용량·SHA256 은 ../release.js 가 채운다(file 이 비면 릴리스의 첫 exe)
+var RELEASE = {repo: 'swbins/dungilog', file: 'DungiLog.exe'};
 
 </script>
+<script src="../release.js"></script>
 <script src="../site.js"></script>
 <!-- 방문 수만 셉니다 — GoatCounter(쿠키·개인 식별 없음). 대시보드 https://swbins.goatcounter.com -->
 <script data-goatcounter="https://swbins.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>

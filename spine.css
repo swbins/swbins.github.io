@@ -119,6 +119,12 @@ h1 .keep { white-space: nowrap; }
 @media (hover: hover) { .get:hover { transform: translateX(-6px); box-shadow: inset -10px 0 0 var(--ink); } }
 .small { margin-top: 14px; font-size: 13px; color: var(--sub); word-break: keep-all; }
 .small b { color: var(--ink); }
+/* 받기 단추 아래 버전·용량·SHA256 (release.js) */
+.relinfo .small { margin-top: 8px; }
+.relinfo .sha { margin-top: 8px; font-size: 13px; color: var(--sub); }
+.relinfo .sha summary { cursor: pointer; padding: 4px 0; min-height: 24px; }
+.relinfo .sha code { display: block; margin: 6px 0; padding: 6px 8px; border: 1px solid var(--line, currentColor); font-size: 12.5px; overflow-wrap: anywhere; color: var(--ink); }
+.relinfo .sha .btn { min-height: 32px; padding: 4px 14px; font-size: 13px; }
 .spec { border-top: 3px solid var(--ink); margin-bottom: 64px; }
 .spec > h2 { font-size: 13px; color: var(--sub); letter-spacing: 0; padding: 12px 0 6px; }
 .row { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(24px, 4vw, 44px); padding: 18px 0 20px; border-top: 1px solid var(--line); }
