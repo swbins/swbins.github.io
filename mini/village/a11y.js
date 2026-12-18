@@ -71,5 +71,27 @@ export function mountA11y(opt = {}) {
   const row = document.querySelector('#intro .row');
   if (row) { const b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'btn'; b2.id = 'a11yIntro'; b2.textContent = '⚙ 글자·움직임';
     b2.onclick = () => btn.click(); row.insertBefore(b2, row.firstChild); }
+  setTimeout(describe3D, 0);   // 캔버스는 mountA11y 다음 줄에서 붙는다
   return {open: () => btn.click(), isOpen: () => wrap.style.display === 'flex'};
+}
+
+/* 3D 화면의 글 대체 (12-18, 게임 접근성 지침 「화면 읽기 프로그램용 글」·WCAG 1.1.1·4.1.3)
+   - 캔버스: 그림 하나로 읽히게(장소 이름 + 처음 안내 글 + 움직이는 법)
+   - 잠깐 떴다 사라지는 알림(#toast·#stamp·놀이 안내 #gmsg): 화면 읽기 프로그램이 읽어 주게 role=status */
+function describe3D() {
+  const c = document.querySelector('body > canvas');
+  if (c && !c.hasAttribute('aria-label')) {
+    const intro = document.querySelector('#inB') || document.querySelector('#intro .card p');
+    const about = intro ? (intro.innerText || intro.textContent).replace(/\s+/g, ' ').trim().slice(0, 240) : '';
+    c.setAttribute('role', 'img');
+    c.setAttribute('aria-label', (document.title || '3D 장소').split(' — ')[0] + ' — 3D 장소 그림. ' + (about ? about + ' ' : '') +
+      '방향키·WASD 로 걷고, 가까이 가면 Enter·Space 로 살펴봐요. 할 일 단추는 Tab 으로 고를 수 있어요.');
+  }
+  for (const id of ['toast', 'stamp', 'gmsg']) {
+    const el = document.getElementById(id);
+    if (el && !el.hasAttribute('role')) { el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); }
+  }
+  // 놀이 창(#gmsg)은 나중에 생기니 한 번 더 본다
+  if (!describe3D.mo && document.body) { describe3D.mo = new MutationObserver(() => { const g = document.getElementById('gmsg'); if (g && !g.hasAttribute('role')) { g.setAttribute('role', 'status'); g.setAttribute('aria-live', 'polite'); } });
+    describe3D.mo.observe(document.body, {childList: true, subtree: true}); }
 }

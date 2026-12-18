@@ -73,4 +73,66 @@
     window.addEventListener('keydown', function (e) { if (w.hidden) return; e.stopPropagation(); if (e.key === 'Escape') close(); }, true);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+
+  /* 키보드만으로 퍼즐 끝까지 (12-18, 게임 접근성 지침 basic 「한 가지 입력으로 다 되게」·「끌기의 대안」)
+     엔진(화마다 복사본 22벌)은 건드리지 않고, 엔진이 듣는 포인터·클릭 이벤트를 여기서 대신 보낸다.
+     - 그림 퍼즐(찾기·현상실·틀린 그림): 그림에 Tab → 화살표로 빨간 동그라미를 옮기고(Shift = 크게) Enter·Space 로 살펴보기
+     - 수사 보드: 카드에서 Enter → 하나 고르고 다른 카드에서 Enter 로 잇기(눌러서 잇기와 같음)
+     - 차례 맞추기: 남은 카드 Enter = 놓기, 놓은 카드 Enter = 빼기 */
+  var kcss = document.createElement('style');
+  kcss.textContent = '.pz-pic:focus{outline:3px solid var(--ink,#2A3324);outline-offset:3px}' +
+    '.pz-kc{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border:3px solid #C9472F;border-radius:50%;box-shadow:0 0 0 2px #fff,inset 0 0 0 2px #fff;pointer-events:none;z-index:4}' +
+    '.pz-card:focus-visible,.pz-li:focus-visible{outline:3px solid #f1c40f;outline-offset:2px}' +
+    '.pz-kh{font-size:13px;color:var(--sub,#5A6650);margin:4px 0 0}';
+  document.head.appendChild(kcss);
+  function ptr(el, type, x, y) {
+    var o = { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, buttons: 1 }, ev;
+    try { ev = new PointerEvent(type, o); } catch (e) { ev = new MouseEvent(type, o); }
+    el.dispatchEvent(ev);
+  }
+  function picAt(box) { var r = box.getBoundingClientRect(), k = box.__kb; return [r.left + r.width * k.x / 100, r.top + r.height * k.y / 100]; }
+  function picShow(box) {
+    var k = box.__kb; box.__kc.hidden = false; box.__kc.style.left = k.x + '%'; box.__kc.style.top = k.y + '%';
+    var p = picAt(box); ptr(box, 'pointermove', p[0], p[1]);                 // 돋보기도 그 자리로
+  }
+  function picPrep(box) {
+    if (box.__kb) return;
+    box.__kb = { x: 50, y: 50 }; box.tabIndex = 0; box.setAttribute('role', 'application');
+    box.setAttribute('aria-label', '그림 — 화살표로 빨간 동그라미를 옮기고 Enter 로 살펴보기. Shift 를 같이 누르면 크게 움직여요');
+    var c = document.createElement('div'); c.className = 'pz-kc'; c.hidden = true; box.__kc = c; box.insertBefore(c, box.firstChild.nextSibling);
+    box.addEventListener('focus', function () { picShow(box); });
+    box.addEventListener('blur', function () { c.hidden = true; ptr(box, 'pointerleave', 0, 0); });
+    var hint = box.parentNode && box.parentNode.querySelector && box.parentNode.querySelector(':scope > .pz-kh');
+    if (!hint && box.parentNode) { hint = document.createElement('p'); hint.className = 'pz-kh'; hint.textContent = '⌨ 키보드: 그림에 Tab → 화살표로 옮기고 Enter'; box.parentNode.insertBefore(hint, box.nextSibling); }
+  }
+  new MutationObserver(function () { [].forEach.call(document.querySelectorAll('.pz-pic'), picPrep); }).observe(document.documentElement, { childList: true, subtree: true });
+
+  function refocus(sel) {                                                       // 엔진이 다시 그려 포커스가 사라지면 비슷한 자리로
+    setTimeout(function () {
+      var a = document.activeElement; if (a && a !== document.body && document.contains(a)) return;
+      var p = document.getElementById('pz'); if (!p || p.hidden) return;
+      var x = p.querySelector(sel) || p.querySelector('.pz-card,[role=button],button:not([hidden])'); if (x) x.focus();
+    }, 30);
+  }
+  window.addEventListener('keydown', function (e) {
+    var set = document.getElementById('a11y'); if (set && !set.hidden) return;
+    var t = e.target; if (!t || !t.closest || !t.closest('#pz')) return;
+    var stop = function () { e.preventDefault(); e.stopPropagation(); };
+    if (t.classList.contains('pz-pic') && t.__kb) {
+      var k = t.__kb, s = e.shiftKey ? 10 : 3;
+      var d = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }[e.key];
+      if (d) { k.x = Math.max(1, Math.min(99, k.x + d[0])); k.y = Math.max(1, Math.min(99, k.y + d[1])); picShow(t); stop(); return; }
+      if (e.key === 'Enter' || e.key === ' ') { var p = picAt(t); t.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: p[0], clientY: p[1] })); stop(); }
+      return;
+    }
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var card = t.closest('.pz-card');
+    if (card && card === t && (card.closest('.pz-board') || card.closest('.pz-slot'))) {   // 보드 잇기 · 놓은 카드 빼기 — 엔진은 포인터로만 받는다
+      var r = card.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + Math.min(r.height / 2, 12), id = card.dataset.id;
+      ptr(card, 'pointerdown', x, y); ptr(card, 'pointerup', x, y); stop();
+      if (id) setTimeout(function () { var b = document.querySelector('#pz .pz-card[data-id="' + id + '"]'); if (b) b.setAttribute('aria-pressed', b.classList.contains('on') ? 'true' : 'false'); }, 0);
+      refocus('.pz-slot .pz-card,.pz-card'); return;
+    }
+    if (t.getAttribute('role') === 'button' && t.tagName !== 'BUTTON') { t.click(); stop(); refocus('.pz-card[role=button]'); }
+  }, true);
 })();
