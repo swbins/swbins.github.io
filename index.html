@@ -13,7 +13,10 @@
 <meta property="og:url" content="https://swbins.github.io/">
 <meta property="og:title" content="swbins — 귀찮은 일은 PC 가, 쉬는 시간엔 추리 한 판 (무료 앱·웹 게임)">
 <meta property="og:description" content="개인이 만든 무료 앱과 게임. Taskhand(사이트 확인·백업 자동화)·둥이로그(체험단 글 여러 곳 한 번에)·Usage Tray(Claude Code 한도)·앱공방(업무 앱·홈페이지 틀)·옛 PHP 진단(새 PHP 로 올리면 멈출 줄 찾기)은 내 PC 안에서만 돌고, 추리 게임 한겨울 사진관·3D 눈마을·이름 없는 세계는 브라우저에서 바로 해요.">
-<meta property="og:image" content="https://swbins.github.io/taskhand/assets/poster.png">
+<meta property="og:image" content="https://swbins.github.io/og-home.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="swbins — 귀찮은 일은 PC 가, 쉬는 시간엔 추리 한 판. 무료 앱 넷과 게임 화면">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="spine.css">
 <style>
@@ -43,7 +46,7 @@ h1 { font-size: clamp(34px, 4.6vw, 54px); line-height: 1.16; }
 .book { display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 14px 0 10px; text-decoration: none;
         font-weight: 700; color: var(--ink); transition: transform .15s; }
 .book .v { writing-mode: vertical-rl; text-orientation: upright; letter-spacing: .12em; font-size: 18px; }
-.book small { writing-mode: vertical-rl; text-orientation: upright; font-size: 11px; font-weight: 400; letter-spacing: .04em; }
+.book small { writing-mode: vertical-rl; text-orientation: upright; font-size: 12px; font-weight: 400; letter-spacing: .04em; }
 .book small.lat { text-orientation: mixed; letter-spacing: .06em; }
 .book:active, .book:focus-visible { transform: translateY(-22px); }
 @media (hover: hover) { .book:hover { transform: translateY(-22px); } }
@@ -65,7 +68,7 @@ h1 { font-size: clamp(34px, 4.6vw, 54px); line-height: 1.16; }
 .b6 { width: 48px; height: 228px; background: var(--g2); color: #EEF2F4; }
 .b7 { width: 58px; height: 244px; background: var(--g3); color: #FBF6E8; }
 .shelf .gap { width: 12px; flex: none; }
-:root { --g1: #8A4A3A; --g2: #4E6470; --g3: #7A6A3E; --r1: #5E6B48; --r2: #C9A35A; --r3: #45405F; --r4: #8E6B57; --r5: #D2C2A4; }
+:root { --g1: #8A4A3A; --g2: #4E6470; --g3: #7A6A3E; --r1: #5E6B48; --r2: #C9A35A; --r3: #45405F; --r4: #82614D; --r5: #D2C2A4; }
 :root[data-theme="dark"] { --g1: #9C5A48; --g2: #5E7682; --g3: #8C7B4C; }
 
 /* 찾아보기 — 왼쪽은 덜고 싶은 일(앱), 오른쪽은 지금 바로 하는 것 */
@@ -131,7 +134,7 @@ h1 { font-size: clamp(34px, 4.6vw, 54px); line-height: 1.16; }
   .shelf { height: 262px; gap: 4px; padding: 22px 6px 0; }
   .shelf .gap { width: 8px; }
   .shelf .book { width: 44px; height: calc(var(--h, 220px) * .88); }
-  .book .v { font-size: 15px; letter-spacing: .08em; } .book small { font-size: 10px; }
+  .book .v { font-size: 15px; letter-spacing: .08em; } .book small { font-size: 11px; }
   .promise div { padding: 10px 12px 12px; }
   .promise dt { font-size: 14px; } .promise dd { display: none; }
   .go { gap: 6px; } .go .btn { flex: 1 1 auto; text-align: center; padding: 13px 8px; font-size: 14px; white-space: nowrap; }
@@ -249,7 +252,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
           <a class="btn" href="taskhand/#demo">영상 52초</a>
         </div>
       </div>
-      <a class="shot" href="taskhand/" tabindex="-1" aria-hidden="true"><img src="taskhand/assets/poster.png" alt="" loading="lazy"></a>
+      <a class="shot" href="taskhand/" tabindex="-1" aria-hidden="true"><img src="taskhand/assets/thumb.webp" width="800" height="450" alt="" loading="lazy" decoding="async"></a>
     </article>
 
     <article class="app" id="dungilog">
@@ -263,7 +266,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
           <a class="btn" href="dungilog/#demo">영상 45초</a>
         </div>
       </div>
-      <a class="shot" href="dungilog/" tabindex="-1" aria-hidden="true"><img src="dungilog/assets/poster.png" alt="" loading="lazy"></a>
+      <a class="shot" href="dungilog/" tabindex="-1" aria-hidden="true"><img src="dungilog/assets/thumb.webp" width="800" height="450" alt="" loading="lazy" decoding="async"></a>
     </article>
 
     <article class="app" id="usage-tray">
@@ -276,7 +279,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
           <a class="btn main" href="usage-tray/">자세히·받기</a>
         </div>
       </div>
-      <a class="shot" href="usage-tray/" tabindex="-1" aria-hidden="true"><img src="usage-tray/assets/poster.png" alt="" loading="lazy"></a>
+      <a class="shot" href="usage-tray/" tabindex="-1" aria-hidden="true"><img src="usage-tray/assets/thumb.webp" width="800" height="450" alt="" loading="lazy" decoding="async"></a>
     </article>
 
     <article class="app" id="appgongbang">
@@ -290,7 +293,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
           <a class="btn" href="appgongbang/#templates">틀 17개 보기</a>
         </div>
       </div>
-      <a class="shot" href="appgongbang/" tabindex="-1" aria-hidden="true"><img src="appgongbang/assets/poster.png" alt="" loading="lazy"></a>
+      <a class="shot" href="appgongbang/" tabindex="-1" aria-hidden="true"><img src="appgongbang/assets/thumb.webp" width="800" height="500" alt="" loading="lazy" decoding="async"></a>
     </article>
 
     <article class="app" id="php-check">
@@ -304,7 +307,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
           <a class="btn" href="php-check/sample.html">예제 보고서 보기</a>
         </div>
       </div>
-      <a class="shot" href="php-check/" tabindex="-1" aria-hidden="true"><img src="php-check/assets/report.png" alt="" loading="lazy"></a>
+      <a class="shot" href="php-check/" tabindex="-1" aria-hidden="true"><img src="php-check/assets/thumb.webp" width="800" height="608" alt="" loading="lazy" decoding="async"></a>
     </article>
   </section>
 
@@ -323,7 +326,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
           <a class="btn" href="hangyeoul/">소개·앱</a>
         </div>
       </div>
-      <a class="shot" href="hangyeoul/" tabindex="-1" aria-hidden="true"><img src="hangyeoul/assets/poster.jpg" alt="" loading="lazy"></a>
+      <a class="shot" href="hangyeoul/" tabindex="-1" aria-hidden="true"><img src="hangyeoul/assets/thumb.webp" width="800" height="450" alt="" loading="lazy" decoding="async"></a>
     </article>
 
     <article class="app" id="nunmaeul">
@@ -337,7 +340,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
           <a class="btn" href="nunmaeul/">소개·앱</a>
         </div>
       </div>
-      <a class="shot" href="nunmaeul/" tabindex="-1" aria-hidden="true"><img src="nunmaeul/assets/poster.jpg" alt="" loading="lazy"></a>
+      <a class="shot" href="nunmaeul/" tabindex="-1" aria-hidden="true"><img src="nunmaeul/assets/thumb.webp" width="800" height="450" alt="" loading="lazy" decoding="async"></a>
     </article>
 
     <article class="app" id="nameless-world">
@@ -351,7 +354,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
           <a class="btn" href="nameless-world/">소개·앱</a>
         </div>
       </div>
-      <a class="shot" href="nameless-world/" tabindex="-1" aria-hidden="true"><img src="nameless-world/assets/poster.jpg" alt="" loading="lazy"></a>
+      <a class="shot" href="nameless-world/" tabindex="-1" aria-hidden="true"><img src="nameless-world/assets/thumb.webp" width="800" height="450" alt="" loading="lazy" decoding="async"></a>
     </article>
   </section>
 

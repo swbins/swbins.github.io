@@ -4,7 +4,8 @@
   var acts = document.querySelector('.t-acts'), get = document.getElementById('get');
   if (!acts || !get) return;
   var main = acts.querySelector('.btn.main');
-  var phone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  // iPadOS 13+ 는 맥처럼 알리니 터치 점 수로 가린다
+  var phone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   var isApp = main.hasAttribute('data-release');      // Windows 앱이면 폰에서는 받아도 못 연다
 
   function send(btn) {
