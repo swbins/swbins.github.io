@@ -93,7 +93,7 @@ footer .legal { flex-basis: 100%; font-size: 0.75rem; word-break: keep-all; }
 .page { animation: slidein .32s cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes slidein { from { transform: translateX(28px); opacity: 0; } to { transform: none; opacity: 1; } }
 
-/* ── 제품 소개 페이지 공통(Taskhand · 둥이로그 · Usage Tray) ── */
+/* ── 제품 소개 페이지 공통(Taskhand · 둥이로그 · 앱공방) ── */
 .prod .title { padding: clamp(32px, 6vw, 64px) 0 clamp(20px, 3vw, 28px); }
 .kicker { font-size: 0.8125rem; color: var(--sub); margin-bottom: 12px; word-break: keep-all; }
 .prod h1 { font-size: clamp(32px, 5vw, 56px); line-height: 1.18; max-width: 13em; }
