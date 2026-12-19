@@ -17,6 +17,7 @@
 <style>
 /* 3분 사건 — 본편과 같은 「책등」 색·글꼴, 한 장짜리 짧은 엔진. 새 사건은 아래 데이터(CASE)와 scene() 만 바꾼다 */
 @font-face { font-family: "Sunflower"; src: url(../../fonts/sunflower-medium-ks.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "SunflowerV"; src: url(../../fonts/sunflower-vertical-ks.woff2) format("woff2"); font-display: swap; }
 :root { --bg: #EEF3EA; --ink: #2A3324; --sub: #5A6650; --spine: #2F3A3A; --on-spine: #E9EEE2; --face: #E2E8D8; --face2: #FAFBF7; --line: #C9D1BC; --err: #8A4A3A; --sp: 40px; --disp: "Sunflower", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; }
 @media (prefers-color-scheme: dark) { :root { --bg: #1B2018; --ink: #DEE5D3; --sub: #A4AE97; --spine: #5A6D69; --on-spine: #EEF2E8; --face: #2C3527; --face2: #151A13; --line: #3A4433; --err: #D99A86; } }
 * { box-sizing: border-box; }
@@ -27,7 +28,7 @@ a { color: inherit; text-underline-offset: 3px; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 [hidden] { display: none !important; }
 .spine { position: fixed; top: 0; right: 0; bottom: 0; width: var(--sp); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 18px 0 14px; background: var(--spine); color: var(--on-spine); font: 400 20px/1.2 var(--disp); }
-.spine span, .spine small { writing-mode: vertical-rl; text-orientation: upright; letter-spacing: .14em; }
+.spine span, .spine small { writing-mode: vertical-rl; text-orientation: upright; letter-spacing: .14em; font-family: "SunflowerV", var(--disp); }
 .spine small { font-size: 11px; opacity: .85; }
 .bar { display: flex; gap: 14px; align-items: center; min-height: 48px; padding: 0 16px; border-bottom: 3px solid var(--ink); font-size: 13px; }
 .bar a { text-decoration: none; padding: 12px 0; } .bar a:hover { text-decoration: underline; }

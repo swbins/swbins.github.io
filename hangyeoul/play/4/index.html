@@ -22,6 +22,7 @@
    공통 엔진 — 화마다 바뀌는 건 HTML 의 글(제목·요약)과 스크립트 안 데이터 블록뿐.
    ================================================================ */
 @font-face { font-family: "Sunflower"; src: url(../fonts/sunflower-medium-ks.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "SunflowerV"; src: url(../fonts/sunflower-vertical-ks.woff2) format("woff2"); font-display: swap; }
 :root {
   --bg: #EEF3EA; --ink: #2A3324; --sub: #5A6650; --spine: #2F3A3A; --on-spine: #E9EEE2;
   --face: #E2E8D8; --face2: #FAFBF7; --line: #D6DCCB; --b3: #CDD5C0; --err: #8A4A3A;
@@ -318,6 +319,8 @@ body .tile.pzt b::before { content: none; }
 .spine .v, .box .name, .cover h1, .file h2, .qstrip h2, .report h2, .board-h h3,
 .btn:not(.ghost), .menu button.main, .menu .btn, .pz-bar .go { font-family: var(--disp); font-weight: 400; }
 .cover h1 small, .board-h h3 small { font-family: var(--font); }
+/* 세로 글씨 — 사파리(아이폰)는 Sunflower 세로 글자를 0.9em 간격으로 놓아 겹친다. 폭 1em 판(sunflower-vertical-ks)을 세로 글씨에만 */
+.spine .v, .box .name { font-family: "SunflowerV", var(--disp); }
 .cover h1, .file h2, .report h2 { letter-spacing: -.02em; }
 .btn[disabled] { font-family: var(--font); font-weight: 400; }
 

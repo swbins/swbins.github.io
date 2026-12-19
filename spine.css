@@ -168,6 +168,9 @@ h1 .keep { white-space: nowrap; }
 /* 책등·큰 제목·주 단추 글꼴 — Sunflower Medium(OFL, fonts/OFL.txt), 한글 2,350자 부분 집합. 굵기는 글꼴 자체(400) */
 @font-face { font-family: "Sunflower"; src: url("fonts/sunflower-medium-ks.woff2") format("woff2"); font-display: swap; }
 .spine .v, h1, .btn.main, .book .v { font-family: "Sunflower", var(--font); font-weight: 400; letter-spacing: 0; }
+/* 세로 글씨 — 사파리(아이폰)는 Sunflower 세로 글자를 0.9em 간격으로 놓아 겹친다. 폭 1em 판(sunflower-vertical-ks)을 세로 글씨에만 */
+@font-face { font-family: "SunflowerV"; src: url("fonts/sunflower-vertical-ks.woff2") format("woff2"); font-display: swap; }
+.spine .v, .book .v { font-family: "SunflowerV", "Sunflower", var(--font); }
 .spine .v { letter-spacing: .12em; }
 /* 굵기 보정(사용자 「전체적으로 글씨 굵기 보정」) — 굵게는 700 한 단계, 단추·탭·라벨·작은 글씨는 보통 굵기 */
 .btn, .btn.main, nav a, .tabs a, .tab, small, .kicker, label, th, .meta { font-weight: 400; }

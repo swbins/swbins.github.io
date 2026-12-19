@@ -262,13 +262,13 @@ h1 { font-size: clamp(36px, 5.6vw, 64px); line-height: 1.12; }
 .bk-wrap { max-width: 760px; }
 .bk-shelf { display: flex; align-items: flex-end; justify-content: center; gap: 6px; height: 320px; padding: 26px 10px 0; border-bottom: 6px solid var(--ink); background: var(--face2); margin-top: 16px; }
 .bk { flex: 0 1 72px; min-width: 0; display: flex; justify-content: center; padding: 16px 0; transition: transform .35s cubic-bezier(.2, .8, .2, 1), opacity .3s; }
-.bk span { writing-mode: vertical-rl; text-orientation: upright; font-family: "Sunflower", var(--font); font-size: 20px; letter-spacing: .1em; white-space: nowrap; }
+.bk span { writing-mode: vertical-rl; text-orientation: upright; font-family: "SunflowerV", "Sunflower", var(--font); font-size: 20px; letter-spacing: .1em; white-space: nowrap; }
 @media (hover: hover) { .bk:hover { transform: translateY(-18px); } }
 .bk:focus-visible { transform: translateY(-18px); outline-offset: -4px; }
 .bk-shelf.done .bk:not(.out) { opacity: .3; }
 .bk.out { transform: translateY(-26px) !important; }
 .bk-open { display: grid; grid-template-columns: 64px minmax(0, 1fr); background: var(--face2); border: 1px solid var(--ink); min-height: 300px; }
-.bk-side { display: flex; justify-content: center; padding: 22px 0; writing-mode: vertical-rl; text-orientation: upright; font-family: "Sunflower", var(--font); font-size: 19px; letter-spacing: .1em; align-items: center; }
+.bk-side { display: flex; justify-content: center; padding: 22px 0; writing-mode: vertical-rl; text-orientation: upright; font-family: "SunflowerV", "Sunflower", var(--font); font-size: 19px; letter-spacing: .1em; align-items: center; }
 .bk-page { display: flex; flex-direction: column; justify-content: center; padding: clamp(22px, 5vw, 48px); }
 .bk-page .ln { font-size: clamp(22px, 3.4vw, 32px); font-weight: 700; letter-spacing: -.03em; line-height: 1.5; word-break: keep-all; margin-top: 10px; }
 #b-res.pop .bk-page { animation: txtin .45s .1s ease-out both; }
