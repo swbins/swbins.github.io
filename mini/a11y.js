@@ -75,11 +75,53 @@ export function mountA11y(opt = {}) {
   return {open: () => btn.click(), isOpen: () => wrap.style.display === 'flex'};
 }
 
+/* 튼튼하게 (12-22) — 근거: MDN Storage quotas·JSON.parse, WebGL 명세 context lost, MDN visibilitychange */
+/* 저장 읽기: 막혀 있거나(SecurityError) 값이 깨졌거나 모양이 다르면 빈 기록으로 시작한다. 깨진 원본은 <이름>-broken 에 남긴다.
+   empty 는 {} 또는 [] — 같은 모양이 아니면 깨진 것으로 본다 */
+export function loadSave(key, empty) {
+  let raw = null; try { raw = localStorage.getItem(key); } catch (e) { saveFailed(); }
+  if (raw == null) return empty;
+  try { const v = JSON.parse(raw); if (v && typeof v === 'object' && Array.isArray(v) === Array.isArray(empty)) return v; } catch (e) {}
+  try { localStorage.setItem(key + '-broken', raw); } catch (e) {}
+  return empty;
+}
+/* 저장 쓰기: 꽉 찼거나 막혔으면 놀이는 그대로 두고 한 번만 알린다. text 면 글 그대로 */
+export function putSave(key, value) {
+  try { localStorage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value)); return true; } catch (e) { saveFailed(); return false; }
+}
+function notice(id, role, text, label, fn) {
+  let el = document.getElementById(id);
+  if (!el) { el = document.createElement('div'); el.id = id; el.setAttribute('role', role);
+    el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);z-index:40;box-sizing:border-box;width:min(400px,92vw);padding:12px 14px;background:#f4ecdc;color:#2b2620;border:2px solid #2b2620;border-radius:6px;box-shadow:3px 3px 0 #2b2620;font:15px/1.5 "Pretendard","Malgun Gothic",sans-serif;' + (role === 'alert' ? 'top:38%' : 'top:8px');
+    const p = document.createElement('div'), b = document.createElement('button'); p.textContent = text; b.type = 'button'; b.className = 'btn'; b.textContent = label; b.style.cssText = 'margin-top:8px;min-height:40px'; b.onclick = fn;
+    el.append(p, b); document.body.appendChild(el); }
+  el.style.display = 'block'; return el;
+}
+let warned = false;
+function saveFailed() { if (warned) return; warned = true;
+  const el = notice('savewarn', 'status', '이 브라우저에 기록을 저장할 수 없어요. 놀이는 그대로 되지만 창을 닫으면 오늘 기록이 사라져요.', '알겠어요', () => { el.style.display = 'none'; }); }
+/* 그래픽이 끊기면(절전·드라이버·메모리) three.js 가 스스로 되살린다 — 그동안 알려 주고, 안 돌아오면 다시 열 수 있게 */
+function guardGL(c) {
+  c.addEventListener('webglcontextlost', () => notice('gllost', 'alert', '그래픽이 잠깐 끊겨 화면이 멈췄어요. 곧 돌아와요 — 계속 멈춰 있으면 다시 열어 주세요. 지금까지의 기록은 남아 있어요.', '다시 열기', () => location.reload()));
+  c.addEventListener('webglcontextrestored', () => { const el = document.getElementById('gllost'); if (el) el.style.display = 'none'; });
+}
+/* 키를 누른 채 다른 창으로 가면 keyup 이 안 와서 혼자 계속 걷는다 — 창을 벗어날 때 눌린 키를 대신 떼 준다 */
+const held = new Set();
+addEventListener('keydown', e => held.add(e.key), true); addEventListener('keyup', e => held.delete(e.key), true);
+const releaseKeys = () => { for (const key of [...held]) dispatchEvent(new KeyboardEvent('keyup', {key})); held.clear(); };
+addEventListener('blur', releaseKeys); document.addEventListener('visibilitychange', () => { if (document.hidden) releaseKeys(); });
+/* 장면에서 뺀 것의 그래픽 메모리 돌려주기 — three.js 는 스스로 안 치운다(threejs.org manual cleanup) */
+export function dropMesh(o) {
+  o.removeFromParent();
+  o.traverse(n => { n.geometry?.dispose(); for (const m of [].concat(n.material || [])) { m.map?.dispose(); m.dispose(); } });
+}
+
 /* 3D 화면의 글 대체 (12-18, 게임 접근성 지침 「화면 읽기 프로그램용 글」·WCAG 1.1.1·4.1.3)
    - 캔버스: 그림 하나로 읽히게(장소 이름 + 처음 안내 글 + 움직이는 법)
    - 잠깐 떴다 사라지는 알림(#toast·#stamp·놀이 안내 #gmsg): 화면 읽기 프로그램이 읽어 주게 role=status */
 function describe3D() {
   const c = document.querySelector('body > canvas');
+  if (c && !c.dataset.guard) { c.dataset.guard = 1; guardGL(c); }
   if (c && !c.hasAttribute('aria-label')) {
     const intro = document.querySelector('#inB') || document.querySelector('#intro .card p');
     const about = intro ? (intro.innerText || intro.textContent).replace(/\s+/g, ' ').trim().slice(0, 240) : '';

@@ -69,6 +69,13 @@
       if (k === 'text') { A.text = v; root.style.setProperty('--tz', v); root.classList.toggle('tz-big', v > 1); try { localStorage.setItem(KEY, JSON.stringify(A)); } catch (e2) {} }
       if (k === 'calm') { try { if (v) localStorage.setItem(CALM, '1'); else localStorage.removeItem(CALM); } catch (e3) {} location.reload(); }
     });
+    // 저장이 막혔거나 꽉 찼으면 처음에 한 번 알린다 — 엔진은 조용히 넘어가서 닫은 뒤에야 알게 되던 것(12-22, MDN Storage quotas)
+    try { localStorage.setItem('swbins-case-probe', new Array(4097).join('x')); localStorage.removeItem('swbins-case-probe'); } catch (e0) {
+      var n = document.createElement('div'); n.id = 'savewarn'; n.setAttribute('role', 'status');
+      n.style.cssText = 'position:fixed;left:50%;top:56px;transform:translateX(-50%);z-index:79;box-sizing:border-box;width:min(420px,92vw);padding:14px 16px;background:var(--bg);color:var(--ink);border:3px solid var(--ink);font-size:15px;line-height:1.55';
+      n.innerHTML = '이 브라우저에 진행을 저장할 수 없어요. 끝까지 풀 수는 있지만 창을 닫으면 처음부터 시작해요.<br><button type="button" style="margin-top:8px;min-height:44px;padding:8px 16px;background:var(--spine);color:var(--on-spine)">알겠어요</button>';
+      n.querySelector('button').addEventListener('click', function () { n.remove(); }); document.body.appendChild(n);
+    }
     // 설정 창이 떠 있는 동안 키는 창 안에서만 — 뒤에서 대사가 넘어가지 않게(단추의 Enter·Space 기본 동작은 그대로)
     window.addEventListener('keydown', function (e) { if (w.hidden) return; e.stopPropagation(); if (e.key === 'Escape') close(); }, true);
   }

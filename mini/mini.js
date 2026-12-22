@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {makeChibi, animateChibi, doAct} from './chibi.js';
 import {startLive, myScarf} from './live.js';
-import {A, mountA11y, pixelRatio, shadows} from './a11y.js';
+import {A, mountA11y, pixelRatio, shadows, loadSave, putSave} from './a11y.js';
 export {THREE, doAct, A};
 
 const CSS = `
@@ -48,10 +48,10 @@ export function start(G) {
   const hm = d => pad(d.getHours()) + ':' + pad(d.getMinutes()), dkey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 
   /* 기록 */
-  const KEY = 'mini-' + G.key; if (Q.has('fresh')) localStorage.removeItem(KEY);
-  const DB = JSON.parse(localStorage.getItem(KEY) || '{}'); DB.days = DB.days || {}; DB.total = DB.total || {};
+  const KEY = 'mini-' + G.key; if (Q.has('fresh')) try { localStorage.removeItem(KEY); } catch (e) {}
+  const DB = loadSave(KEY, {}), obj = v => v && typeof v === 'object' ? v : {}; DB.days = obj(DB.days); DB.total = obj(DB.total);
   const [A, N] = G.nick; DB.nick = DB.nick || A[Math.random() * A.length | 0] + ' ' + N[Math.random() * N.length | 0];
-  const save = () => localStorage.setItem(KEY, JSON.stringify(DB)); save();
+  const save = () => putSave(KEY, DB); save();
   const today = () => (DB.days[dkey(now())] = DB.days[dkey(now())] || {});
   const count = id => { const t = today(); t[id] = (t[id] || 0) + 1; DB.total[id] = (DB.total[id] || 0) + 1; save(); return t[id]; };
   const visits = () => Object.keys(DB.days).length;

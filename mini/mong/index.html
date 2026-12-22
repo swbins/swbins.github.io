@@ -127,10 +127,10 @@
 <script type="module">
 import * as THREE from 'three';
 import {makeChibi, animateChibi, doAct} from '../chibi.js';
-import {mountA11y, pixelRatio, shadows} from '../a11y.js';
+import {mountA11y, pixelRatio, shadows, loadSave, putSave, dropMesh} from '../a11y.js';
 
 const Q=new URLSearchParams(location.search),$=id=>document.getElementById(id);
-const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){putSave(k,v===null||typeof v==='string'?JSON.stringify(v):v);}};
 
 /* ── 몽글이 12종 (오리지널) ─────────────────────────
    r = 드묾(1 흔함 · 2 드묾 · 3 아주 드묾), z = 사는 곳, night = 밤에만 */
@@ -167,7 +167,7 @@ for(const id of TODAY){const m=MONS[id],[[zx,zz],zr]=ZONES[m.z],k=m.r===1?3:m.r=
   for(let i=0;i<k;i++){const a=R()*Math.PI*2,d=R()*zr;SPAWNS.push({id,home:[zx+Math.cos(a)*d,zz+Math.sin(a)*d]});}}
 
 /* ── 기록 ── */
-const book=LS.get('mong-book',{});               // {id:{n:만난 횟수,first:'날짜'}}
+const book=loadSave('mong-book',{});               // {id:{n:만난 횟수,first:'날짜'}}
 let petId=LS.get('mong-pet',null);
 const ADJ=['포근한','졸린','느긋한','두근두근','바스락','조용한','신난','꼼꼼한'],NOUN=['솔방울','도시락','돗자리','장화','바구니','손전등','모자','열매'];
 const nick=LS.get('mong-nick',null)||ADJ[Math.random()*ADJ.length|0]+' '+NOUN[Math.random()*NOUN.length|0];LS.set('mong-nick',nick);
@@ -200,17 +200,20 @@ patch(0,6,4.5,0x8a7a5a);                           // 모닥불 자리
 const path=new THREE.Mesh(new THREE.PlaneGeometry(4,80),L(NIGHT?0x4a4a3a:0xcdb88a));path.rotation.x=-Math.PI/2;path.position.set(0,0.011,0);scene.add(path);
 
 const solids=[];   // [x,z,반지름]
-function tree(x,z,s=1){const g=new THREE.Group();
-  const tr=new THREE.Mesh(new THREE.CylinderGeometry(0.25*s,0.35*s,1.6*s,8),L(0x6b4a2e));tr.position.y=0.8*s;tr.castShadow=true;g.add(tr);
-  for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.ConeGeometry((1.8-i*0.45)*s,1.8*s,9),L(NIGHT?0x2a4a2a:[0x3f7a3a,0x4a8a42,0x56994a][i]));c.position.y=(1.8+i*1.0)*s;c.castShadow=true;g.add(c);}
-  g.position.set(x,0,z);scene.add(g);solids.push([x,z,0.7*s]);}
+const trees=[];function tree(x,z,s=1){trees.push([x,z,s]);solids.push([x,z,0.7*s]);}
+// 같은 모양 여러 개를 한 번에 그린다(InstancedMesh) — 나무 86그루를 따로 그리면 한 프레임에 300번 넘게 부른다. at = [x,y,z,크기,색?]
+function many(geo,mat,at,shadow){const im=new THREE.InstancedMesh(geo,mat,at.length),mx=new THREE.Matrix4(),col=new THREE.Color();
+  at.forEach(([x,y,z,s,c],i)=>{im.setMatrixAt(i,mx.makeScale(s,s,s).setPosition(x,y,z));if(c!=null)im.setColorAt(i,col.set(c));});im.castShadow=!!shadow;scene.add(im);}
+function plantTrees(){many(new THREE.CylinderGeometry(0.25,0.35,1.6,8),L(0x6b4a2e),trees.map(([x,z,s])=>[x,0.8*s,z,s]),true);
+  for(let i=0;i<3;i++)many(new THREE.ConeGeometry(1.8-i*0.45,1.8,9),L(NIGHT?0x2a4a2a:[0x3f7a3a,0x4a8a42,0x56994a][i]),trees.map(([x,z,s])=>[x,(1.8+i)*s,z,s]),true);}
 function rock(x,z,s){const m=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),L(0x8a8c90));m.position.set(x,s*0.5,z);m.rotation.set(R(),R(),R());m.castShadow=true;scene.add(m);solids.push([x,z,s*0.9]);}
 {const TR=rng('mong-map');   // 지형은 날마다 같게
  for(let i=0;i<70;i++){const a=TR()*Math.PI*2,d=44+TR()*14;tree(Math.cos(a)*d,Math.sin(a)*d,1+TR()*0.6);}          // 숲 가장자리
  for(let i=0;i<16;i++){tree(-6+(TR()-.5)*30,-34+(TR()-.5)*16,0.8+TR()*0.5);}                                     // 북쪽 숲
  for(let i=0;i<7;i++)rock(-32+(TR()-.5)*12,14+(TR()-.5)*10,0.6+TR()*0.9);                                          // 돌무더기
- for(let i=0;i<40;i++){const a=TR()*Math.PI*2,d=TR()*12,f=new THREE.Mesh(new THREE.SphereGeometry(0.14,6,5),L([0xf2a6bc,0xf2dc5a,0xffffff,0xc9a6f2][i%4]));
-   f.position.set(12+Math.cos(a)*d,0.18,26+Math.sin(a)*d);scene.add(f);}}                                          // 꽃
+ plantTrees();const fl=[];
+ for(let i=0;i<40;i++){const a=TR()*Math.PI*2,d=TR()*12;fl.push([12+Math.cos(a)*d,0.18,26+Math.sin(a)*d,1,[0xf2a6bc,0xf2dc5a,0xffffff,0xc9a6f2][i%4]]);}
+ many(new THREE.SphereGeometry(0.14,6,5),L(0xffffff),fl);}                                          // 꽃
 // 모닥불
 const fire=new THREE.Group();fire.position.set(0,0,6);scene.add(fire);solids.push([0,6,0.9]);
 for(let i=0;i<5;i++){const lg=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.12,1.4,6),L(0x5a3a22));lg.rotation.z=Math.PI/2;lg.rotation.y=i*Math.PI/5*2;lg.position.y=0.15;fire.add(lg);}
@@ -284,7 +287,7 @@ const lantern=new THREE.PointLight(0xffe0b0,NIGHT?12:0,10);scene.add(lantern);
 for(const s of SPAWNS){const m=MONS[s.id];s.obj=makeMon(s.id);s.obj.scale.setScalar(1.3);s.obj.position.set(s.home[0],0,s.home[1]);s.obj.rotation.y=R()*6;
   s.goal=null;s.wait=R()*3;s.away=0;s.visible=!m.night||NIGHT;s.obj.visible=s.visible;scene.add(s.obj);}
 // 데리고 다니는 몽글이
-let pet=null;function setPet(id){if(pet){scene.remove(pet);pet=null;}petId=id;LS.set('mong-pet',id);
+let pet=null;function setPet(id){if(pet){dropMesh(pet);pet=null;}petId=id;LS.set('mong-pet',id);
   if(id!=null){pet=makeMon(id);pet.scale.setScalar(1);pet.position.copy(player.position).add(new THREE.Vector3(1,0,1));scene.add(pet);}
   if(liveReady)liveReHi();}
 let liveReady=false;
@@ -297,7 +300,8 @@ const ray=new THREE.Raycaster(),mv=new THREE.Vector2();
 renderer.domElement.addEventListener('pointerdown',e=>{if(busy)return;mv.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);ray.setFromCamera(mv,camera);
   const h=ray.intersectObject(ground)[0];if(h)target=h.point.clone();});
 function blocked(x,z){if(Math.hypot(x,z)>52)return true;if(Math.hypot(x-26,z-4)<7.4)return true;for(const [sx,sz,r] of solids)if(Math.hypot(x-sx,z-sz)<r+0.35)return true;return false;}
-function turnTo(g,ang,k){let d=ang-g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));g.rotation.y+=d*k;}
+let FR=1;   // 이번 프레임이 60분의 1초의 몇 배인가 — 120Hz 화면에서도 도는 속도·카메라가 같게(MDN requestAnimationFrame)
+function turnTo(g,ang,k){k=1-(1-k)**FR;let d=ang-g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));g.rotation.y+=d*k;}
 function toast(t,ms=2600){$('toast').textContent=t;$('toast').style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>$('toast').style.opacity=0,ms);}
 function dialog(title,who,html,buttons){$('dlgT').textContent=title;$('dlgW').textContent=who;$('dlgB').innerHTML=html;$('dlgR').innerHTML='';
   for(const [txt,fn,cls] of buttons){const b=document.createElement('button');b.className='btn'+(cls?' '+cls:'');b.textContent=txt;b.onclick=()=>{$('dlg').style.display='none';busy=false;fn&&fn();};$('dlgR').appendChild(b);}
@@ -429,7 +433,7 @@ function crowdChip(){$('crowd').style.display=ws&&ws.readyState===1?'':'none';$(
 function addOther(p){if(others.has(p.id))return;const l=p.look||{},g=person(l.coat!=null?l:{coat:0x6a6a6a},'🧺 '+p.nick);g.position.set(p.x,0,p.z);g.rotation.y=p.r;
   let pg=null;if(Number.isInteger(l.pet)&&MONS[l.pet]){pg=makeMon(l.pet);pg.scale.setScalar(1);pg.position.set(p.x+1,0,p.z+1);scene.add(pg);}
   others.set(p.id,{g,pg,nick:p.nick,x:p.x,z:p.z,r:p.r});crowdChip();}
-function dropOther(id){const o=others.get(id);if(!o)return;scene.remove(o.g);if(o.pg)scene.remove(o.pg);others.delete(id);crowdChip();}
+function dropOther(id){const o=others.get(id);if(!o)return;dropMesh(o.g);if(o.pg)dropMesh(o.pg);others.delete(id);crowdChip();}
 function liveConnect(){if(Q.has('solo')||ws)return;
   try{ws=new WebSocket(`${LIVE_WS}?room=mong-${roomN}`);}catch(e){ws=null;return;}
   ws.onopen=()=>{retry=0;sx=NaN;ws.send(JSON.stringify({t:'hi',nick,look:myLook(),x:player.position.x,z:player.position.z,r:player.rotation.y}));crowdChip();};
@@ -453,7 +457,7 @@ liveReady=true;liveConnect();
 /* ── 루프 ── */
 const clock=new THREE.Clock(),camPos=new THREE.Vector3();
 function tick(){
-  const dt=Math.min(clock.getDelta(),0.05),t=clock.elapsedTime,p=player.position;
+  const dt=Math.min(clock.getDelta(),0.05),t=clock.elapsedTime,p=player.position;FR=dt*60;
   let dx=0,dz=0;
   if(!busy){if(keys['arrowup']||keys['w'])dz-=1;if(keys['arrowdown']||keys['s'])dz+=1;if(keys['arrowleft']||keys['a'])dx-=1;if(keys['arrowright']||keys['d'])dx+=1;}
   if(dx||dz)target=null;else if(target&&!busy){dx=target.x-p.x;dz=target.z-p.z;if(Math.hypot(dx,dz)<0.3){target=null;dx=dz=0;}}
@@ -488,7 +492,7 @@ function tick(){
        if(cl>0.2){o.pg.position.addScaledVector(cd.normalize(),Math.min(cl,(cl>3?8:5)*dt));turnTo(o.pg,Math.atan2(cd.x,cd.z),0.2);}animateMon(o.pg,t,dt,cl>0.2);}}}
   flame.scale.set(1+Math.sin(t*9)*0.08,1+Math.sin(t*13)*0.15,1);fireLight.intensity=(NIGHT?30:8)*(0.85+Math.sin(t*17)*0.15);
   lantern.position.set(p.x,3,p.z+1.5);
-  camPos.set(p.x,p.y+10,p.z+13);camera.position.lerp(camPos,0.08);camera.lookAt(p.x,p.y+1.2,p.z);
+  camPos.set(p.x,p.y+10,p.z+13);camera.position.lerp(camPos,1-0.92**FR);camera.lookAt(p.x,p.y+1.2,p.z);
   renderer.render(scene,camera);requestAnimationFrame(tick);
 }
 function fitCam(){camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<1?Math.min(78,50/camera.aspect*0.62):50;camera.updateProjectionMatrix();}

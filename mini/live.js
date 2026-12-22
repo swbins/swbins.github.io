@@ -1,5 +1,6 @@
 // 같이 있는 사람들 — 실시간(추리마을·몽글숲과 같은 서버 village-live). 미니게임·출근 도장·광장이 같이 쓴다.
 // 방 mini-<key>-N(30명 넘으면 다음 N). 위치는 움직였을 때만 초당 3번까지. 서버가 안 되면 조용히 혼자 모드.
+import {dropMesh} from './a11y.js';
 export const LIVE_HOST = 'village-live.swbins.workers.dev';
 export const SCARVES = [0xc9472f, 0xe0b040, 0x3a8a6a, 0x4a7ac8, 0x9a5ab8, 0xe07aa0, 0x2bb0b0, 0xf2efe6];
 
@@ -43,7 +44,7 @@ export function startLive(o) {
     const top = new THREE.Box3().setFromObject(g).max.y - g.position.y + 0.45;
     others.set(p.id, {g, nick: p.nick, x: p.x, z: p.z, r: p.r, tag: tag(p.nick), top}); chip();
   }
-  function drop(id) { const p = others.get(id); if (!p) return; scene.remove(p.g); scene.remove(p.tag); p.tag.material.map.dispose(); others.delete(id); chip(); }
+  function drop(id) { const p = others.get(id); if (!p) return; dropMesh(p.g); dropMesh(p.tag); others.delete(id); chip(); }
   function connect() {
     if (o.off || ws) return;
     try { ws = new WebSocket(`wss://${LIVE_HOST}/ws?room=mini-${o.key}-${roomN}`); } catch (e) { ws = null; return; }

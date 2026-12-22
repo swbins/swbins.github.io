@@ -142,7 +142,7 @@
 import * as THREE from 'three';
 import {makeChibi, animateChibi, doAct} from '../chibi.js';
 import {startLive, myScarf} from '../live.js';
-import {mountA11y, pixelRatio, shadows} from '../a11y.js';
+import {mountA11y, pixelRatio, shadows, loadSave, putSave} from '../a11y.js';
 
 const $=id=>document.getElementById(id);
 const Q=new URLSearchParams(location.search);
@@ -174,12 +174,12 @@ const isOff=d=>Q.get('weekend')==='1'||d.getDay()===0||d.getDay()===6||!!holiday
 const mins=s=>{const [h,m]=s.split(':');return +h*60+ +m;};
 
 /* ── 기록 (localStorage 만) ─────────────────────── */
-if(Q.has('fresh'))localStorage.removeItem('commute');
-const DB=JSON.parse(localStorage.getItem('commute')||'{}');
-DB.days=DB.days||{};
+if(Q.has('fresh'))try{localStorage.removeItem('commute');}catch(e){}
+const DB=loadSave('commute',{});
+if(!DB.days||typeof DB.days!=='object')DB.days={};
 const ADJ=['졸린','배고픈','성실한','느긋한','칼퇴하는','커피 중독','월요일의','조용한','바쁜','멍한'],NOUN=['사원증','스테이플러','포스트잇','모니터','키보드','머그컵','결재판','볼펜','의자','클립'];
 DB.nick=DB.nick||ADJ[Math.random()*ADJ.length|0]+' '+NOUN[Math.random()*NOUN.length|0];
-const save=()=>localStorage.setItem('commute',JSON.stringify(DB));
+const save=()=>putSave('commute',DB);
 save();
 const today=()=>{const k=dkey(now());return DB.days[k]=DB.days[k]||{};};
 $('nick').textContent='🪪 '+DB.nick;

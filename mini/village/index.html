@@ -127,7 +127,7 @@
 <script type="module">
 import * as THREE from 'three';
 import {makeChibi, animateChibi, doAct, makeCat, animateCat} from './chibi.js';
-import {A, mountA11y, pixelRatio, shadows} from './a11y.js';
+import {A, mountA11y, pixelRatio, shadows, loadSave, putSave, dropMesh} from './a11y.js';
 
 /* ── 사건 고르기 — 사건 내용은 cases/caseN.js 하나에 ─────────── */
 const Q=new URLSearchParams(location.search);
@@ -254,10 +254,10 @@ const snow=new THREE.Points(snowGeo,new THREE.PointsMaterial({color:0xffffff,siz
 
 /* ── 상태 ─────────────────────────── */
 const ADJ=['졸린','수상한','포근한','조용한','눈치 빠른','느긋한','꼼꼼한','추운'],NOUN=['외투','장갑','목도리','수첩','손전등','털모자','우산','발자국'];
-const nick=localStorage.getItem('village-nick')||ADJ[Math.random()*ADJ.length|0]+' '+NOUN[Math.random()*NOUN.length|0];
-localStorage.setItem('village-nick',nick);
+const nick=(()=>{try{return localStorage.getItem('village-nick');}catch(e){return null;}})()||ADJ[Math.random()*ADJ.length|0]+' '+NOUN[Math.random()*NOUN.length|0];
+putSave('village-nick',nick);
 document.getElementById('nick').textContent='🕵 '+nick;
-const found=new Set(JSON.parse(localStorage.getItem(CASE.key)||'[]'));
+const found=new Set(loadSave(CASE.key,[]).filter(id=>CLUES.some(c=>c.id===id)));   // 없는 단서 번호는 버린다
 let miss=0,target=null,near=null,solved=false,talking=null;
 const keys={};
 /* 마을 시계 — 실제 1초 = 마을 1분. 용의자 길(route)·사진 순간(moment)·눈 덮임(snow) 이 이 시계를 따른다 */
@@ -269,7 +269,7 @@ function routePos(n,m){const r=n.route,tm=m%PERIOD;let a=r[r.length-1],b=r[0];
   for(let i=0;i<r.length;i++){if(r[i].t<=tm)a=r[i];if(r[i].t>tm){b=r[i];break;}if(i===r.length-1)b={t:PERIOD+r[0].t,p:r[0].p};}
   if(a===b||b.t===a.t)return a.p;const k=Math.min(1,(tm-a.t)/(b.t-a.t));return [a.p[0]+(b.p[0]-a.p[0])*k,a.p[1]+(b.p[1]-a.p[1])*k];}
 function momentNow(){const mo=CASE.moment;if(!mo)return null;const tm=gmin%PERIOD;return tm>=mo.from&&tm<=mo.to?mo:null;}
-function save(){localStorage.setItem(CASE.key,JSON.stringify([...found]));document.getElementById('cnt').textContent=found.size;}
+function save(){putSave(CASE.key,[...found]);document.getElementById('cnt').textContent=found.size;}
 for(const c of CLUES)if(found.has(c.id)){c.obj.visible=false;c.glow.visible=false;}
 const isOpen=c=>!found.has(c.id)&&!c.photo&&!c.covered;
 save();
@@ -308,7 +308,7 @@ function interact(){
 function accuse(id){
   const n=NPCS.find(x=>x.id===id);
   if(!n.culprit){miss++;dialog('헛짚었어요',n.name,`<p>「${n.name} 씨는 아니에요. ${found.size<NC?'아직 못 본 단서가 있어요.':'알리바이를 다시 봐요.'}」</p>`,[close]);return;}
-  solved=true;localStorage.setItem(CASE.key+'-solved','1');
+  solved=true;putSave(CASE.key+'-solved','1');
   const stars='★'.repeat(Math.max(1,5-miss))+'☆'.repeat(5-Math.max(1,5-miss));
   dialog('해결 — '+n.name,CASE.title+' '+stars,`<div class="ending">${CASE.ending}<p style="border:none;color:#685c4c">${CASE.next}</p></div>`,[close]);
 }
@@ -346,7 +346,8 @@ addEventListener('resize',()=>{fitCam();renderer.setSize(innerWidth,innerHeight)
 function blocked(x,z){if(Math.abs(x)>60||Math.abs(z)>60)return true;for(const s of solids)if(x>s[0]&&x<s[1]&&z>s[2]&&z<s[3])return true;return false;}
 
 /* ── 움직임 — 새 그림 없이 코드로: 걷기 통통·흔들림·방향 돌기·숨쉬기·쳐다보기·말하기 ── */
-function turnTo(g,ang,k){let d=ang-g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));g.rotation.y+=d*k;}
+let FR=1;   // 이번 프레임이 60분의 1초의 몇 배인가 — 120Hz 화면에서도 도는 속도·카메라가 같게(MDN requestAnimationFrame)
+function turnTo(g,ang,k){k=1-(1-k)**FR;let d=ang-g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));g.rotation.y+=d*k;}
 
 /* ── 동작 단추 — 목적 없이 해 보는 것: 손 흔들기 · 사진 · 눈 뭉치기 ── */
 const balls=[];
@@ -376,7 +377,7 @@ function updateBalls(dt){
     if(hit||b.m.position.y<0.1){
       const sp=new THREE.Mesh(new THREE.CircleGeometry(0.35,12),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9}));
       sp.rotation.x=-Math.PI/2;sp.position.set(b.m.position.x,0.03,b.m.position.z);scene.add(sp);steps.push({m:sp,born:clock.elapsedTime});
-      scene.remove(b.m);balls.splice(i,1);
+      dropMesh(b.m);balls.splice(i,1);
       if(hit){doAct(hit.g,'cheer');if(!b.remote)toast(hit.name+' 씨가 눈을 맞고 웃어요');}
     }}
 }
@@ -384,18 +385,19 @@ const steps=[],stepMat=new THREE.MeshBasicMaterial({color:0x4f5a70,transparent:t
 const stepGeo=new THREE.CircleGeometry(0.2,10);let stepAcc=0,stepSide=1;
 function footstep(x,z,ang){const m=new THREE.Mesh(stepGeo,stepMat.clone());m.rotation.x=-Math.PI/2;m.scale.set(1,1.7,1);
   m.rotation.z=-ang;stepSide=-stepSide;m.position.set(x+Math.cos(ang)*0.22*stepSide,0.025,z-Math.sin(ang)*0.22*stepSide);
-  scene.add(m);steps.push({m,born:clock.elapsedTime});if(steps.length>90){const o=steps.shift();scene.remove(o.m);}}
+  scene.add(m);steps.push({m,born:clock.elapsedTime});if(steps.length>90){const o=steps.shift();scene.remove(o.m);if(o.m.geometry!==stepGeo)o.m.geometry.dispose();o.m.material.dispose();}}
 
 /* ── 같이 있는 사람들 — 실시간(workers/village-live, Cloudflare Durable Objects) ──
    같은 사건을 보는 사람끼리 방 하나(최대 30명, 차면 다음 방). 보내는 건 별명·모습 색·위치·동작뿐, 단서·기록은 안 보냄.
    서버가 안 되면 조용히 혼자 모드. ?solo=1 이면 안 붙음 */
 const LIVE_WS='wss://village-live.swbins.workers.dev/ws',others=new Map();
+const flashL=new THREE.PointLight(0xffffff,0,8);scene.add(flashL);   // 남의 사진 불빛 — 등을 더하고 빼면 three.js 가 셰이더를 모두 다시 만들어 멈칫한다
 let ws=null,roomN=0,retry=0,lastSent=0,sentX=Infinity,sentZ=Infinity,sentR=Infinity,hiddenAt=0;
 function liveSend(o){if(ws&&ws.readyState===1)try{ws.send(JSON.stringify(o));}catch(e){}}
 function crowdChip(){const n=others.size;$('crowd').style.display=ws&&ws.readyState===1?'':'none';$('crowd').textContent=n?`👥 같이 ${n+1}명`:'👥 지금은 나 혼자';}
 function addOther(p){if(others.has(p.id))return;const g=person(p.look&&p.look.coat!=null?p.look:{coat:0x6a6a6a},'🕵 '+p.nick);   // 🕵 = 다른 탐정(사람), 주민과 구분
   g.position.set(p.x,0,p.z);g.rotation.y=p.r;others.set(p.id,{g,x:p.x,z:p.z,r:p.r});crowdChip();}
-function dropOther(id){const o=others.get(id);if(!o)return;scene.remove(o.g);others.delete(id);crowdChip();}
+function dropOther(id){const o=others.get(id);if(!o)return;dropMesh(o.g);others.delete(id);crowdChip();}
 function liveConnect(){
   if(Q.has('solo')||ws)return;
   try{ws=new WebSocket(`${LIVE_WS}?room=case${CN}-${roomN}`);}catch(e){ws=null;return;}
@@ -407,7 +409,7 @@ function liveConnect(){
     else if(m.t==='p'){const o=others.get(m.id);if(o){o.x=m.x;o.z=m.z;o.r=m.r;}}
     else if(m.t==='a'){const o=others.get(m.id);if(!o)return;
       if(m.k==='wave')doAct(o.g,'wave');else if(m.k==='snow')throwSnow(o.g,true);
-      else if(m.k==='photo'){const l=new THREE.PointLight(0xffffff,30,8);l.position.set(o.g.position.x,2.2,o.g.position.z);scene.add(l);setTimeout(()=>scene.remove(l),120);}}
+      else if(m.k==='photo'){flashL.position.set(o.g.position.x,2.2,o.g.position.z);flashL.intensity=30;setTimeout(()=>flashL.intensity=0,120);}}
     else if(m.t==='full'){roomN=(roomN+1)%6;}};
   ws.onclose=()=>{ws=null;for(const id of [...others.keys()])dropOther(id);crowdChip();
     if(!document.hidden)setTimeout(liveConnect,Math.min(30000,1500*2**retry++));};
@@ -429,7 +431,7 @@ liveConnect();
 /* ── 루프 ─────────────────────────── */
 const clock=new THREE.Clock(),camPos=new THREE.Vector3(),occl=new THREE.Raycaster();
 function tick(){
-  const dt=Math.min(clock.getDelta(),0.05),t=clock.elapsedTime;
+  const dt=Math.min(clock.getDelta(),0.05),t=clock.elapsedTime;FR=dt*60;
   let dx=0,dz=0;
   if(keys['arrowup']||keys['w'])dz-=1;if(keys['arrowdown']||keys['s'])dz+=1;
   if(keys['arrowleft']||keys['a'])dx-=1;if(keys['arrowright']||keys['d'])dx+=1;
@@ -477,7 +479,7 @@ function tick(){
   const a=snowGeo.attributes.position.array;
   for(let i=0;i<SN;i++){a[i*3+1]-=dt*2;a[i*3]+=Math.sin(t+i)*dt*0.3;if(a[i*3+1]<0)a[i*3+1]=30;}
   snowGeo.attributes.position.needsUpdate=true;snow.position.set(p.x,0,p.z);lantern.position.set(p.x,3.2,p.z+1.5);
-  camPos.set(p.x,p.y+11,p.z+15);camera.position.lerp(camPos,0.08);camera.lookAt(p.x,p.y+1.6,p.z);
+  camPos.set(p.x,p.y+11,p.z+15);camera.position.lerp(camPos,1-0.92**FR);camera.lookAt(p.x,p.y+1.6,p.z);
   // 카메라와 나 사이 건물은 반투명
   {const to=new THREE.Vector3(p.x,1.5,p.z),dir=to.clone().sub(camera.position),dist=dir.length();
    occl.set(camera.position,dir.normalize());occl.far=dist;const hit=new Set(occl.intersectObjects(walls,false).map(h=>h.object));
