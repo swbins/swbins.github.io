@@ -144,7 +144,7 @@
     box.addEventListener('focus', function () { picShow(box); });
     box.addEventListener('blur', function () { c.hidden = true; ptr(box, 'pointerleave', 0, 0); });
     var hint = box.parentNode && box.parentNode.querySelector && box.parentNode.querySelector(':scope > .pz-kh');
-    if (!hint && box.parentNode) { hint = document.createElement('p'); hint.className = 'pz-kh'; hint.textContent = '⌨ 키보드: 그림에 Tab → 화살표로 옮기고 Enter'; box.parentNode.insertBefore(hint, box.nextSibling); }
+    if (!hint && box.parentNode && !(window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches)) { hint = document.createElement('p'); hint.className = 'pz-kh'; hint.textContent = '⌨ 키보드: 그림에 Tab → 화살표로 옮기고 Enter'; box.parentNode.insertBefore(hint, box.nextSibling); }
   }
   new MutationObserver(function () { [].forEach.call(document.querySelectorAll('.pz-pic'), picPrep); }).observe(document.documentElement, { childList: true, subtree: true });
 

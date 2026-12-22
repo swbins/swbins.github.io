@@ -984,9 +984,10 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     + '.pz-board{position:relative;height:440px;border-radius:8px;background:#b8875a radial-gradient(circle at 30% 20%,#c99a6b 0,#a87547 70%);box-shadow:inset 0 0 0 10px #6b4426,inset 0 0 30px #0005;touch-action:none;user-select:none;overflow:hidden}'
     + '.pz-bd-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.pz-thread{stroke:#c0392b;stroke-width:3;stroke-linecap:round}.pz-thread.temp{stroke-dasharray:6 5;opacity:.8}'
     + '.pz-board .pz-card{display:block;flex-direction:column;position:absolute;width:28%;max-width:190px;padding:16px 10px 10px;background:#fbf6ea;border:0;box-shadow:2px 3px 6px #0006;text-align:left;font-family:inherit;color:#2a2a2a;cursor:grab}'
-    + '.pz-card i{position:absolute;top:4px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#d9534f;box-shadow:0 1px 2px #0007}'
-    + '.pz-card b{display:block;font-size:13px;margin-bottom:3px}.pz-card span{display:block;font-size:11.5px;line-height:1.4;color:#555}.pz-card.on{outline:3px solid #f1c40f}'
-    + '@media (max-width:620px){.pz-board{height:520px}.pz-card{width:42%}.pz-card span{font-size:11px}}'
+    + '.pz-board .pz-card i{position:absolute;top:4px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#d9534f;box-shadow:0 1px 2px #0007}'
+    + '.pz-board .pz-card b{display:block;font-size:13px;margin-bottom:3px}.pz-board .pz-card span{display:block;font-size:11.5px;line-height:1.4;color:#555}.pz-card.on{outline:3px solid #f1c40f}'
+    + '@media (max-width:620px){.pz-board{height:520px}.pz-board .pz-card{width:42%}.pz-board .pz-card span{font-size:11px}}'
+    + '.pz-in.pic .pz-msg{position:sticky;bottom:46px;z-index:5;box-sizing:border-box;min-height:52px;margin:0;padding:6px 0;line-height:1.45;background:var(--bg,#F3F5EE)}'
     + '.pz-tw{margin:0}.pz-tw figcaption{font-size:12px;font-weight:700;color:var(--sub,#5A6650);margin:0 0 3px}'
     + '.pz-in input{width:100%;font-size:18px;padding:10px 12px;border:0;border-bottom:2px solid var(--ink,#2A3324);border-radius:0;background:var(--face2,#FAFBF7);color:var(--ink,#2A3324);font-family:inherit}';
 
@@ -1010,7 +1011,6 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     ['t', 'x', 'q', 'body', 'msg', 'says', 'h', 'skip', 'ok'].forEach(function (k) { pzEl[k] = document.getElementById('pz-' + k); });
     pzEl.w = w;
     pzEl.x.addEventListener('click', pzClose);
-    w.addEventListener('click', function (e) { if (e.target === w) pzClose(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !w.hidden) pzClose(); });
     pzEl.h.addEventListener('click', function () {
       var d = pzCur, s = pzS(d.id); if (s.h >= d.hints.length) return;
@@ -1021,7 +1021,12 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     pzEl.skip.addEventListener('click', function () { var s = pzS(pzCur.id); if (s.h < pzCur.hints.length) return; s.skip = 1; pzDone(); });
     pzEl.ok.addEventListener('click', function () { if (pzCur && pzCur._ok) pzCur._ok(); });
   }
-  function pzClose() { pzEl.w.hidden = true; pzCur = null; }
+  /* 닫아도 하던 것은 그대로 — 화면 조각을 통째로 들고 있다가 같은 판에서 다시 열면 도로 붙인다 */
+  function pzClose() {
+    var d = pzCur;
+    if (d) { d._keep = { st: st, els: [].slice.call(pzEl.body.childNodes), hide: pzEl.ok.hidden, off: pzEl.ok.disabled, txt: pzEl.ok.textContent }; }
+    pzEl.w.hidden = true; pzCur = null;
+  }
   function pzSays() {
     var d = pzCur, s = pzS(d.id), box = pzEl.says; box.innerHTML = '';
     d.hints.slice(0, s.h).forEach(function (h, i) {
@@ -1038,7 +1043,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
   }
   function pzMsg(t, bad) {
     pzEl.msg.textContent = t || ''; pzEl.msg.classList.toggle('good', !bad && !!t);
-    if (t) requestAnimationFrame(function () { pzEl.msg.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+    if (t && !pzEl.body.querySelector('.pz-pic')) requestAnimationFrame(function () { pzEl.msg.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
     if (bad) { sfx('bad'); var b = pzEl.body; b.classList.remove('pz-shake'); void b.offsetWidth; b.classList.add('pz-shake'); }
   }
   function pzDone() {
@@ -1048,11 +1053,13 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     if (d.win && d.win.length) play(d.win, fin); else fin();
   }
   function pzOpen(d) {
-    pzCur = d; d._ok = null;
+    var kp = d._keep && d._keep.st === st ? d._keep : null; d._keep = null; pzCur = d; if (!kp) { d._ok = null; d._back = null; }
     count(EP.cnt + '-pz' + d.id + '-open', EP.cntName + ' 퍼즐 열기 · ' + d.title);
     pzEl.t.textContent = '퍼즐 · ' + d.title; pzEl.q.textContent = d.q || ''; pzEl.body.innerHTML = ''; pzMsg('');
     pzEl.ok.hidden = false; pzEl.ok.disabled = false; pzEl.ok.textContent = d.okText || '확인';
-    PZ_UI[d.type](d, pzEl.body);
+    if (kp) { kp.els.forEach(function (x) { pzEl.body.appendChild(x); }); pzEl.ok.hidden = kp.hide; pzEl.ok.disabled = kp.off; pzEl.ok.textContent = kp.txt; if (d._back) d._back(); }
+    else PZ_UI[d.type](d, pzEl.body);
+    pzEl.body.parentNode.classList.toggle('pic', !!pzEl.body.querySelector('.pz-pic'));
     pzSays(); pzBar(); pzEl.w.hidden = false; pzEl.x.focus();
   }
   /* ── 하루 한 통(앱 전용 B, 11-26) — 화 데이터에 var LETTERS = [{ id, day, from, title, need, lines, clues }] 가 있으면
@@ -1185,7 +1192,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
       d._ok = function () {
         var a = cur.map(function (c) { return chars[c]; }).join('');
         var same = a.split('').sort().join('') === String(d.answer).split('').sort().join('');
-        if (PZ_CHECK.lock(d, a)) pzDone(); else pzMsg((same && d.no) || '딸깍… 열리지 않는다.', true);
+        if (PZ_CHECK.lock(d, a)) pzDone(); else pzMsg((same && d.no) || d.miss || (d.okText ? '아닌 것 같다. 다시 살펴보자.' : '딸깍… 열리지 않는다.'), true);
       };
       pzEl.ok.textContent = d.okText || '열어 보기';
     },
@@ -1482,7 +1489,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
         }
         pzMsg(d.no || '이 단서로는 저 말을 깨지 못한다.', true);
       }
-      upd(); draw(); pzEl.ok.hidden = true;
+      upd(); draw(); pzEl.ok.hidden = true; d._back = draw;   // 그사이 모은 단서도 보이게
     }
   };
   /* ── 퍼즐 엔진 끝 ── */
@@ -1497,7 +1504,15 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     $('b-note').hidden = !inGame; $('b-hint').hidden = !(which === 'hub' || which === 'ded');
     $('snow').hidden = !(which === 'title' || which === 'talk') || !EP.snow;
     $('vf').hidden = !(which === 'title' || which === 'talk');
-    var L = $('L-' + which); if (L) L.scrollTop = 0;
+    var L = $('L-' + which); if (L) L.scrollTop = which === 'hub' ? hubY : 0;
+  }
+  /* 목록에서 고른 자리 — 만나고 돌아오면 그 자리로. 핵심 단서가 막 다 모였을 때만 맨 위(「추리 시작」)로 */
+  var hubY = 0, hubReady = false;
+  $('L-hub').addEventListener('click', function () { hubY = $('L-hub').scrollTop; }, true);
+  /* 막 뜬 고르기는 잠깐 누름을 받지 않는다 — 대화를 빨리 넘기던 손가락이 답을 고르지 않게. 계속 두드리는 동안은 이어서 막는다(키보드·대신 누름은 그대로) */
+  function calm(el, ms) {
+    el._calm = { t: Date.now(), ms: ms }; if (el._calmOn) return; el._calmOn = 1;
+    el.addEventListener('click', function (e) { var c = el._calm, n = Date.now(); if (!c || !e.isTrusted || !e.detail) return; if (n - c.t < c.ms) { c.t = n; e.stopPropagation(); e.preventDefault(); } else el._calm = null; }, true);
   }
   function show(which) {
     if (which === curLayer || RM) { curLayer = which; clearTimeout(shutT); apply(which); return; }
@@ -1581,6 +1596,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
 
   /* ── 조사 — 사건 파일 ── */
   function hub() {
+    var rdy = KEYS.every(function (k) { return st.clues.indexOf(k) >= 0; }); if (rdy && !hubReady) hubY = 0; hubReady = rdy;
     st.scene = 'hub'; save(); setBg(HOME_BG); show('hub');
     var vs = $('viewsw'); vs.innerHTML = '';
     if (TWO) {
@@ -1625,6 +1641,9 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     $('hub-meter').innerHTML = '핵심 단서 <b>' + got + '</b> / ' + KEYS.length + ' · 단서판 ' + st.clues.length + ' / ' + Object.keys(CLUES).length;
     $('hub-hint').textContent = ready ? '핵심 단서가 다 모였다. 이제 범인을 지목할 차례.' : (TWO ? '장소마다 겨울로 한 번, 여름으로 한 번 — 둘 다 봐야 단서가 다 모인다.' : '현장을 살피고 사람들에게 물어 단서를 모으자. 모자라면 위의 「' + EP.pet + ' 힌트」.');
     $('solve-why').textContent = ready ? '' : '핵심 단서 ' + (KEYS.length - got) + '개가 더 필요해요';
+    var top = $('b-solve2'); if (!top) { top = document.createElement('button'); top.type = 'button'; top.id = 'b-solve2'; top.className = 'btn'; top.textContent = '추리 시작'; top.style.margin = '0 0 18px'; top.addEventListener('click', function () { $('b-solve').click(); }); $('hub-hint').insertAdjacentElement('afterend', top); }
+    top.hidden = !ready; top.style.display = ready ? '' : 'none';
+    if (ready) { var rest = SUSPECTS.filter(function (k) { return !(Q[k] || []).some(function (_, i) { return st.asked[k + i]; }); }).length; if (rest) $('hub-hint').textContent = '핵심 단서가 다 모였다. 바로 범인을 지목해도 되고, 아직 안 만난 ' + rest + '명에게 더 물어봐도 된다.'; }
   }
   function ask(k) {
     show('talk'); setBg(P[k].bg || HOME_BG); $('t-cgf').hidden = true;
@@ -1633,7 +1652,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     pic.alt = p.name; pic.hidden = false; pic.classList.remove('zoom'); pic.classList.toggle('cat', PETS.indexOf(k) >= 0); lastWho = k + '/'; emoSet($('t-emo'), null);
     $('t-name').textContent = p.name; $('t-line').className = 'line'; $('t-line').textContent = '무엇을 물어볼까요?';
     $('t-next').hidden = true;
-    var box = $('t-choices'); box.innerHTML = ''; box.hidden = false;
+    var box = $('t-choices'); box.innerHTML = ''; box.hidden = false; calm(box, 350);
     Q[k].forEach(function (it, i) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'paper' + (st.asked[k + i] ? ' done' : '');
       b.innerHTML = '<i></i><span></span>'; b.querySelector('i').textContent = st.asked[k + i] ? '[✓]' : '[ ]'; b.querySelector('span').textContent = it.q;
@@ -1665,7 +1684,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
       list.appendChild(d);
     });
     if (!cb) for (var g = st.clues.length; g < total; g++) { var h = document.createElement('div'); h.className = 'ccard ghost'; h.innerHTML = '<i class="pin"></i><b>?</b>'; list.appendChild(h); }
-    $('sheet').hidden = false;
+    $('sheet').hidden = false; for (var up = list; up && up !== document.body; up = up.parentNode) up.scrollTop = 0;
     yarn();
   }
   function yarn() {
@@ -1707,7 +1726,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     count(EP.cnt + '-q' + (st.step + 1), EP.cntName + ' 추리 질문 ' + (st.step + 1));
     $('d-n').textContent = '질문 ' + (st.step + 1) + ' / ' + STEPS.length; $('d-q').textContent = s.q; $('d-sub').textContent = s.sub;
     $('d-say').hidden = true;
-    var box = $('d-opts'); box.innerHTML = ''; box.className = 'opts';
+    var box = $('d-opts'); box.innerHTML = ''; box.className = 'opts'; calm(box, 600);
     if (!st.sr) st.sr = [];
     function wrong(btn, why) { sfx('bad'); st.miss++; if (st.sr[st.step] == null) st.sr[st.step] = 0; save(); lives(); if (btn) btn.classList.add('no'); var say = $('d-say'); say.textContent = why; say.hidden = false; say.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' }); }
     function right() { sfx('ok'); if (st.sr[st.step] == null) st.sr[st.step] = 1; st.step++; save(); if (st.step >= STEPS.length) finale(); else deduce(); }
@@ -1791,7 +1810,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
       var stars = Math.max(1, 5 - st.miss/*pz*/ - pzPen()/*/pz*/); sfx(stars === 5 ? 'five' : 'solve');
       $('e-stars').textContent = '★★★★★'.slice(0, stars) + '☆☆☆☆☆'.slice(0, 5 - stars);
       $('e-rank').textContent = ['', '탐정 조수 — 실수 N번. ' + EP.pet + '가 많이 도와줬네요.', '견습 탐정 — 실수 N번.', '탐정 — 실수 N번, 제법이에요.', '일류 탐정 — 실수 한 번, 거의 완벽해요.', '명탐정 — 한 번도 틀리지 않았어요.'][stars].replace('N', st.miss)/*pz*/ + pzNote()/*/pz*/;/*pz*/ pzRank(stars);/*/pz*/
-      /*side*/ (function () { var el = $('e-side'); if (!el) return; if (stars === 5) { try { localStorage.setItem('swbins-side-3', '1'); } catch (e) {} el.innerHTML = '<a class="btn" href="https://github.com/swbins/hangyeoul/releases/latest" style="text-decoration:none;display:inline-block" data-goatcounter-click="download-hangyeoul-side">★ 번외편 「교가 4절」 — PC 앱에서 이어져요</a>'; } else { el.innerHTML = '<p style="margin:0;color:var(--muted);font-size:14px">번외편 「교가 4절」는 PC 앱에서 할 수 있어요(앱에서 본편을 별 다섯 개로 풀면 열려요).</p>'; } })(); /*/side*/
+      /*side*/ (function () { var el = $('e-side'); if (!el) return; if (stars === 5) { try { localStorage.setItem('swbins-side-3', '1'); } catch (e) {} el.innerHTML = '<a class="btn" href="https://github.com/swbins/hangyeoul/releases/latest" style="text-decoration:none;display:inline-block" data-goatcounter-click="download-hangyeoul-side">★ 번외편 「교가 4절」 — PC 앱에서 이어져요</a>'; } else { el.innerHTML = '<p style="margin:0;color:var(--muted);font-size:14px">번외편 「교가 4절」은 PC 앱에서 할 수 있어요(앱에서 본편을 별 다섯 개로 풀면 열려요).</p>'; } })(); /*/side*/
       if (typeof EP_PIECE !== 'undefined') (function () {
         var el = $('e-piece'); if (!el) return;
         var pc = {}; try { pc = JSON.parse(localStorage.getItem('swbins-s2-pieces') || '{}') || {}; } catch (e) { pc = {}; }
@@ -1805,7 +1824,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
   }
 
   /* ── 시작 · 이어하기 · 다시 ── */
-  function begin() { st = fresh(); save(); $('nb-n').textContent = 0; count(EP.cnt + '-start', EP.cntName + ' 시작'); setBg(S.intro.bg); if (S.intro.toon) webtoon(S.intro.lines, hub, S.intro.toon); else play(S.intro.lines, hub); }
+  function begin() { hubY = 0; hubReady = false; st = fresh(); save(); $('nb-n').textContent = 0; count(EP.cnt + '-start', EP.cntName + ' 시작'); setBg(S.intro.bg); if (S.intro.toon) webtoon(S.intro.lines, hub, S.intro.toon); else play(S.intro.lines, hub); }
   function resume() {
     $('nb-n').textContent = st.clues.length;
     if (st.scene === 'end') showEnd(); else if (st.scene === 'ded' && st.step >= STEPS.length) finale(); else if (st.scene === 'ded') deduce(); else hub();
