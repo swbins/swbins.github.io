@@ -14,6 +14,9 @@
 <meta property="og:description" content="업무 틀 17개로 우리 회사 업무 앱을, 홈페이지 틀 6개로 여러 쪽 홈페이지를 만들고 PC 프로그램(exe)·안드로이드 앱(apk)으로 뽑습니다. 무료, exe 하나, 데이터는 내 PC 에만.">
 <meta property="og:image" content="https://swbins.github.io/appgongbang/assets/poster.png">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="../spine.css">
 <style>
 .gallery { margin: 56px 0 8px; }
@@ -52,7 +55,7 @@ document.querySelectorAll('[data-theme-btn]').forEach(function(b){b.setAttribute
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-theme-btn]');if(!b)return;mode=b.getAttribute('data-theme-btn');try{localStorage.setItem(KEY,mode)}catch(x){}apply();});
 apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener('change',apply);})();
 </script>
-  <div class="page">
+  <main class="page">
 
   <section class="title">
     <p class="kicker">작은 회사·가게·모임용 · Windows 10/11 · 무료</p>
@@ -162,7 +165,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     <span>문의·버그: <a href="https://github.com/swbins/appgongbang/issues">Issues</a> · 방문 수는 쿠키 없는 <a href="https://www.goatcounter.com">GoatCounter</a> 로만 셉니다.</span>
     <p class="legal">Claude 는 Anthropic, PBC 의 상표입니다. 앱공방은 이 회사와 제휴·보증 관계가 없는 독립 앱입니다. 소개 영상 배경음악: 「Go Ahead — The Soundlings」(YouTube 오디오 보관함).</p>
   </footer>
-  </div>
+  </main>
 </div>
 
 <script>

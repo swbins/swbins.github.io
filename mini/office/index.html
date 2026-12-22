@@ -3,7 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>출근 도장 — 주식회사 오늘도</title>
+<title>출근 도장 — 이름 없는 세계</title>
+<link rel="modulepreload" href="../vendor/three-0.160.0.module.min.js">
+<meta name="description" content="회사 로비에서 출근 찍고, 퇴근은 엘리베이터로.">
+<link rel="canonical" href="https://swbins.github.io/mini/office/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="swbins">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://swbins.github.io/mini/office/">
+<meta property="og:title" content="출근 도장 — 이름 없는 세계">
+<meta property="og:description" content="회사 로비에서 출근 찍고, 퇴근은 엘리베이터로.">
+<meta property="og:image" content="https://swbins.github.io/nameless-world/assets/poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#1a2030;font-family:"Pretendard","Malgun Gothic",sans-serif;color:#2b2620}
   canvas{display:block;touch-action:none}
@@ -11,7 +26,7 @@
   .chip{background:#f4ecdc;border:1.5px solid #2b2620;border-radius:4px;padding:6px 10px;font-size:13px;box-shadow:2px 2px 0 #2b2620}
   .btn{background:#f4ecdc;border:1.5px solid #2b2620;border-radius:4px;padding:8px 14px;font-size:14px;cursor:pointer;box-shadow:2px 2px 0 #2b2620;font-family:inherit;color:#2b2620}
   .btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 #2b2620}
-  .btn.main{background:#c9472f;color:#fff8ec}
+  .btn.main{background:#b53d27;color:#fff8ec}
   .btn:disabled{opacity:.5}
   #acts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:10px;z-index:5}
   #acts .btn{width:66px;height:62px;padding:4px 0 0;font-size:22px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center}
@@ -41,6 +56,53 @@
 </style>
 </head>
 <body>
+<script>
+// 웹판 3D 게임 첫 화면 — 받는 동안 「불러오는 중」, 3D 가 안 되면 까닭과 다른 놀이 안내. build_web.py 가 mini/*/index.html 맨 앞에 넣는다(앱판엔 없음).
+(function () {
+  var done = false, wrap = document.createElement('div');
+  wrap.id = 'boot';
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#f4ecdc;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
+  var box = document.createElement('div');
+  box.setAttribute('role', 'status');
+  box.style.maxWidth = '420px';
+  wrap.appendChild(box);
+  function text(t, big) { var p = document.createElement('p'); p.textContent = t; p.style.cssText = 'margin:0 0 10px' + (big ? ';font-size:20px;font-weight:700' : ''); box.appendChild(p); return p; }
+  function link(t, href) {
+    var a = document.createElement('a'); a.textContent = t; a.href = href;
+    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#f4ecdc;color:#2b2620;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
+  }
+  function again() { link('다시 불러오기', location.href).addEventListener('click', function (e) { e.preventDefault(); location.reload(); }); }
+  function others() { link('한겨울 사진관 — 그림으로 하는 추리', '/hangyeoul/play/'); link('쉬어가기 — 운세·타로·심리테스트', '/rest/'); }
+  text(document.title.split(' — ')[0], true);
+  text('3D 장소를 불러오는 중이에요…');
+  document.body.insertBefore(wrap, document.body.firstChild);
+  function fail(head, why, retry) {
+    if (done) return;
+    done = true; clearTimeout(slow); see.disconnect();
+    box.textContent = ''; box.setAttribute('role', 'alert');
+    text(head, true); text(why);
+    if (retry) again();
+    others();
+  }
+  var slow = setTimeout(function () { text('조금 오래 걸리네요. 인터넷이 느리면 더 기다리거나 다시 불러와 주세요.'); again(); others(); }, 15000);
+  // 게임이 그림판(canvas)을 붙이면 준비된 것 — 그 뒤 오류는 게임이 알아서 한다
+  var see = new MutationObserver(function () {
+    if (done || !document.querySelector('body > canvas')) return;
+    done = true; clearTimeout(slow); see.disconnect(); wrap.remove();
+  });
+  see.observe(document.body, {childList: true});
+  var NO3D = ['이 브라우저에선 3D 를 열 수 없어요', '브라우저 설정의 「하드웨어 가속」이 꺼져 있거나 오래된 기기일 수 있어요. 다른 브라우저로 열거나, 3D 가 아닌 놀이를 해 보세요.'];
+  var ok = false;
+  try { var c = document.createElement('canvas'), g = c.getContext('webgl2') || c.getContext('webgl'); ok = !!g; if (g) { var x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } } catch (e) {}
+  if (!ok) { fail(NO3D[0], NO3D[1]); return; }
+  function broke(msg) {
+    if (/WebGL/i.test(msg || '')) fail(NO3D[0], NO3D[1]);
+    else fail('게임을 불러오지 못했어요', '인터넷이 끊겼거나 파일을 받지 못했어요. 잠시 뒤 다시 불러와 주세요.', true);
+  }
+  addEventListener('error', function (e) { if (e.target && e.target.tagName && e.target.tagName !== 'SCRIPT') return; broke(e.message); }, true);
+  addEventListener('unhandledrejection', function (e) { broke(e.reason && e.reason.message); });
+})();
+</script>
 <div class="hud">
   <span class="chip" id="nick"></span>
   <span class="chip" id="clock">🕘 --:--</span>
@@ -75,7 +137,7 @@
   <div class="row" id="dlgR"></div>
 </div></div>
 
-<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"../vendor/three-0.160.0.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import {makeChibi, animateChibi, doAct} from '../chibi.js';
@@ -498,6 +560,23 @@ const ACTS={
 };
 document.querySelectorAll('#acts .btn').forEach(b=>b.onclick=()=>{if(busy&&b.dataset.a!=='stretch')return;ACTS[b.dataset.a]();});
 
+/* 퇴근 기록 카드 — 캔버스로 그려 PNG 로 저장(이 기기 안에서만, 서버로 안 보냄) */
+function saveCard(title,line,work,d){
+  const c=document.createElement('canvas');c.width=720;c.height=400;const g=c.getContext('2d');
+  g.fillStyle='#f4ecdc';g.fillRect(0,0,720,400);
+  g.strokeStyle='#2b2620';g.lineWidth=4;g.strokeRect(14,14,692,372);
+  g.fillStyle='#6f6354';g.font='22px sans-serif';
+  g.fillText('주식회사 오늘도 · 퇴근 기록',40,66);
+  g.fillText(`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`,40,100);
+  g.fillStyle='#2b2620';g.font='bold 52px sans-serif';g.fillText(title.replace(/\s*[\u{1F300}-\u{1FAFF}]\s*/gu,' ').trim(),40,190);
+  g.font='26px sans-serif';
+  const words=line.split(' ');let row='',y=250;
+  for(const w of words){const test=row?row+' '+w:w;if(g.measureText(test).width>640&&row){g.fillText(row,40,y);row=w;y+=38;}else row=test;}
+  if(row)g.fillText(row,40,y);
+  if(work){g.fillStyle='#6f6354';g.font='22px sans-serif';g.fillText(work,40,356);}
+  const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='퇴근기록-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.png';a.click();
+  toast('🖼 카드를 저장했어요');
+}
 function leaveCard(tm,m,d,t){
   let title,line;
   if(isOff(d)){title='주말 출근…?';line='쉬는 날인데 로비까지 왔네요. 오늘 기록은 남기지 않아요.';}
@@ -510,6 +589,9 @@ function leaveCard(tm,m,d,t){
   const work=t.in&&t.out?((mins(t.out)-mins(t.in))):0;
   dialog(title,'주식회사 오늘도 · 퇴근 기록',`<p>${line}</p>`+(work>0?`<p style="color:#685c4c;font-size:13px">출근 ${t.in} → 퇴근 ${t.out} · 회사에 ${work/60|0}시간 ${work%60}분${t.coffee?' · 커피 '+t.coffee+'잔':''}</p>`:''),
     [['📒 내 기록',()=>{back();showRec();}],['로비로 돌아가기',back,'main']]);
+  const sv=document.createElement('button');sv.className='btn';sv.textContent='🖼 카드 저장';sv.setAttribute('aria-label','오늘 퇴근 기록을 그림 파일로 저장');
+  sv.onclick=()=>saveCard(title,line.replace(/<br>/g,' '),work>0?`출근 ${t.in} → 퇴근 ${t.out} · 회사에 ${work/60|0}시간 ${work%60}분`:'',d);
+  $('dlgR').insertBefore(sv,$('dlgR').firstChild);
   if(outCount)outCount.then(r=>{if(!r||!r.rank)return;const p=document.createElement('p');p.style.cssText='color:#685c4c;font-size:13px';
     p.textContent=`🛗 오늘 전국 ${r.rank}번째 퇴근`+(r.working?` · 아직 ${r.working}명 근무 중`:' · 이제 다 퇴근했어요');$('dlgB').appendChild(p);});
 }

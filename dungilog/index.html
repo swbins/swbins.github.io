@@ -14,6 +14,9 @@
 <meta property="og:description" content="체험단 글을 블로그·카페·인스타·스레드·틱톡·쇼츠에 따로 쓰는 일을 한 번에. 메모 몇 줄과 사진으로 6곳 글 초안을 내 말투로, 협찬 조건·마감·받은 돈 장부까지. 무료, 내 PC 안에서만.">
 <meta property="og:image" content="https://swbins.github.io/dungilog/assets/poster.png">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="../spine.css">
 </head>
 <body class="prod">
@@ -32,7 +35,7 @@ document.querySelectorAll('[data-theme-btn]').forEach(function(b){b.setAttribute
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-theme-btn]');if(!b)return;mode=b.getAttribute('data-theme-btn');try{localStorage.setItem(KEY,mode)}catch(x){}apply();});
 apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener('change',apply);})();
 </script>
-  <div class="page">
+  <main class="page">
 
   <section class="title">
     <p class="kicker">체험단·협찬 블로거용 · Windows 10/11 · 무료</p>
@@ -104,7 +107,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     <span>문의·버그: <a href="https://github.com/swbins/dungilog/issues">Issues</a> · 방문 수는 쿠키 없는 <a href="https://www.goatcounter.com">GoatCounter</a> 로만 셉니다.</span>
     <p class="legal">네이버 블로그·카페는 NAVER Corp., Instagram 은 Meta, TikTok 은 ByteDance, Claude 는 Anthropic, PBC 의 상표입니다. 둥이로그는 이 회사들과 제휴·보증 관계가 없는 독립 앱입니다.</p>
   </footer>
-  </div>
+  </main>
 </div>
 
 <script>

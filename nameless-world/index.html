@@ -14,6 +14,9 @@
 <meta property="og:description" content="둥글게 선 문들 가운데 분수 광장에서 다른 사람들과 같이 걷다가 포장마차·남극·우주정거장·조선 장터로 들어가는 Windows 앱. 장소마다 단추 몇 개, 1~2분. 무료.">
 <meta property="og:image" content="https://swbins.github.io/nameless-world/assets/poster.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="../spine.css">
 </head>
 <body class="prod">
@@ -32,7 +35,7 @@ document.querySelectorAll('[data-theme-btn]').forEach(function(b){b.setAttribute
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-theme-btn]');if(!b)return;mode=b.getAttribute('data-theme-btn');try{localStorage.setItem(KEY,mode)}catch(x){}apply();});
 apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener('change',apply);})();
 </script>
-  <div class="page">
+  <main class="page">
 
   <section class="title">
     <p class="kicker">3D 미니게임 · 다 같이 · 브라우저에서 바로 · 무료</p>
@@ -100,7 +103,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     <span>이름 없는 세계 · <a href="https://github.com/swbins/nameless-world/blob/main/PRIVACY.md">개인정보 처리 안내</a> · <a href="https://github.com/swbins/nameless-world/blob/main/TERMS.md">이용 약관</a> · <a href="https://github.com/swbins/nameless-world/blob/main/THIRD-PARTY-NOTICES.md">오픈소스 고지</a> · <a href="https://github.com/swbins/nameless-world/issues">문의·버그</a> · <a href="../">다른 앱</a></span>
     <span>방문 수는 쿠키 없는 <a href="https://www.goatcounter.com">GoatCounter</a> 로만 셉니다(이 페이지만 — 앱은 아무것도 세지 않아요).</span>
   </footer>
-  </div>
+  </main>
 </div>
 
 <script>

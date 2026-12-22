@@ -14,6 +14,9 @@
 <meta property="og:description" content="한 번 해 보이면 그대로 따라 하고, 정한 시각에 돌리는 Windows 업무 자동화 프로그램. 개발자라면 시험·디버그·git·DB 를 한 창에서 하는 작업대도 있습니다. 무료 로컬 AI 가 기본이라 AI 요금이 없고, AI 없이도 기본 기능은 그대로 됩니다.">
 <meta property="og:image" content="https://swbins.github.io/taskhand/assets/poster.png">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="../spine.css">
 </head>
 <body class="prod">
@@ -32,7 +35,7 @@ document.querySelectorAll('[data-theme-btn]').forEach(function(b){b.setAttribute
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-theme-btn]');if(!b)return;mode=b.getAttribute('data-theme-btn');try{localStorage.setItem(KEY,mode)}catch(x){}apply();});
 apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener('change',apply);})();
 </script>
-  <div class="page">
+  <main class="page">
 
   <section class="title">
     <p class="kicker">Windows 10/11 · 무료 · AI 요금 없음</p>
@@ -115,7 +118,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     <p class="legal">Claude·Claude Code 는 Anthropic, PBC 의 상표이고, ChatGPT·Codex 는 OpenAI, Gemini 는 Google 의 상표입니다.
       Taskhand 는 이 회사들과 제휴·보증 관계가 없는 독립 제품입니다.</p>
   </footer>
-  </div>
+  </main>
 </div>
 
 <script>

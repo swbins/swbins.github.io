@@ -12,7 +12,7 @@ canvas{display:block;touch-action:none}
 .chip{background:#f4ecdc;border:1.5px solid #2b2620;border-radius:4px;padding:6px 10px;font-size:13px;box-shadow:2px 2px 0 #2b2620}
 .btn{background:#f4ecdc;border:1.5px solid #2b2620;border-radius:4px;padding:8px 14px;font-size:14px;cursor:pointer;box-shadow:2px 2px 0 #2b2620;font-family:inherit;color:#2b2620}
 .btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 #2b2620}
-.btn.main{background:#c9472f;color:#fff8ec}
+.btn.main{background:#b53d27;color:#fff8ec}
 #acts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:10px;z-index:5}
 #acts .btn{width:66px;height:62px;padding:4px 0 0;font-size:22px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center}
 #acts .btn small{font-size:12px;margin-top:3px}
@@ -38,7 +38,7 @@ const HTML = `
 <div class="panel" id="dlg"><div class="card"><h3 id="dlgT"></h3><div class="who" id="dlgW"></div><div id="dlgB"></div><div class="row" id="dlgR"></div></div></div>`;
 
 export function start(G) {
-  document.title = G.title + ' — 쉬어가기 미니게임';
+  document.title = G.title + (G.key === 'plaza' ? '' : ' — 이름 없는 세계');
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
   document.body.insertAdjacentHTML('beforeend', HTML);
   const a11y = mountA11y(G.timer ? {timer: G.timer} : {});

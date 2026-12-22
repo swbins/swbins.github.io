@@ -1,14 +1,76 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>미니게임 광장</title></head><body>
-<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
+<title>이름 없는 세계 — 3D 광장과 작은 장소들</title>
+<link rel="modulepreload" href="../vendor/three-0.160.0.module.min.js">
+<meta name="description" content="문 서른여덟 개가 둘러선 3D 광장. 포장마차·남극·우주정거장 같은 곳으로 걸어 들어가요. 가입 없이 브라우저에서 바로.">
+<link rel="canonical" href="https://swbins.github.io/mini/plaza/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="swbins">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://swbins.github.io/mini/plaza/">
+<meta property="og:title" content="이름 없는 세계 — 3D 광장과 작은 장소들">
+<meta property="og:description" content="문 서른여덟 개가 둘러선 3D 광장. 포장마차·남극·우주정거장 같은 곳으로 걸어 들어가요. 가입 없이 브라우저에서 바로.">
+<meta property="og:image" content="https://swbins.github.io/nameless-world/assets/poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head><body>
+<script>
+// 웹판 3D 게임 첫 화면 — 받는 동안 「불러오는 중」, 3D 가 안 되면 까닭과 다른 놀이 안내. build_web.py 가 mini/*/index.html 맨 앞에 넣는다(앱판엔 없음).
+(function () {
+  var done = false, wrap = document.createElement('div');
+  wrap.id = 'boot';
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#f4ecdc;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
+  var box = document.createElement('div');
+  box.setAttribute('role', 'status');
+  box.style.maxWidth = '420px';
+  wrap.appendChild(box);
+  function text(t, big) { var p = document.createElement('p'); p.textContent = t; p.style.cssText = 'margin:0 0 10px' + (big ? ';font-size:20px;font-weight:700' : ''); box.appendChild(p); return p; }
+  function link(t, href) {
+    var a = document.createElement('a'); a.textContent = t; a.href = href;
+    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#f4ecdc;color:#2b2620;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
+  }
+  function again() { link('다시 불러오기', location.href).addEventListener('click', function (e) { e.preventDefault(); location.reload(); }); }
+  function others() { link('한겨울 사진관 — 그림으로 하는 추리', '/hangyeoul/play/'); link('쉬어가기 — 운세·타로·심리테스트', '/rest/'); }
+  text(document.title.split(' — ')[0], true);
+  text('3D 장소를 불러오는 중이에요…');
+  document.body.insertBefore(wrap, document.body.firstChild);
+  function fail(head, why, retry) {
+    if (done) return;
+    done = true; clearTimeout(slow); see.disconnect();
+    box.textContent = ''; box.setAttribute('role', 'alert');
+    text(head, true); text(why);
+    if (retry) again();
+    others();
+  }
+  var slow = setTimeout(function () { text('조금 오래 걸리네요. 인터넷이 느리면 더 기다리거나 다시 불러와 주세요.'); again(); others(); }, 15000);
+  // 게임이 그림판(canvas)을 붙이면 준비된 것 — 그 뒤 오류는 게임이 알아서 한다
+  var see = new MutationObserver(function () {
+    if (done || !document.querySelector('body > canvas')) return;
+    done = true; clearTimeout(slow); see.disconnect(); wrap.remove();
+  });
+  see.observe(document.body, {childList: true});
+  var NO3D = ['이 브라우저에선 3D 를 열 수 없어요', '브라우저 설정의 「하드웨어 가속」이 꺼져 있거나 오래된 기기일 수 있어요. 다른 브라우저로 열거나, 3D 가 아닌 놀이를 해 보세요.'];
+  var ok = false;
+  try { var c = document.createElement('canvas'), g = c.getContext('webgl2') || c.getContext('webgl'); ok = !!g; if (g) { var x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } } catch (e) {}
+  if (!ok) { fail(NO3D[0], NO3D[1]); return; }
+  function broke(msg) {
+    if (/WebGL/i.test(msg || '')) fail(NO3D[0], NO3D[1]);
+    else fail('게임을 불러오지 못했어요', '인터넷이 끊겼거나 파일을 받지 못했어요. 잠시 뒤 다시 불러와 주세요.', true);
+  }
+  addEventListener('error', function (e) { if (e.target && e.target.tagName && e.target.tagName !== 'SCRIPT') return; broke(e.message); }, true);
+  addEventListener('unhandledrejection', function (e) { broke(e.reason && e.reason.message); });
+})();
+</script>
+<script type="importmap">{"imports":{"three":"../vendor/three-0.160.0.module.min.js"}}</script>
 <script type="module">
 import {start, THREE} from '../mini.js';
 import {liveCounts} from '../live.js';
 
 // 광장 둘레의 문 — 미니게임 목록(mini/index.html)과 같은 순서. 새 장소가 생기면 여기에도 한 줄.
-const PLACES = [["village","🔍","추리마을"],["pocha","🍢","퇴근길 포장마차"],["bungeo","🐟","붕어빵 노점"],["rooftop","🌙","옥상 별 캠핑"],["mong","🌿","몽글숲"],["office","🪪","출근 도장"],["antarctica","🐧","남극 기지"],["arctic","🌌","북극 오로라"],["amazon","🐬","아마존 강 배"],["station","🛰","우주정거장"],["dino","🦕","공룡 시대"],["future","🚖","2100년 서울"],["moon","🌕","달 기지"],["deepsea","🐙","심해 잠수정"],["joseon","🪙","조선 장터"],["laundry","🫧","동네 빨래방"],["busstop","🚌","비 오는 버스 정류장"],["hangang","🪁","한강 돗자리"],["cvs","🍙","새벽 편의점"],["jjim","🐑","동네 찜질방"],["mars","🔴","화성 기지"],["everest","🏔","에베레스트 베이스캠프"],["pyramid","🔺","피라미드 안쪽"],["volcano","🌋","화산 관측소"],["sahara","🐪","사하라 사막 밤"],["liner1912","🚢","1912 대서양 여객선"],["iss-walk","🧑‍🚀","우주 유영"],["cave","🦇","깊은 동굴"],["treetop","🦥","열대 우림 꼭대기"],["dragon-palace","🐢","바닷속 용궁"],["iceage","🦣","빙하기 들판"],["stationery","🍬","학교 앞 문방구"],["arcade","🕹","지하 오락실"],["karaoke","🎤","코인 노래방"],["kimjang","🥬","김장하는 마당"],["fish-auction","🦀","새벽 수산시장 경매"],["lighthouse","🗼","외딴섬 등대"],["night-flight","✈️","밤 비행기 창가 자리"]];
+const PLACES = [["village","🔍","눈마을"],["pocha","🍢","퇴근길 포장마차"],["bungeo","🐟","붕어빵 노점"],["rooftop","🌙","옥상 별 캠핑"],["mong","🌿","몽글숲"],["office","🪪","출근 도장"],["antarctica","🐧","남극 기지"],["arctic","🌌","북극 오로라"],["amazon","🐬","아마존 강 배"],["station","🛰","우주정거장"],["dino","🦕","공룡 시대"],["future","🚖","2100년 서울"],["moon","🌕","달 기지"],["deepsea","🐙","심해 잠수정"],["joseon","🪙","조선 장터"],["laundry","🫧","동네 빨래방"],["busstop","🚌","비 오는 버스 정류장"],["hangang","🪁","한강 돗자리"],["cvs","🍙","새벽 편의점"],["jjim","🐑","동네 찜질방"],["mars","🔴","화성 기지"],["everest","🏔","에베레스트 베이스캠프"],["pyramid","🔺","피라미드 안쪽"],["volcano","🌋","화산 관측소"],["sahara","🐪","사하라 사막 밤"],["liner1912","🚢","1912 대서양 여객선"],["iss-walk","🧑‍🚀","우주 유영"],["cave","🦇","깊은 동굴"],["treetop","🦥","열대 우림 꼭대기"],["dragon-palace","🐢","바닷속 용궁"],["iceage","🦣","빙하기 들판"],["stationery","🍬","학교 앞 문방구"],["arcade","🕹","지하 오락실"],["karaoke","🎤","코인 노래방"],["kimjang","🥬","김장하는 마당"],["fish-auction","🦀","새벽 수산시장 경매"],["lighthouse","🗼","외딴섬 등대"],["night-flight","✈️","밤 비행기 창가 자리"]];
 const R = 17.5, DOOR_C = [0xc9472f, 0x2f5fa8, 0x3a8a6a, 0xd9a22b, 0x7a4a8a, 0x2b8a8a];
 const doors = [];
 let counts = {}, near = null, asked = null;
@@ -44,7 +106,7 @@ function showCounts(c) {
 const go = slug => { location.href = '../' + slug + '/'; };
 
 start({
-  key: 'plaza', title: '미니게임 광장', enter: '광장으로 들어가기', nickIcon: '⛲',
+  key: 'plaza', title: '이름 없는 세계 · 광장', enter: '광장으로 들어가기', nickIcon: '⛲',
   nick: [['산책하는', '두리번거리는', '처음 온', '심심한', '잠깐 들른', '길 잃은'], ['여행자', '구경꾼', '나그네', '손님', '동네 주민', '탐험가']],
   intro: '<p>장소 서른여덟 곳으로 가는 문이 둘러선 광장.<br>여기선 다른 사람들과 같이 돌아다녀요.</p><p>문 앞에 서면 들어갈 수 있고,<br>빨간 숫자는 그 안에 <b>지금 있는 사람</b>이에요.</p>',
   floor: {w: 40, d: 40, c1: '#b8ad98', c2: '#c4b9a4', around: 0x6f8a5a},

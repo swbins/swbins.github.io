@@ -116,6 +116,7 @@ h1 .keep { white-space: nowrap; }
        padding: 15px 22px; box-shadow: inset -4px 0 0 var(--ink); transition: transform .15s, box-shadow .15s; }
 .get strong { font-size: 1.125rem; }
 .get span { font-size: 0.8125rem; opacity: .85; }
+[data-theme="dark"] .get span, [data-theme="dark"] .spine small { opacity: 1; }   /* 어두울 때 흐리면 대비 4.0 — 4.5 넘게(WCAG 1.4.3) */
 .get:active { transform: translateX(-6px); box-shadow: inset -10px 0 0 var(--ink); }
 @media (hover: hover) { .get:hover { transform: translateX(-6px); box-shadow: inset -10px 0 0 var(--ink); } }
 .small { margin-top: 14px; font-size: 0.8125rem; color: var(--sub); word-break: keep-all; }
@@ -167,7 +168,9 @@ h1 .keep { white-space: nowrap; }
 
 /* 책등·큰 제목·주 단추 글꼴 — Sunflower Medium(OFL, fonts/OFL.txt), 한글 2,350자 부분 집합. 굵기는 글꼴 자체(400) */
 @font-face { font-family: "Sunflower"; src: url("fonts/sunflower-medium-ks.woff2") format("woff2"); font-display: swap; }
-.spine .v, h1, .btn.main, .book .v { font-family: "Sunflower", var(--font); font-weight: 400; letter-spacing: 0; }
+/* 글꼴이 늦게 와도 제목 줄 수가 안 바뀌게 — 맑은 고딕을 Sunflower 폭(0.87배)으로 줄인 대신 글꼴 */
+@font-face { font-family: "SunflowerF"; src: local("Malgun Gothic"), local("MalgunGothic"); size-adjust: 87%; ascent-override: 90%; descent-override: 25%; line-gap-override: 0%; }
+.spine .v, h1, .btn.main, .book .v { font-family: "Sunflower", "SunflowerF", var(--font); font-weight: 400; letter-spacing: 0; }
 /* 세로 글씨 — 사파리(아이폰)는 Sunflower 세로 글자를 0.9em 간격으로 놓아 겹친다. 폭 1em 판(sunflower-vertical-ks)을 세로 글씨에만 */
 @font-face { font-family: "SunflowerV"; src: url("fonts/sunflower-vertical-ks.woff2") format("woff2"); font-display: swap; }
 .spine .v, .book .v { font-family: "SunflowerV", "Sunflower", var(--font); }

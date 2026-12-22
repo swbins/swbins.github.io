@@ -3,7 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>추리마을 — 눈길 뺑소니</title>
+<title>눈마을 — 눈 덮인 3D 마을 추리 게임</title>
+<link rel="modulepreload" href="../vendor/three-0.160.0.module.min.js">
+<meta name="description" content="눈 내리는 3D 마을을 걸으며 단서를 줍고 범인을 찍는 추리 게임. 가입 없이 브라우저에서 바로, 다른 탐정들도 같이 돌아다녀요.">
+<link rel="canonical" href="https://swbins.github.io/mini/village/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="swbins">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://swbins.github.io/mini/village/">
+<meta property="og:title" content="눈마을 — 눈 덮인 3D 마을 추리 게임">
+<meta property="og:description" content="눈 내리는 3D 마을을 걸으며 단서를 줍고 범인을 찍는 추리 게임. 가입 없이 브라우저에서 바로, 다른 탐정들도 같이 돌아다녀요.">
+<meta property="og:image" content="https://swbins.github.io/nunmaeul/assets/poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#0d1424;font-family:"Pretendard","Malgun Gothic",sans-serif;color:#2b2620}
   canvas{display:block;touch-action:none}
@@ -11,7 +26,7 @@
   .chip{background:#f4ecdc;border:1.5px solid #2b2620;border-radius:4px;padding:6px 10px;font-size:13px;box-shadow:2px 2px 0 #2b2620}
   .btn{background:#f4ecdc;border:1.5px solid #2b2620;border-radius:4px;padding:8px 14px;font-size:14px;cursor:pointer;box-shadow:2px 2px 0 #2b2620;font-family:inherit}
   .btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 #2b2620}
-  .btn.main{background:#c9472f;color:#fff8ec}
+  .btn.main{background:#b53d27;color:#fff8ec}
   #act{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);display:none;z-index:5;font-size:16px;padding:12px 22px}
   #acts{position:fixed;left:12px;bottom:28px;display:flex;flex-direction:column;gap:8px;z-index:5}
   #acts .btn{width:46px;height:46px;padding:0;font-size:20px;border-radius:50%}
@@ -19,7 +34,7 @@
   #toast{position:fixed;left:50%;top:60px;transform:translateX(-50%);background:#2b2620;color:#f4ecdc;padding:8px 14px;border-radius:4px;font-size:14px;opacity:0;transition:opacity .3s;z-index:6;pointer-events:none;max-width:86vw;text-align:center}
   .panel{position:fixed;inset:0;background:rgba(10,14,24,.55);display:none;align-items:center;justify-content:center;z-index:10}
   .card{background:#f4ecdc;border:2px solid #2b2620;box-shadow:4px 4px 0 #2b2620;border-radius:6px;max-width:440px;width:88vw;max-height:80vh;overflow:auto;padding:18px 18px 14px}
-  .card a{color:#c9472f;font-weight:600}
+  .card a{color:#b53d27;font-weight:600}
   .card h3{margin:0 0 4px;font-size:18px}
   .card .who{font-size:12px;color:#685c4c;margin-bottom:10px}
   .card p{line-height:1.6;margin:6px 0;font-size:15px}
@@ -35,6 +50,53 @@
 </style>
 </head>
 <body>
+<script>
+// 웹판 3D 게임 첫 화면 — 받는 동안 「불러오는 중」, 3D 가 안 되면 까닭과 다른 놀이 안내. build_web.py 가 mini/*/index.html 맨 앞에 넣는다(앱판엔 없음).
+(function () {
+  var done = false, wrap = document.createElement('div');
+  wrap.id = 'boot';
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#f4ecdc;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
+  var box = document.createElement('div');
+  box.setAttribute('role', 'status');
+  box.style.maxWidth = '420px';
+  wrap.appendChild(box);
+  function text(t, big) { var p = document.createElement('p'); p.textContent = t; p.style.cssText = 'margin:0 0 10px' + (big ? ';font-size:20px;font-weight:700' : ''); box.appendChild(p); return p; }
+  function link(t, href) {
+    var a = document.createElement('a'); a.textContent = t; a.href = href;
+    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#f4ecdc;color:#2b2620;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
+  }
+  function again() { link('다시 불러오기', location.href).addEventListener('click', function (e) { e.preventDefault(); location.reload(); }); }
+  function others() { link('한겨울 사진관 — 그림으로 하는 추리', '/hangyeoul/play/'); link('쉬어가기 — 운세·타로·심리테스트', '/rest/'); }
+  text(document.title.split(' — ')[0], true);
+  text('3D 장소를 불러오는 중이에요…');
+  document.body.insertBefore(wrap, document.body.firstChild);
+  function fail(head, why, retry) {
+    if (done) return;
+    done = true; clearTimeout(slow); see.disconnect();
+    box.textContent = ''; box.setAttribute('role', 'alert');
+    text(head, true); text(why);
+    if (retry) again();
+    others();
+  }
+  var slow = setTimeout(function () { text('조금 오래 걸리네요. 인터넷이 느리면 더 기다리거나 다시 불러와 주세요.'); again(); others(); }, 15000);
+  // 게임이 그림판(canvas)을 붙이면 준비된 것 — 그 뒤 오류는 게임이 알아서 한다
+  var see = new MutationObserver(function () {
+    if (done || !document.querySelector('body > canvas')) return;
+    done = true; clearTimeout(slow); see.disconnect(); wrap.remove();
+  });
+  see.observe(document.body, {childList: true});
+  var NO3D = ['이 브라우저에선 3D 를 열 수 없어요', '브라우저 설정의 「하드웨어 가속」이 꺼져 있거나 오래된 기기일 수 있어요. 다른 브라우저로 열거나, 3D 가 아닌 놀이를 해 보세요.'];
+  var ok = false;
+  try { var c = document.createElement('canvas'), g = c.getContext('webgl2') || c.getContext('webgl'); ok = !!g; if (g) { var x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } } catch (e) {}
+  if (!ok) { fail(NO3D[0], NO3D[1]); return; }
+  function broke(msg) {
+    if (/WebGL/i.test(msg || '')) fail(NO3D[0], NO3D[1]);
+    else fail('게임을 불러오지 못했어요', '인터넷이 끊겼거나 파일을 받지 못했어요. 잠시 뒤 다시 불러와 주세요.', true);
+  }
+  addEventListener('error', function (e) { if (e.target && e.target.tagName && e.target.tagName !== 'SCRIPT') return; broke(e.message); }, true);
+  addEventListener('unhandledrejection', function (e) { broke(e.reason && e.reason.message); });
+})();
+</script>
 <div class="hud">
   <span class="chip" id="nick"></span>
   <span class="chip" id="crowd" style="display:none"></span>
@@ -47,7 +109,7 @@
 <div id="toast"></div>
 
 <div class="panel" id="intro" style="display:flex"><div class="card">
-  <h3 id="introH">추리마을 · 이번 주 사건</h3>
+  <h3 id="introH">눈마을 · 이번 주 사건</h3>
   <div class="who" id="introW"></div>
   <div id="introB"></div>
   <p id="introPast" style="font-size:13px"></p>
@@ -61,7 +123,7 @@
   <div class="row" id="dlgR"></div>
 </div></div>
 
-<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"../vendor/three-0.160.0.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import {makeChibi, animateChibi, doAct, makeCat, animateCat} from './chibi.js';
@@ -83,8 +145,8 @@ const BUILDINGS = [
   {n:'택시 정류장',x:25,z:34,c:0x8a8f99,w:6,h:3},{n:'마을회관',x:-38,z:10,c:0x9aa3b0},
   ...CASE.buildings
 ];
-document.title='추리마을 — '+CASE.title;
-if(CN!==LIVE)document.getElementById('introH').textContent='추리마을 · 사건 '+CN;
+document.title='눈마을 — '+CASE.title;
+if(CN!==LIVE)document.getElementById('introH').textContent='눈마을 · 사건 '+CN;
 document.getElementById('introW').textContent=CASE.title;
 document.getElementById('introB').innerHTML=CASE.intro;
 document.getElementById('introPast').innerHTML=ALL.filter(n=>n!==CN&&n<=Math.max(LIVE,CN)).map(n=>`<a href="?case=${n}">${n<CN?'지난':'다음'} 사건 ${n} · ${TITLES[n]}</a>`).join(' · ');
@@ -231,8 +293,8 @@ function interact(){
     const c=near.ref;found.add(c.id);c.obj.visible=false;c.glow.visible=false;save();
     dialog(c.t,'단서 '+found.size+'/'+NC,`<img src="${CASE.img}k${c.id}.jpg" alt="" onerror="this.remove()" style="width:100%;border:1.5px solid #2b2620;border-radius:4px"><p>${c.d}</p>`,[close]);
   }else if(near.kind==='npc'){
-    const n=near.ref;talking=n.obj;let html=`<img src="${CASE.img}${n.id}.png" alt="" onerror="this.remove()" style="float:right;height:130px;margin:0 0 6px 8px">`+n.talk.map(t=>`<p>「${t}」</p>`).join('');
-    for(const k in (n.after||{}))if(found.has(+k))html+=`<p style="color:#c9472f">「${n.after[k]}」</p>`;
+    const n=near.ref;talking=n.obj;let html=`<img src="${CASE.img}${n.id}.webp" alt="" onerror="this.remove()" style="float:right;height:130px;margin:0 0 6px 8px">`+n.talk.map(t=>`<p>「${t}」</p>`).join('');
+    for(const k in (n.after||{}))if(found.has(+k))html+=`<p style="color:#c9472f"><b>새 이야기 ·</b> 「${n.after[k]}」</p>`;
     dialog(n.name,n.job,html,[close]);
   }else if(near.kind==='han'){
     talking=HAN.obj;
