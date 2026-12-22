@@ -66,7 +66,7 @@
 </script>
 <script type="importmap">{"imports":{"three":"../vendor/three-0.160.0.module.min.js"}}</script>
 <script type="module">
-import {start} from '../mini.js';
+import {start, playNow} from '../mini.js';
 
 const HALMI = ['속은 아끼지 마. 겨울 내내 먹는 거야.','손 시리면 수육 한 점 먹고 해.','김치는 손맛이 아니라 같이 한 맛이야.','올해 배추가 달다. 잘 됐어.','허리 펴고 해. 김치 도망 안 가.',
   '한 통은 너희 집 거. 들고 가.','간은 내일 봐야 알아. 오늘은 믿고 넣어.','작년보다 손이 빨라졌네.','젓갈 냄새 나야 겨울이지.','다 하고 나면 굴 넣은 겉절이 줄게.'];
@@ -126,11 +126,11 @@ start({
         <div style="height:10px;border:1.5px solid #2b2620;border-radius:3px;margin:0 20px 12px;background:#e6dcc8"><div id="tm" style="height:100%;width:100%;background:#c9472f"></div></div>
         <div class="row" style="justify-content:center"><button class="btn main" id="go" style="font-size:18px;padding:12px 26px">한 장</button></div>`,
         (el, close) => {
-          let k = 0, alive = true; const t0 = performance.now(), msg = el.querySelector('#msg'), tm = el.querySelector('#tm'), leaf = el.querySelector('#leaf');
+          let k = 0, alive = true; const t0 = playNow(), msg = el.querySelector('#msg'), tm = el.querySelector('#tm'), leaf = el.querySelector('#leaf');
           const end = ok => { alive = false; const n = c.count('stuff'); if (ok) { c.count('full'); c.addTub(); }
             setTimeout(() => { close(); c.stamp(ok ? '한 포기!' : '반 포기…', ok ? `오늘 ${n}포기 · 김치통 ${c.tubN}개` : '속이 덜 들어갔어요. 할머니가 마저 해 줘요');
               c.doAct(c.halmi.o, ok ? 'cheer' : 'wave'); done(); }, 600); };
-          (function tick() { if (!alive) return; const p = (performance.now() - t0) / 8000; tm.style.width = Math.max(0, 100 - p * 100) + '%'; if (p >= 1) return end(false); requestAnimationFrame(tick); })();
+          (function tick() { if (!alive) return; const p = (playNow() - t0) / 8000; tm.style.width = Math.max(0, 100 - p * 100) + '%'; if (p >= 1) return end(false); requestAnimationFrame(tick); })();
           el.querySelector('#go').onclick = () => { if (!alive) return; k++; c.beep(300 + k * 40, .05, 0, 'sine', .06); msg.textContent = `${k} / ${need}`;
             leaf.style.transform = `rotate(${k % 2 ? 12 : -12}deg)`; if (k >= need) end(true); };
         });

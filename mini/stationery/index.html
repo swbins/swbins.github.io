@@ -66,7 +66,7 @@
 </script>
 <script type="importmap">{"imports":{"three":"../vendor/three-0.160.0.module.min.js"}}</script>
 <script type="module">
-import {start, THREE, doAct} from '../mini.js';
+import {start, THREE, doAct, playNow} from '../mini.js';
 
 const dayN = d => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
 const PAL = [0xe85a4f, 0xf2b134, 0x4aa3c9, 0x6fb07a, 0xb06ac9, 0xf08fb0, 0x3d6fb5, 0xf4ecdc];
@@ -198,9 +198,9 @@ start({
         <p id="gm" style="min-height:40px;font-size:14px;margin:6px 0">1/3</p>
         <p><button class="btn main" data-t="1">돌리기!</button> <button class="btn" data-q="1">그만두기</button></p>`, (el, close) => {
         const q = s => el.querySelector(s), dial = q('#dial'), nd = q('#nd'), W = 72;
-        let k = 0, hits = 0, sec = 0, ang = 0, ended = false, lock = false, frozen = false, raf = 0; const t0 = performance.now();
+        let k = 0, hits = 0, sec = 0, ang = 0, ended = false, lock = false, frozen = false, raf = 0; const t0 = playNow();
         const newSec = () => { sec = Math.random() * 360; dial.style.background = `conic-gradient(from ${sec}deg, #6fb07a 0deg ${W}deg, #fffaf0 ${W}deg 360deg)`; };
-        const tick = () => { if (ended) return; if (!frozen) { ang = (performance.now() - t0) / 1000 * speed % 360; nd.style.transform = `rotate(${ang}deg)`; } raf = requestAnimationFrame(tick); };
+        const tick = () => { if (ended) return; if (!frozen) { ang = (playNow() - t0) / 1000 * speed % 360; nd.style.transform = `rotate(${ang}deg)`; } raf = requestAnimationFrame(tick); };
         const quit = () => { if (ended) return; ended = true; cancelAnimationFrame(raf); clearTimeout(cap); c.spin = false; close(); done(); };
         const finish = () => { if (ended) return; ended = true; cancelAnimationFrame(raf); clearTimeout(cap); c.spin = false;
           const g = GR[hits], prize = g.it[Math.random() * 3 | 0];

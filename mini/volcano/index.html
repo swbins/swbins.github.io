@@ -66,7 +66,7 @@
 </script>
 <script type="importmap">{"imports":{"three":"../vendor/three-0.160.0.module.min.js"}}</script>
 <script type="module">
-import {start} from '../mini.js';
+import {start, playNow} from '../mini.js';
 
 // 일지에 적히는 한 줄 사실 — 날짜마다 하나씩 차례로
 const FACT = [
@@ -244,12 +244,12 @@ start({
           const quit = () => { dead = true; cancelAnimationFrame(raf); close(); done(); };
           el.querySelector('#qt').onclick = quit; el.querySelector('#go').onclick = () => {
             ro.innerHTML = '<button class="btn main" id="tap" style="min-width:120px;font-size:17px">지금!</button><button class="btn" id="qt2">그만두기</button>'; el.querySelector('#qt2').onclick = quit;
-            const BT = [3.2, 7.4, 11.8, 16.2, 20.6].map(x => x + Math.random() * 1.4), DUR = 1.5, END = 25, got = [0, 0, 0, 0, 0], t0 = performance.now(); let env = 0;
+            const BT = [3.2, 7.4, 11.8, 16.2, 20.6].map(x => x + Math.random() * 1.4), DUR = 1.5, END = 25, got = [0, 0, 0, 0, 0], t0 = playNow(); let env = 0;
             el.querySelector('#tap').onpointerdown = () => { if (dead || ended) return;
-              if (env > .55) { const i = BT.findIndex((b, k) => !got[k] && (performance.now() - t0) / 1000 >= b && (performance.now() - t0) / 1000 <= b + DUR);
+              if (env > .55) { const i = BT.findIndex((b, k) => !got[k] && (playNow() - t0) / 1000 >= b && (playNow() - t0) / 1000 <= b + DUR);
                 if (i >= 0) { got[i] = 1; hits++; c.beep(1100, .08, 0, 'sine', .06); msg.textContent = `포착! 큰 진동 ${hits}/5`; return; } }
               c.beep(220, .08, 0, 'square', .03); msg.textContent = `작은 떨림이었어요. 큰 진동 ${hits}/5`; };
-            const loop = () => { if (dead) return; const t = (performance.now() - t0) / 1000; env = 0;
+            const loop = () => { if (dead) return; const t = (playNow() - t0) / 1000; env = 0;
               for (const b of BT) if (t >= b && t <= b + DUR) env = Math.max(env, Math.sin(Math.PI * (t - b) / DUR));
               const quiet = .15 + .1 * Math.abs(Math.sin(t * 1.7)), A = quiet + (.95 - quiet) * env; draw(A * Math.sin(t * 19) + (Math.random() - .5) * .06);
               if (t >= END) { ended = true; dead = true; c.count('seis'); c.DB.seisBest = Math.max(c.DB.seisBest || 0, hits); c.save(); close();

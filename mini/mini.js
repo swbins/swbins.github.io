@@ -2,8 +2,8 @@
 import * as THREE from 'three';
 import {makeChibi, animateChibi, doAct} from './chibi.js';
 import {startLive, myScarf} from './live.js';
-import {A, mountA11y, pixelRatio, shadows, loadSave, putSave} from './a11y.js';
-export {THREE, doAct, A};
+import {A, mountA11y, pixelRatio, shadows, loadSave, putSave, playNow} from './a11y.js';
+export {THREE, doAct, A, playNow};
 
 const CSS = `
 html,body{margin:0;height:100%;overflow:hidden;background:#1a2030;font-family:"Pretendard","Malgun Gothic",sans-serif;color:#2b2620}

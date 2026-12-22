@@ -66,7 +66,7 @@
 </script>
 <script type="importmap">{"imports":{"three":"../vendor/three-0.160.0.module.min.js"}}</script>
 <script type="module">
-import {start} from '../mini.js';
+import {start, playNow} from '../mini.js';
 
 // 오늘의 1+1 삼각김밥 — 날짜마다 하나
 const PROMO = ['참치마요', '불고기', '김치볶음', '치킨마요', '고추장 소고기', '전주 비빔', '햄치즈', '멸치 볶음', '명란 마요', '제육 덮밥'];
@@ -189,10 +189,10 @@ start({
         <div id="grid" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0"></div><p id="msg" style="font-size:14px;min-height:22px"></p>
         <div class="row" style="justify-content:center"><button class="btn" id="giveup">그만두기</button></div>`,
         (el, close) => {
-          const $ = s => el.querySelector(s); let over = false, hide; const t0 = Date.now();
+          const $ = s => el.querySelector(s); let over = false, hide; const t0 = playNow();
           const showNote = ms => { $('#note').textContent = `포스터: 오늘 1+1 — ${P}`; clearTimeout(hide); hide = setTimeout(() => { if (!over) $('#note').textContent = '포스터는 지나쳤다. 틀리면 다시 본다'; }, ms); };
           showNote(3000);
-          const tick = setInterval(() => { const left = 1 - (Date.now() - t0) / LIMIT; $('#bar').style.width = Math.max(0, left * 100) + '%';
+          const tick = setInterval(() => { const left = 1 - (playNow() - t0) / LIMIT; $('#bar').style.width = Math.max(0, left * 100) + '%';
             if (left <= 0 && !over) { over = true; clearInterval(tick); clearTimeout(hide); $('#msg').textContent = '시간 초과 — 알바가 대신 집어 줬다';
               setTimeout(() => { close(); c.toast('정가로 샀다. 괜찮다, 새벽이다', 3000); done(); }, 1500); } }, 100);
           SHOW.forEach(nm => { const b = document.createElement('button'); b.className = 'btn'; b.style.cssText = 'font-size:24px;width:92px;height:68px;padding:4px';
@@ -200,7 +200,7 @@ start({
             b.onclick = () => { if (over || b.disabled) return;
               if (nm !== P) { c.beep(200, .12); b.disabled = true; b.style.opacity = .3; $('#msg').textContent = `${nm}은 정가다. 포스터를 다시 본다`; showNote(1500); return; }
               over = true; clearInterval(tick); clearTimeout(hide); c.beep(700, .08, 0, 'sine'); c.beep(1000, .1, .1, 'sine');
-              const sec = ((Date.now() - t0) / 1000).toFixed(1), best = c.DB.pickBest; if (!best || +sec < best) c.DB.pickBest = +sec; const n = c.count('pick');
+              const sec = ((playNow() - t0) / 1000).toFixed(1), best = c.DB.pickBest; if (!best || +sec < best) c.DB.pickBest = +sec; const n = c.count('pick');
               $('#msg').textContent = `${sec}초 — 하나 값에 두 개`;
               setTimeout(() => { close(); c.doAct(c.player, 'cheer'); c.stamp('1+1', n === 1 ? `${P} 두 개 · 득템` : `오늘 ${n}번째 득템`); setTimeout(done, 1300); }, 900); };
             $('#grid').appendChild(b); });

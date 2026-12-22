@@ -66,7 +66,7 @@
 </script>
 <script type="importmap">{"imports":{"three":"../vendor/three-0.160.0.module.min.js"}}</script>
 <script type="module">
-import {start} from '../mini.js';
+import {start, playNow} from '../mini.js';
 
 // 노을 때 들려주는 한 줄 사실 — 날짜마다 하나씩 차례로
 const FACT = [
@@ -256,7 +256,7 @@ start({
             c.count('rover'); if (ok) { c.DB.roverBest = Math.min(c.DB.roverBest || 99, sec); c.DB.roverOk = (c.DB.roverOk || 0) + 1; c.save(); }
             setTimeout(() => { close(); if (ok) { S.drive = 2.6; c.doAct(c.player, 'cheer'); c.stamp(bumps === 0 ? '무사고' : '도착', `표본 지점 · ${sec}초`); } else c.toast('🛞 다음엔 바위 사이로. 한 번 더 몰고 가요'); setTimeout(done, 1600); }, 1400); };
           const tick = ts => { if (dead || !el.isConnected) return; if (!last) last = ts; const dt = Math.min(0.05, (ts - last) / 1000); last = ts;
-            if (go) { const now = (performance.now() - t0) / 1000;
+            if (go) { const now = (playNow() - t0) / 1000;
               x = Math.max(16, Math.min(W - 16, x + (held.r - held.l) * 120 * dt));
               if (stall > 0) stall -= dt; else prog += V * dt;
               for (const r of rocks) if (!r.hit && Math.abs(r.y - prog) < r.r + 16 && Math.abs(r.x - x) < r.r + 11) { r.hit = true; bumps++; stall = 0.9; x += (x >= r.x ? 1 : -1) * 8; c.beep(130, .15, 0, 'square', .05); }
@@ -270,7 +270,7 @@ start({
             ro.querySelector('#qt2').onclick = quit;
             for (const [id, k] of [['bl', 'l'], ['br', 'r']]) { const b = ro.querySelector('#' + id);
               b.onpointerdown = () => { held[k] = 1; }; for (const ev of ['onpointerup', 'onpointerleave', 'onpointercancel']) b[ev] = () => { held[k] = 0; }; }
-            go = true; t0 = performance.now(); last = 0; msg.textContent = ''; raf = requestAnimationFrame(tick); };
+            go = true; t0 = playNow(); last = 0; msg.textContent = ''; raf = requestAnimationFrame(tick); };
         }); }},
     {id: 'potato', icon: '🥔', label: '감자 돌보기', spot: [9.5, -2.4], face: Math.PI, run(c, done) {
       const P = c.DB.potato, first = !c.today().potato, TH = c.THREE;

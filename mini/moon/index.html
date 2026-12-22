@@ -66,7 +66,7 @@
 </script>
 <script type="importmap">{"imports":{"three":"../vendor/three-0.160.0.module.min.js"}}</script>
 <script type="module">
-import {start} from '../mini.js';
+import {start, playNow} from '../mini.js';
 
 // 지구돋이에서 들려주는 한 줄 사실 — 날짜마다 하나씩 차례로
 const FACT = [
@@ -210,7 +210,7 @@ start({
         (el, close) => {
           let dead = false, raf = 0, round = 0, hits = 0, zl = 0, zw = 0, t0 = 0, res = [];
           const nd = el.querySelector('#nd'), zn = el.querySelector('#zn'), ro = el.querySelector('#ro'), msg = el.querySelector('#msg'), tk = el.querySelector('#tk');
-          const pos = () => { const per = [1.7, 1.4, 1.1][Math.min(round, 2)], x = ((performance.now() - t0) / 1000 / per) % 2; return x < 1 ? x : 2 - x; };
+          const pos = () => { const per = [1.7, 1.4, 1.1][Math.min(round, 2)], x = ((playNow() - t0) / 1000 / per) % 2; return x < 1 ? x : 2 - x; };
           const quit = () => { dead = true; cancelAnimationFrame(raf); close(); done(); };
           el.querySelector('#qt').onclick = quit;
           const setZone = () => { zw = [0.22, 0.18, 0.14][round]; zl = 0.05 + Math.random() * (0.9 - zw); zn.style.left = zl * 100 + '%'; zn.style.width = zw * 100 + '%'; };
@@ -220,9 +220,9 @@ start({
             setTimeout(() => { close(); if (hits === 3) { c.doAct(c.player, 'cheer'); c.stamp('가득', '산소 세 통'); } else c.toast(`🫧 산소 ${hits}/3통. 한 번 더 채우고 가요`); setTimeout(done, 1600); }, 1300); };
           const tick = () => { if (dead || !el.isConnected) return; nd.style.left = `calc(${pos() * 100}% - 2px)`; raf = requestAnimationFrame(tick); };
           el.querySelector('#go').onclick = () => {
-            t0 = performance.now(); setZone(); ro.innerHTML = '<button class="btn main" id="fl" style="padding:10px 26px;font-size:16px">채우기</button><button class="btn" id="qt2">그만두기</button>';
+            t0 = playNow(); setZone(); ro.innerHTML = '<button class="btn main" id="fl" style="padding:10px 26px;font-size:16px">채우기</button><button class="btn" id="qt2">그만두기</button>';
             ro.querySelector('#qt2').onclick = quit; msg.textContent = '';
-            setTimeout(() => { if (dead || !el.isConnected) return; while (round < 3) { res.push(0); round++; } tk.textContent = res.map(v => v ? '●' : '×').join(' '); finish(); }, 26000);   // 30초 안에 끝
+            const t30 = t0 + 26000, lim = setInterval(() => { if (!dead && el.isConnected && playNow() < t30) return; clearInterval(lim); if (dead || !el.isConnected) return; while (round < 3) { res.push(0); round++; } tk.textContent = res.map(v => v ? '●' : '×').join(' '); finish(); }, 200);   // 30초 안에 끝
             ro.querySelector('#fl').onclick = () => { if (dead) return; const x = pos(), ok = x >= zl && x <= zl + zw; res.push(ok ? 1 : 0); if (ok) hits++; round++;
               c.beep(ok ? 700 + round * 120 : 200, .1, 0, 'sine'); tk.textContent = [...res.map(v => v ? '●' : '×'), ...Array(3 - res.length).fill('○')].join(' ');
               msg.textContent = ok ? '들어갔어요' : '비켜 갔어요'; if (round >= 3) finish(); else setZone(); };

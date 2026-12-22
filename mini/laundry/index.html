@@ -66,7 +66,7 @@
 </script>
 <script type="importmap">{"imports":{"three":"../vendor/three-0.160.0.module.min.js"}}</script>
 <script type="module">
-import {start} from '../mini.js';
+import {start, playNow} from '../mini.js';
 
 // 게시판 쪽지 — 날짜마다 하나
 const NOTES = [
@@ -174,10 +174,10 @@ start({
         <div id="grid" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0"></div><p id="msg" style="font-size:14px;min-height:22px"></p>
         <div class="row" style="justify-content:center"><button class="btn" id="giveup">그만두기</button></div>`,
         (el, close) => {
-          const $ = s => el.querySelector(s); let k = 0, over = false, hide; const t0 = Date.now();
+          const $ = s => el.querySelector(s); let k = 0, over = false, hide; const t0 = playNow();
           const showNote = ms => { $('#note').textContent = '쪽지: ' + ORD.map(x => x[0] + x[1]).join(' → '); clearTimeout(hide); hide = setTimeout(() => { if (!over) $('#note').textContent = '쪽지는 주머니에 넣었다. 틀리면 다시 꺼내 본다'; }, ms); };
           showNote(5000);
-          const tick = setInterval(() => { const left = 1 - (Date.now() - t0) / LIMIT; $('#bar').style.width = Math.max(0, left * 100) + '%';
+          const tick = setInterval(() => { const left = 1 - (playNow() - t0) / LIMIT; $('#bar').style.width = Math.max(0, left * 100) + '%';
             if (left <= 0 && !over) { over = true; clearInterval(tick); clearTimeout(hide); $('#msg').textContent = '시간 초과 — 건조기가 먼저 식었다';
               setTimeout(() => { close(); c.toast('다 못 갰다. 내일 또 쌓일 테니 괜찮다', 3000); done(); }, 1500); } }, 100);
           SHOW.forEach(([em, nm]) => { const b = document.createElement('button'); b.className = 'btn'; b.style.cssText = 'font-size:26px;width:74px;height:70px;padding:4px';
@@ -185,7 +185,7 @@ start({
             b.onclick = () => { if (over || b.disabled) return;
               if (nm !== ORD[k][1]) { c.beep(200, .12); $('#msg').textContent = '그것 말고. 쪽지를 다시 본다'; showNote(2500); return; }
               k++; b.disabled = true; b.style.opacity = .25; c.beep(500 + k * 120, .08, 0, 'sine'); $('#msg').textContent = ORD.slice(0, k).map(x => x[0]).join(' ') + ' 개켰다';
-              if (k === ORD.length) { over = true; clearInterval(tick); clearTimeout(hide); const sec = ((Date.now() - t0) / 1000).toFixed(1), best = c.DB.foldBest;
+              if (k === ORD.length) { over = true; clearInterval(tick); clearTimeout(hide); const sec = ((playNow() - t0) / 1000).toFixed(1), best = c.DB.foldBest;
                 if (!best || +sec < best) { c.DB.foldBest = +sec; } c.count('fold'); $('#msg').textContent = `${sec}초 — 각이 잡혔다`;
                 setTimeout(() => { close(); c.stamp('착착', `${sec}초 · 오늘 순서대로`); done(); }, 1000); } };
             $('#grid').appendChild(b); });

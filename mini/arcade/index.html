@@ -66,7 +66,7 @@
 </script>
 <script type="importmap">{"imports":{"three":"../vendor/three-0.160.0.module.min.js"}}</script>
 <script type="module">
-import {start, THREE, doAct} from '../mini.js';
+import {start, THREE, doAct, playNow} from '../mini.js';
 
 const BRO = ['버튼 연타하지 마. 손목 나가.','천천히 하는 놈이 제일 빨리 끝나더라. 동전은 안 아껴져.','연습 판은 한 번 더 해. 지는 것도 연습이야.',
   '화면 말고 신호만 봐. 눈이 먼저고 손은 따라오는 거야.','뽑기는 기계가 정해. 우린 구경하는 거야.','형 어릴 땐 동전 하나로 한 시간 놀았다. 거짓말 아님. 반쯤은.',
@@ -75,8 +75,8 @@ const BRO = ['버튼 연타하지 마. 손목 나가.','천천히 하는 놈이 
 const MISS = ['아깝다. 집게가 인형 어깨만 쓰다듬었어요','집게가 놓쳤어요. 기계 탓이에요. 아마도','거의 닿았어요. 거의.','인형이 「다음에」라고 한 것 같아요','힘이 약한 날이에요. 기계가요'];
 const MEMO = ['동전 소리가 이렇게 컸었나','그땐 이 불빛이 세상 전부 같았는데','학교 끝나고 곧장 내려오던 계단','주머니에 동전 몇 개면 부자였지'];
 const BODY = [0x2a2a4a, 0x3a2440, 0x24383a, 0x3a3024];
-const tw = (o, k, to, ms) => new Promise(r => { const f = o[k], t0 = performance.now();
-  (function s() { const p = Math.min(1, (performance.now() - t0) / ms); o[k] = f + (to - f) * p; p < 1 ? requestAnimationFrame(s) : r(); })(); });
+const tw = (o, k, to, ms) => new Promise(r => { const f = o[k], t0 = playNow();
+  (function s() { const p = Math.min(1, (playNow() - t0) / ms); o[k] = f + (to - f) * p; p < 1 ? requestAnimationFrame(s) : r(); })(); });
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const spend = c => { if ((c.DB.coins | 0) < 1) return false; c.DB.coins--; c.save(); return true; };
 const NOCOIN = '동전이 없어요. 교환기에서 바꿔 와요';
@@ -201,11 +201,11 @@ start({
           ro.innerHTML = '<button class="btn main" id="ex">나가기</button>';
           el.querySelector('#ex').onclick = () => { close(); done(); if (rec) c.stamp('신기록', best + 'ms'); }; };
         const ready = () => { if (rounds.length >= 3) return finish(); state = 'wait'; paint('#15121f', '#9a94b8', '기다리세요…'); msg.textContent = `${rounds.length + 1} / 3`; later(fire, 1000 + Math.random() * 2200); };
-        const fire = () => { state = 'go'; t0 = performance.now(); paint('#2fbf5f', '#fff8ec', '지금!'); c.beep(1200, .08, 0, 'square', .05);
+        const fire = () => { state = 'go'; t0 = playNow(); paint('#2fbf5f', '#fff8ec', '지금!'); c.beep(1200, .08, 0, 'square', .05);
           later(() => { if (state !== 'go') return; rounds.push(1500); state = 'lock'; paint('#6a2a2a', '#fff8ec', '너무 느려요'); later(ready, 900); }, 1500); };
         const press = () => {
           if (state === 'wait') { state = 'lock'; paint('#a83a2a', '#fff8ec', '너무 일러요'); c.beep(180, .2, 0, 'sine'); if (++fouls > 2) rounds.push(1500); later(ready, 1000); }
-          else if (state === 'go') { const ms = Math.round(performance.now() - t0); rounds.push(ms); state = 'lock'; paint('#15121f', '#f2c14e', ms + 'ms'); c.beep(900, .08, 0, 'sine'); later(ready, 900); } };
+          else if (state === 'go') { const ms = Math.round(playNow() - t0); rounds.push(ms); state = 'lock'; paint('#15121f', '#f2c14e', ms + 'ms'); c.beep(900, .08, 0, 'sine'); later(ready, 900); } };
         scr.onpointerdown = press;
         el.querySelector('#go').onclick = () => { if (state !== 'idle') return; if (!spend(c)) { c.toast(NOCOIN); quit(); return; }
           state = 'lock'; addEventListener('keydown', kd); ro.innerHTML = '<button class="btn" id="qt2">그만두기</button>'; el.querySelector('#qt2').onclick = quit; c.beep(1500, .05); later(ready, 400); };

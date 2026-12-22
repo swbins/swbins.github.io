@@ -48,12 +48,14 @@ export function mountA11y(opt = {}) {
   wrap.innerHTML = '<div class="card"><h3>⚙ 누구나 설정</h3>' + list.map(([k, q, sub, vals]) =>
     `<div class="q">${q}<small>${sub}</small></div><div class="seg" data-k="${k}">` +
     vals.map(([v, t]) => `<button type="button" data-v='${JSON.stringify(v)}' aria-pressed="${A[k] === v}">${t}</button>`).join('') + '</div>').join('') +
+    '<div class="q">내 기록 옮기기<small>모든 놀이 기록을 파일 하나로 — 기기를 바꾸거나 지워질까 걱정될 때</small></div><div class="seg"><button type="button" data-mv="out">내보내기</button><button type="button" data-mv="in">가져오기</button></div><p id="mvMsg" role="status" style="font-size:14px;margin:6px 0 0"></p>' +
     '<p style="font-size:13px;color:#5a4f42;margin:14px 0 0">이 기기에만 저장돼요 · 모든 장소에 같이 적용</p><div class="row"><button type="button" id="a11yX">닫기</button></div></div>';
   document.body.appendChild(wrap);
   const close = () => { wrap.style.display = 'none'; btn.focus(); };
   wrap.addEventListener('click', e => {
     if (e.target === wrap || e.target.id === 'a11yX') return close();
     const b = e.target.closest('.seg button'); if (!b) return;
+    if (b.dataset.mv) return (b.dataset.mv === 'out' ? exportRecords : importRecords)(t => { wrap.querySelector('#mvMsg').textContent = t; });
     const k = b.parentNode.dataset.k, v = JSON.parse(b.dataset.v);
     A[k] = v; store();
     b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
@@ -115,6 +117,49 @@ export function dropMesh(o) {
   o.removeFromParent();
   o.traverse(n => { n.geometry?.dispose(); for (const m of [].concat(n.material || [])) { m.map?.dispose(); m.dispose(); } });
 }
+
+/*기록 옮기기*/
+/* 내 기록을 파일 하나로 내보내고 다시 가져오기 (12-22) — 사파리는 7일 안 쓰면 저장을 지운다(webkit.org/tracking-prevention). 밖으로 보내지 않는다.
+   ⚠ 같은 토막이 rest/case/a11y.js · mini/a11y.js · mini/village/a11y.js 에 있다 — tests/test_a11y_sync.py 가 같은지 본다 */
+var MOVE_KEY = /^(swbins-|mini-|village-|mong-|commute$)/, MOVE_SKIP = /(-broken|-probe)$/;
+function oldApp() { return !!window.pywebview && !(window.pywebview.api && window.pywebview.api.can_download); }   // 옛 앱(1.0.2 까지)은 파일 저장을 소리 없이 막는다
+function exportRecords(say) {
+  if (oldApp()) return say('이 앱 판에서는 파일로 저장할 수 없어요. 새 판을 받으면 돼요.');
+  var data = {}, n = 0, d = new Date();
+  try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (MOVE_KEY.test(k) && !MOVE_SKIP.test(k)) { data[k] = localStorage.getItem(k); n++; } } } catch (e) {}
+  if (!n) return say('아직 내보낼 기록이 없어요.');
+  var a = document.createElement('a'), u = URL.createObjectURL(new Blob([JSON.stringify({ swbins: 1, at: d.toISOString(), data: data })], { type: 'application/json' }));
+  a.href = u; a.download = '게임기록-' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2) + '.json'; a.click();
+  setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+  say('기록을 파일로 내보냈어요. 다른 기기에서 「가져오기」로 열어요.');
+}
+function importRecords(say) {
+  var f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json';
+  f.onchange = function () { var file = f.files[0]; if (!file) return; if (file.size > 5e6) return say('게임 기록 파일이 아니에요.');
+    file.text().then(function (t) {
+      var o = null, ks = []; try { o = JSON.parse(t); } catch (e) {}
+      if (o && o.swbins === 1 && o.data && typeof o.data === 'object') ks = Object.keys(o.data).filter(function (k) { var v = o.data[k]; return MOVE_KEY.test(k) && !MOVE_SKIP.test(k) && typeof v === 'string' && v.indexOf('<') < 0; });
+      if (!ks.length) return say('게임 기록 파일이 아니에요.');
+      if (!confirm('이 기기의 기록을 파일의 기록(' + String(o.at).slice(0, 10) + ')으로 바꿀까요? 파일에 있는 놀이만 바뀌어요.')) return;
+      var old = {};
+      try { ks.forEach(function (k) { old[k] = localStorage.getItem(k); localStorage.setItem(k, o.data[k]); }); }
+      catch (e) { for (var k in old) try { if (old[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, old[k]); } catch (e2) {} return say('저장할 자리가 모자라 가져오지 못했어요. 원래 기록은 그대로예요.'); }
+      location.reload();
+    }); };
+  f.click();
+}
+/*기록 옮기기 끝*/
+
+/* 그림(캔버스)을 파일로. 옛 앱은 파일 저장이 막혀 있어 클립보드에 넣는다. 돌려주는 글을 그대로 알려 준다 */
+export async function saveImage(canvas, name, what) {
+  if (!oldApp()) { const a = document.createElement('a'); a.href = canvas.toDataURL('image/png'); a.download = name; a.click(); return what + ' 저장했어요'; }
+  try { const b = new Promise(r => canvas.toBlob(r, 'image/png')); await navigator.clipboard.write([new ClipboardItem({'image/png': b})]); return what + ' 복사했어요 — 붙여넣기로 쓸 수 있어요'; }
+  catch (e) { return '이 앱 판에서는 저장할 수 없어요. 새 판을 받으면 돼요'; }
+}
+/* 놀이용 시계(밀리초) — 탭을 숨기거나 창을 내려 둔 동안은 멈춘다. 제한 시간이 안 보는 사이 끝나지 않게(MDN Page Visibility) */
+let hidFrom = 0, hidSum = 0;
+document.addEventListener('visibilitychange', () => { const n = performance.now(); if (document.hidden) hidFrom = hidFrom || n; else if (hidFrom) { hidSum += n - hidFrom; hidFrom = 0; } });
+export const playNow = () => (hidFrom || performance.now()) - hidSum;
 
 /* 3D 화면의 글 대체 (12-18, 게임 접근성 지침 「화면 읽기 프로그램용 글」·WCAG 1.1.1·4.1.3)
    - 캔버스: 그림 하나로 읽히게(장소 이름 + 처음 안내 글 + 움직이는 법)

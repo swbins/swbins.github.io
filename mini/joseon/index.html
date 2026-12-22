@@ -66,7 +66,7 @@
 </script>
 <script type="importmap">{"imports":{"three":"../vendor/three-0.160.0.module.min.js"}}</script>
 <script type="module">
-import {start} from '../mini.js';
+import {start, playNow} from '../mini.js';
 
 // 장돌뱅이 소문 — 날짜마다 하나씩 차례로
 const FACT = [
@@ -176,9 +176,9 @@ start({
         <div style="position:relative;height:34px;margin:10px 4px;border:1.5px solid #2b2620;border-radius:6px;overflow:hidden;background:linear-gradient(90deg,#f1e2a8 0%,#f1e2a8 ${a}%,#9ccf7a ${a}%,#9ccf7a ${b}%,#d98a7a ${b}%,#d98a7a 100%)"><div id="mk" style="position:absolute;top:0;bottom:0;width:5px;margin-left:-2px;left:0;background:#2b2620"></div></div>
         <div class="row" style="justify-content:center"><button class="btn main" id="cut">깎기</button><button class="btn" id="qt">그만두기</button></div>`,
         (el, close) => {
-          let dead = false, raf = 0, pos = 0; const mk = el.querySelector('#mk'), t0 = performance.now() + 400;
+          let dead = false, raf = 0, pos = 0; const mk = el.querySelector('#mk'), t0 = playNow() + 400;
           const stop = () => { dead = true; cancelAnimationFrame(raf); close(); };
-          const tick = () => { if (dead || !el.isConnected) return; const ph = Math.max(0, performance.now() - t0) / 1700 % 2; pos = ph < 1 ? ph : 2 - ph; mk.style.left = pos * 100 + '%'; raf = requestAnimationFrame(tick); };
+          const tick = () => { if (dead || !el.isConnected) return; const ph = Math.max(0, playNow() - t0) / 1700 % 2; pos = ph < 1 ? ph : 2 - ph; mk.style.left = pos * 100 + '%'; raf = requestAnimationFrame(tick); };
           tick();
           el.querySelector('#qt').onclick = () => { stop(); done(); };
           setTimeout(() => { if (dead || !el.isConnected) return; stop(); c.toast('상인이 하품을 해요. 다음에 또 와요'); done(); }, 16000);

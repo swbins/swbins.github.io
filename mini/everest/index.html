@@ -66,7 +66,7 @@
 </script>
 <script type="importmap">{"imports":{"three":"../vendor/three-0.160.0.module.min.js"}}</script>
 <script type="module">
-import {start} from '../mini.js';
+import {start, playNow} from '../mini.js';
 
 // 망원경으로 들려주는 한 줄 사실 — 날짜마다 하나씩 차례로
 const FACT = [
@@ -231,7 +231,7 @@ start({
           el.querySelector('#qt').onclick = quit;
           el.querySelector('#go').onclick = () => {
             ro.innerHTML = '<button class="btn main" id="hit" style="min-width:150px;height:44px">쉬이</button>';
-            const t0 = performance.now() + 700, got = new Array(N).fill(null);
+            const t0 = playNow() + 700, got = new Array(N).fill(null);
             const finish = () => {
               dead = true; cancelAnimationFrame(raf); S.mask.visible = false;
               const hits = got.filter(d => d != null && d < 0.3).length; c.count('breath');
@@ -242,12 +242,12 @@ start({
               setTimeout(done, hits >= 4 ? 2400 : 1500);
             };
             ro.querySelector('#hit').onclick = () => {
-              const t = (performance.now() - t0) / 1000, k = Math.round((t - T / 2) / T); if (t < 0 || k < 0 || k >= N || got[k] != null) return;
+              const t = (playNow() - t0) / 1000, k = Math.round((t - T / 2) / T); if (t < 0 || k < 0 || k >= N || got[k] != null) return;
               got[k] = Math.abs(t - (k * T + T / 2)); const ok = got[k] < 0.3;
               ring.style.borderColor = ok ? '#2f9e4a' : '#c9472f'; setTimeout(() => ring.style.borderColor = '#2b2620', 250); c.beep(ok ? 660 : 220, .08, 0, 'sine', .05);
             };
             const frame = () => {
-              if (dead || !el.isConnected) return; const t = (performance.now() - t0) / 1000;
+              if (dead || !el.isConnected) return; const t = (playNow() - t0) / 1000;
               if (t >= N * T) { finish(); return; }
               ring.style.transform = `scale(${t < 0 ? 0.5 : 0.5 + 0.5 * (0.5 - 0.5 * Math.cos(2 * Math.PI * t / T))})`;
               msg.textContent = t < 0 ? '준비…' : (t % T) < T / 2 ? '들이쉬고…' : '내쉬고…';

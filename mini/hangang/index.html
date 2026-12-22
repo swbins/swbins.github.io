@@ -231,7 +231,7 @@ start({
           hold($('#rw'), -1); hold($('#ou'), 1);
           const end = () => { over = true; clearInterval(tick); k.on = false; k.g.visible = false; k.line.visible = false; };
           const tick = setInterval(() => {
-            if (over) return; t += 0.05;
+            if (over || document.hidden) return; t += 0.05;
             const w = Math.max(0.08, Math.min(0.95, base + Math.sin(t * 1.1 + ph) * 0.26 + Math.sin(t * 2.7 + ph * 2) * 0.1));
             L = Math.max(0, Math.min(1, L + dir * 0.5 * 0.05)); const m = L - w, inb = Math.abs(m) < 0.14;
             H = inb ? Math.min(100, H + 22 * 0.05) : Math.max(0, H - (14 + 40 * (Math.abs(m) - 0.14)) * 0.05);

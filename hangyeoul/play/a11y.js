@@ -40,6 +40,38 @@
     '#a11y .x{display:block;margin:20px 0 0 auto;min-height:44px;padding:10px 18px;background:var(--spine);color:var(--on-spine)}';
   document.head.appendChild(css);
 
+  /*기록 옮기기*/
+  /* 내 기록을 파일 하나로 내보내고 다시 가져오기 (12-22) — 사파리는 7일 안 쓰면 저장을 지운다(webkit.org/tracking-prevention). 밖으로 보내지 않는다.
+     ⚠ 같은 토막이 rest/case/a11y.js · mini/a11y.js · mini/village/a11y.js 에 있다 — tests/test_a11y_sync.py 가 같은지 본다 */
+  var MOVE_KEY = /^(swbins-|mini-|village-|mong-|commute$)/, MOVE_SKIP = /(-broken|-probe)$/;
+  function oldApp() { return !!window.pywebview && !(window.pywebview.api && window.pywebview.api.can_download); }   // 옛 앱(1.0.2 까지)은 파일 저장을 소리 없이 막는다
+  function exportRecords(say) {
+    if (oldApp()) return say('이 앱 판에서는 파일로 저장할 수 없어요. 새 판을 받으면 돼요.');
+    var data = {}, n = 0, d = new Date();
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (MOVE_KEY.test(k) && !MOVE_SKIP.test(k)) { data[k] = localStorage.getItem(k); n++; } } } catch (e) {}
+    if (!n) return say('아직 내보낼 기록이 없어요.');
+    var a = document.createElement('a'), u = URL.createObjectURL(new Blob([JSON.stringify({ swbins: 1, at: d.toISOString(), data: data })], { type: 'application/json' }));
+    a.href = u; a.download = '게임기록-' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2) + '.json'; a.click();
+    setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+    say('기록을 파일로 내보냈어요. 다른 기기에서 「가져오기」로 열어요.');
+  }
+  function importRecords(say) {
+    var f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json';
+    f.onchange = function () { var file = f.files[0]; if (!file) return; if (file.size > 5e6) return say('게임 기록 파일이 아니에요.');
+      file.text().then(function (t) {
+        var o = null, ks = []; try { o = JSON.parse(t); } catch (e) {}
+        if (o && o.swbins === 1 && o.data && typeof o.data === 'object') ks = Object.keys(o.data).filter(function (k) { var v = o.data[k]; return MOVE_KEY.test(k) && !MOVE_SKIP.test(k) && typeof v === 'string' && v.indexOf('<') < 0; });
+        if (!ks.length) return say('게임 기록 파일이 아니에요.');
+        if (!confirm('이 기기의 기록을 파일의 기록(' + String(o.at).slice(0, 10) + ')으로 바꿀까요? 파일에 있는 놀이만 바뀌어요.')) return;
+        var old = {};
+        try { ks.forEach(function (k) { old[k] = localStorage.getItem(k); localStorage.setItem(k, o.data[k]); }); }
+        catch (e) { for (var k in old) try { if (old[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, old[k]); } catch (e2) {} return say('저장할 자리가 모자라 가져오지 못했어요. 원래 기록은 그대로예요.'); }
+        location.reload();
+      }); };
+    f.click();
+  }
+  /*기록 옮기기 끝*/
+
   function seg(k, q, sub, vals, cur) {
     return '<div class="q">' + q + '<small>' + sub + '</small></div><div class="seg" role="group" aria-label="' + q + '" data-k="' + k + '">' +
       vals.map(function (v) { return '<button type="button" data-v="' + v[0] + '" aria-pressed="' + (String(cur) === String(v[0])) + '">' + v[1] + '</button>'; }).join('') + '</div>';
@@ -54,6 +86,7 @@
       seg('text', '글자 크기', '대사·선택지·단서 글이 커져요 (폰은 「아주 크게」까지)', [[1, '보통'], [1.25, '크게'], [1.5, '아주 크게'], [2, '두 배']], A.text) +
       seg('calm', '움직임 줄이기', '화면 넘김·흔들림·글자 하나씩 나오기를 멈춰요 (바꾸면 지금 장면부터 다시 열려요)', [[0, '그대로'], [1, '줄이기']], calm ? 1 : 0) +
       '<div class="theme">' + seg('theme', '화면 밝기', '자동은 저녁 7시~아침 7시에 어둡게', [['auto', '자동'], ['light', '밝게'], ['dark', '어둡게']], (function () { try { return localStorage.getItem('swbins-case-theme') || 'auto'; } catch (e) { return 'auto'; } })()) + '</div>' +
+      '<div class="q">내 기록 옮기기<small>모든 사건의 진행을 파일 하나로 — 기기를 바꾸거나 지워질까 걱정될 때</small></div><div class="seg"><button type="button" data-mv="out">내보내기</button><button type="button" data-mv="in">가져오기</button></div><p id="mvMsg" role="status" style="font-size:14px;margin:6px 0 0"></p>' +
       '<p style="font-size:14px;color:var(--sub);margin:16px 0 0">이 기기에만 저장돼요 · 모든 사건에 같이 적용</p>' +
       '<button type="button" class="x">닫기</button></div>';
     document.body.appendChild(w);
@@ -63,6 +96,7 @@
     w.addEventListener('click', function (e) {
       if (e.target === w || e.target.className === 'x') return close();
       var x = e.target.closest ? e.target.closest('.seg button') : null; if (!x) return;
+      if (x.getAttribute('data-mv')) return (x.getAttribute('data-mv') === 'out' ? exportRecords : importRecords)(function (t) { document.getElementById('mvMsg').textContent = t; });
       var k = x.parentNode.getAttribute('data-k'), v = +x.getAttribute('data-v');
       if (k === 'theme') return;   // 밝기 단추는 data-theme-btn 이라 화면의 밝기 스크립트가 직접 받는다
       [].forEach.call(x.parentNode.children, function (y) { y.setAttribute('aria-pressed', String(y === x)); });

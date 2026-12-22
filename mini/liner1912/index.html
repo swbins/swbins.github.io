@@ -66,7 +66,7 @@
 </script>
 <script type="importmap">{"imports":{"three":"../vendor/three-0.160.0.module.min.js"}}</script>
 <script type="module">
-import {start} from '../mini.js';
+import {start, playNow} from '../mini.js';
 
 // 갑판에서 듣는 한 줄 사실 — 날짜마다 하나씩 차례로
 const FACT = [
@@ -220,8 +220,8 @@ start({
               setTimeout(() => alive() && lampOn(false), t + len); t += len + 260; }
             setTimeout(() => { if (!alive()) return; phase = 'in'; key.style.display = ''; msg.textContent = '이제 똑같이 눌러요';
               if (rd === 2) pt.textContent = pat.map(() => '?').join(' '); tm = setTimeout(() => judge(pat), 6500); }, t + 100); }
-          key.onpointerdown = e => { if (phase !== 'in') return; e.preventDefault(); t0 = performance.now(); lampOn(true); c.beep(700, .09, 0, 'sine', .06); };
-          const up = () => { if (phase !== 'in' || !t0) return; const dur = performance.now() - t0; t0 = 0; lampOn(false); inp.push(dur < 260 ? 'd' : 'l'); me.textContent = inp.map(sym).join(' ');
+          key.onpointerdown = e => { if (phase !== 'in') return; e.preventDefault(); t0 = playNow(); lampOn(true); c.beep(700, .09, 0, 'sine', .06); };
+          const up = () => { if (phase !== 'in' || !t0) return; const dur = playNow() - t0; t0 = 0; lampOn(false); inp.push(dur < 260 ? 'd' : 'l'); me.textContent = inp.map(sym).join(' ');
             if (inp.length >= rounds[rd][1].length) judge([...rounds[rd][1]]); };
           key.onpointerup = up; key.onpointerleave = up; key.onpointercancel = up;
           function finish() {

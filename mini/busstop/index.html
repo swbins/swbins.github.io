@@ -66,7 +66,7 @@
 </script>
 <script type="importmap">{"imports":{"three":"../vendor/three-0.160.0.module.min.js"}}</script>
 <script type="module">
-import {start} from '../mini.js';
+import {start, playNow} from '../mini.js';
 
 const ROUTES = [7, 143, 2412, 9, 6628, 34, 1100, 5516, 21, 472];
 const THEMES = ['우산', '고양이', '집', '별', '웃는 얼굴', '구름', '버스', '하트', '물웅덩이', '내일', '김밥', '달'];
@@ -241,12 +241,12 @@ start({
           fog.onpointerdown = e => { if (over) return; drawing = true; last = pos(e); wipe(last, last); fog.setPointerCapture(e.pointerId); };
           fog.onpointermove = e => { if (!drawing || over) return; const p = pos(e); wipe(last, p); last = p; };
           fog.onpointerup = fog.onpointercancel = () => { drawing = false; };
-          const t0 = Date.now(), end = ok => { if (over) return; over = true; clearInterval(tick);
+          const t0 = playNow(), end = ok => { if (over) return; over = true; clearInterval(tick);
             if (ok && len >= 40) { const out = document.createElement('canvas'); out.width = W; out.height = H; const og = out.getContext('2d'); og.drawImage(base, 0, 0); og.drawImage(fog, 0, 0);
               c.DB.doodles = (c.DB.doodles || []).concat([{d: c.dkey(d), theme, img: out.toDataURL('image/jpeg', 0.6)}]).slice(-6); c.save(); c.count('doodle');
               $('#msg').textContent = '유리에 남겼다'; setTimeout(() => { close(); c.stamp('쓱쓱', `${theme} · 유리에 남겼다`); done(); }, 600); }
             else { $('#msg').textContent = ok ? '그은 게 거의 없다. 유리만 닦았다' : ''; setTimeout(() => { close(); c.toast(ok ? '아무것도 안 그렸다. 유리만 조금 닦였다' : '낙서는 다음에. 유리는 곧 다시 흐려진다', 2600); done(); }, ok ? 700 : 0); } };
-          const tick = setInterval(() => { const left = 1 - (Date.now() - t0) / LIMIT; $('#bar').style.width = Math.max(0, left * 100) + '%'; if (left <= 0) end(true); }, 100);
+          const tick = setInterval(() => { const left = 1 - (playNow() - t0) / LIMIT; $('#bar').style.width = Math.max(0, left * 100) + '%'; if (left <= 0) end(true); }, 100);
           $('#save').onclick = () => end(true); $('#giveup').onclick = () => end(false);
         }); }},
     {id: 'umb', icon: '☂️', label: '우산', spot: [-5, 0.6], face: -2.3, run(c, done) {

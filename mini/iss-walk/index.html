@@ -66,7 +66,7 @@
 </script>
 <script type="importmap">{"imports":{"three":"../vendor/three-0.160.0.module.min.js"}}</script>
 <script type="module">
-import {start} from '../mini.js';
+import {start, playNow} from '../mini.js';
 
 // 무전으로 들려주는 한 줄 사실 — 날짜마다 하나씩 차례로
 const FACT = [
@@ -228,13 +228,13 @@ start({
           const end = () => { dead = true; cancelAnimationFrame(raf); };
           el.querySelector('#qt').onclick = () => { end(); close(); done(); };
           el.querySelector('#go').onclick = () => {
-            let cur = 0, ok = 0, tries = 0, pos = 0, dir = 1, sp = 70, last = performance.now(); const T0 = last;
+            let cur = 0, ok = 0, tries = 0, pos = 0, dir = 1, sp = 70, last = playNow(); const T0 = last;
             ro.innerHTML = '<button class="btn main" id="wipe" style="min-width:140px;height:44px">닦기</button>'; msg.textContent = '첫 줄부터!';
             const setRow = i => { const r = rs[i]; r.zn.style.display = r.br.style.display = 'block'; r.zn.style.left = (6 + Math.random() * (88 - W)) + '%'; pos = 0; dir = 1; sp = 62 + i * 24; };
             setRow(0);
             const finish = () => { if (dead) return; end(); const lvl = Math.min(1, S.clean + ok / 3); S.clean = lvl; S.paint(lvl); c.DB.shine = (c.DB.shine || 0) + ok; c.count('panel'); close();
               if (ok === 3) { c.doAct(c.player, 'cheer'); c.stamp('반짝반짝', '전지판 세 줄 모두'); } else c.toast(ok ? `🧽 ${ok}줄 닦았어요. 먼지는 아직 남았어요` : '🧽 이번엔 못 닦았어요. 또 해 봐요', 2800); setTimeout(done, 1500); };
-            const tick = now => { if (dead || !el.isConnected) return; const dt = (now - last) / 1000; last = now; pos += dir * sp * dt; if (pos > 100 - 9 / rows.clientWidth * 100) { pos = 100 - 9 / rows.clientWidth * 100; dir = -1; } if (pos < 0) { pos = 0; dir = 1; }
+            const tick = () => { const now = playNow(); if (dead || !el.isConnected) return; const dt = (now - last) / 1000; last = now; pos += dir * sp * dt; if (pos > 100 - 9 / rows.clientWidth * 100) { pos = 100 - 9 / rows.clientWidth * 100; dir = -1; } if (pos < 0) { pos = 0; dir = 1; }
               if (cur < 3) rs[cur].br.style.left = pos + '%'; if (now - T0 > 26000) { finish(); return; } raf = requestAnimationFrame(tick); };
             raf = requestAnimationFrame(tick);
             el.querySelector('#wipe').onclick = () => { if (dead || cur > 2) return; const r = rs[cur], zl = parseFloat(r.zn.style.left); tries++;

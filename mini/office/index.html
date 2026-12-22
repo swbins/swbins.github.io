@@ -142,7 +142,7 @@
 import * as THREE from 'three';
 import {makeChibi, animateChibi, doAct} from '../chibi.js';
 import {startLive, myScarf} from '../live.js';
-import {mountA11y, pixelRatio, shadows, loadSave, putSave} from '../a11y.js';
+import {mountA11y, pixelRatio, shadows, loadSave, putSave, saveImage} from '../a11y.js';
 
 const $=id=>document.getElementById(id);
 const Q=new URLSearchParams(location.search);
@@ -574,8 +574,8 @@ function saveCard(title,line,work,d){
   for(const w of words){const test=row?row+' '+w:w;if(g.measureText(test).width>640&&row){g.fillText(row,40,y);row=w;y+=38;}else row=test;}
   if(row)g.fillText(row,40,y);
   if(work){g.fillStyle='#6f6354';g.font='22px sans-serif';g.fillText(work,40,356);}
-  const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='퇴근기록-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.png';a.click();
-  toast('🖼 카드를 저장했어요');
+  const name='퇴근기록-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.png';
+  saveImage(c,name,'🖼 카드를').then(t=>toast(t));
 }
 function leaveCard(tm,m,d,t){
   let title,line;
@@ -673,7 +673,7 @@ function drawCard(){
 function shareCard(){
   const c=drawCard(),url=c.toDataURL('image/png'),name=`출근도장-${dkey(now()).slice(0,7)}.png`;
   dialog('🖼 이번 달 카드','길게 눌러 저장하거나 아래 단추로',`<img src="${url}" alt="이번 달 출근 기록 카드" style="width:100%;border:1.5px solid #2b2620;border-radius:4px">`,
-    [['내려받기',()=>{const a=document.createElement('a');a.href=url;a.download=name;a.click();}],
+    [['내려받기',()=>saveImage(c,name,'🖼 카드를').then(t=>toast(t))],
      ['공유',()=>c.toBlob(async b=>{const f=new File([b],name,{type:'image/png'});
         if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'출근 도장'});}catch(e){}}else toast('이 브라우저는 바로 공유가 안 돼요 — 내려받기로');}),'main']]);
 }

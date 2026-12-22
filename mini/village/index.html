@@ -127,7 +127,7 @@
 <script type="module">
 import * as THREE from 'three';
 import {makeChibi, animateChibi, doAct, makeCat, animateCat} from './chibi.js';
-import {A, mountA11y, pixelRatio, shadows, loadSave, putSave, dropMesh} from './a11y.js';
+import {A, mountA11y, pixelRatio, shadows, loadSave, putSave, dropMesh, saveImage} from './a11y.js';
 
 /* ── 사건 고르기 — 사건 내용은 cases/caseN.js 하나에 ─────────── */
 const Q=new URLSearchParams(location.search);
@@ -363,8 +363,9 @@ function act(kind){
       const c=CLUES.find(c=>c.id===mo.clue);found.add(c.id);save();
       setTimeout(()=>dialog('📷 '+c.t,'사진 단서 · '+found.size+'/'+NC,`<img src="${CASE.img}k${c.id}.jpg" alt="" onerror="this.remove()" style="width:100%;border-radius:4px"><p>${c.d}</p>`,[close]),350);
       return;}
-    renderer.render(scene,camera);const a=document.createElement('a');a.href=renderer.domElement.toDataURL('image/png');a.download='추리마을-'+Date.now()+'.png';a.click();
-    toast('찰칵 — 사진을 저장했어요');}
+    renderer.render(scene,camera);// 그린 바로 그 순간에만 화면이 남아 있어 따로 옮겨 둔다
+    const ph=document.createElement('canvas');ph.width=renderer.domElement.width;ph.height=renderer.domElement.height;ph.getContext('2d').drawImage(renderer.domElement,0,0);
+    saveImage(ph,'추리마을-'+Date.now()+'.png','찰칵 — 사진을').then(toast);}
   if(kind==='snow')throwSnow(player,false);
 }
 function throwSnow(g,remote){doAct(g,'crouch');setTimeout(()=>{doAct(g,'throw');
