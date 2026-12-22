@@ -523,7 +523,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
   var P = {
     han:  { name: '한겨울', img: '../img/w1/han.webp' },
     cat:  { name: '도토리', img: '../img/cat.webp' },
-    jung: { name: '정해순 교장', img: '../img/w3/jung.webp', role: '솔빛분교 마지막 교장', bg: 'office' },
+    jung: { name: '정해순 교장', img: '../img/w3/jung.webp', role: '솔빛분교 마지막 교장', bg: 'office', face: { s: '../img/w3/jung-s.webp' } },
     tae:  { name: '강태오', img: '../img/w3/tae.webp', role: '리조트 개발사 팀장', bg: 'school' },
     gu:   { name: '구본석', img: '../img/w3/gu.webp', role: '마을 이장 · 동창회장', bg: 'hall' },
     yun:  { name: '윤기철', img: '../img/w3/yun.webp', role: '학교 관리인', bg: 'boiler' },
@@ -572,7 +572,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
       ['han', '도토리, 학교 냄새 좋지? 분필이랑 나무 바닥 냄새.'],
       ['cat', '냐아.'],
       ['cg', '../img/c3t-hallscreen.webp', '강당엔 영상을 만든 졸업생 PD 오지민, 마지막 졸업생 서다은, 옛 급식 조리사 차복순 할머니. 운동장엔 리조트 회사 사람 둘 — 팀장 강태오와, 드론을 띄운 측량 기사 문성재.'],
-      ['cg', '../img/c3-hall.webp', '밤 10시, 강당 불이 꺼지고 옛 사진이 화면에 흘렀다. 앞줄에 모여 앉은 졸업생들은 20분 동안 화면만 바라봤다.'],
+      ['cg', '../img/c3-hall2.webp', '밤 10시, 강당 불이 꺼지고 옛 사진이 화면에 흘렀다. 앞줄에 모여 앉은 졸업생들은 20분 동안 화면만 바라봤다.'],
       ['cg', '../img/c3t-office.webp', '10시 30분. 교무실에서 교장의 목소리가 떨렸다.'],
       ['fx', '「없어요…!」'],
       ['jung', '계약서가… 내일 서명할 매각 계약서가 없어졌어요.', 's'],
@@ -583,7 +583,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
 
     p_office: { bg: 'office', lines: [
       ['', '교무실. 구석의 낡은 철제 금고 문이 열려 있다.'],
-      ['han', '다이얼 금고네요. 긁힌 데도, 억지로 연 흔적도 없어요. 비밀번호를 아는 사람이에요.', '', '../img/c3t-emptysafe.webp'],
+      ['han', '다이얼 금고네요. 긁힌 데도, 억지로 연 흔적도 없어요. 비밀번호를 아는 사람이에요.', '', '../img/cg-safe.webp'],
       ['jung', '비밀번호는 개교 기념일이에요. 아는 사람은… 몇 없는데.'],
       ['han', '다이얼 숫자 몇 개가 유난히 반들반들하네요. 찬찬히 들여다봐야겠어요.'],
       ['cg', '../img/c3-sheet.webp', '금고 속 쪽지. 손으로 옮겨 적은 「졸업식 노래」 악보, 뒷면에 연필 글씨.'],
