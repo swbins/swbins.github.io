@@ -84,7 +84,7 @@
     var w = document.createElement('div'); w.id = 'a11y'; w.hidden = true; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', '누구나 설정');
     w.innerHTML = '<div class="in"><h3>누구나 설정</h3>' +
       seg('text', '글자 크기', '대사·선택지·단서 글이 커져요 (폰은 「아주 크게」까지)', [[1, '보통'], [1.25, '크게'], [1.5, '아주 크게'], [2, '두 배']], A.text) +
-      seg('calm', '움직임 줄이기', '화면 넘김·흔들림·글자 하나씩 나오기를 멈춰요 (바꾸면 지금 장면부터 다시 열려요)', [[0, '그대로'], [1, '줄이기']], calm ? 1 : 0) +
+      seg('calm', '움직임 줄이기', '화면 넘김·흔들림·글자 하나씩 나오기를 멈춰요 (바꾸면 처음 화면이 떠요 — 진행은 그대로라 「이어서 하기」를 누르면 돼요)', [[0, '그대로'], [1, '줄이기']], calm ? 1 : 0) +
       '<div class="theme">' + seg('theme', '화면 밝기', '자동은 저녁 7시~아침 7시에 어둡게', [['auto', '자동'], ['light', '밝게'], ['dark', '어둡게']], (function () { try { return localStorage.getItem('swbins-case-theme') || 'auto'; } catch (e) { return 'auto'; } })()) + '</div>' +
       '<div class="q">내 기록 옮기기<small>모든 사건의 진행을 파일 하나로 — 기기를 바꾸거나 지워질까 걱정될 때</small></div><div class="seg"><button type="button" data-mv="out">내보내기</button><button type="button" data-mv="in">가져오기</button></div><p id="mvMsg" role="status" style="font-size:14px;margin:6px 0 0"></p>' +
       '<p style="font-size:14px;color:var(--sub);margin:16px 0 0">이 기기에만 저장돼요 · 모든 사건에 같이 적용</p>' +
@@ -121,7 +121,8 @@
      - 수사 보드: 카드에서 Enter → 하나 고르고 다른 카드에서 Enter 로 잇기(눌러서 잇기와 같음)
      - 차례 맞추기: 남은 카드 Enter = 놓기, 놓은 카드 Enter = 빼기 */
   var kcss = document.createElement('style');
-  kcss.textContent = '.pz-pic:focus{outline:3px solid var(--ink,#2A3324);outline-offset:3px}' +
+  kcss.textContent = '.pz-in{-webkit-user-select:none;user-select:none}.pz-in input{-webkit-user-select:text;user-select:text}.pz-pic{-webkit-touch-callout:none}.pz-in.pic .pz-msg{pointer-events:none}.pz-in.pic .pz-msg:empty{background:none}' +   // 빠르게 두 번 누르면 그림이 파랗게 선택되던 것
+    '.pz-pic:focus{outline:3px solid var(--ink,#2A3324);outline-offset:3px}' +
     '.pz-kc{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border:3px solid #C9472F;border-radius:50%;box-shadow:0 0 0 2px #fff,inset 0 0 0 2px #fff;pointer-events:none;z-index:4}' +
     '.pz-card:focus-visible,.pz-li:focus-visible{outline:3px solid #f1c40f;outline-offset:2px}' +
     '.pz-kh{font-size:13px;color:var(--sub,#5A6650);margin:4px 0 0}';
@@ -141,7 +142,8 @@
     box.__kb = { x: 50, y: 50 }; box.tabIndex = 0; box.setAttribute('role', 'application');
     box.setAttribute('aria-label', '그림 — 화살표로 빨간 동그라미를 옮기고 Enter 로 살펴보기. Shift 를 같이 누르면 크게 움직여요');
     var c = document.createElement('div'); c.className = 'pz-kc'; c.hidden = true; box.__kc = c; box.insertBefore(c, box.firstChild.nextSibling);
-    box.addEventListener('focus', function () { picShow(box); });
+    box.addEventListener('focus', function () { var kb = true; try { kb = box.matches(':focus-visible'); } catch (e) {} if (kb) picShow(box); });   // 마우스·손가락으로 눌렀을 땐 빨간 동그라미를 안 띄운다(틀린 표시로 오해)
+    box.addEventListener('pointerdown', function () { var m = document.getElementById('pz-msg'); if (m) m.textContent = ''; });   // 안내 글이 그림 아래쪽을 덮지 않게 — 그림을 짚으면 걷는다
     box.addEventListener('blur', function () { c.hidden = true; ptr(box, 'pointerleave', 0, 0); });
     var hint = box.parentNode && box.parentNode.querySelector && box.parentNode.querySelector(':scope > .pz-kh');
     if (!hint && box.parentNode && !(window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches)) { hint = document.createElement('p'); hint.className = 'pz-kh'; hint.textContent = '⌨ 키보드: 그림에 Tab → 화살표로 옮기고 Enter'; box.parentNode.insertBefore(hint, box.nextSibling); }
@@ -155,6 +157,23 @@
       var x = p.querySelector(sel) || p.querySelector('.pz-card,[role=button],button:not([hidden])'); if (x) x.focus();
     }, 30);
   }
+  /* Tab 이 창 밖으로 새지 않게 · 만나고 돌아오면 고르던 칸으로 (12-22, 키보드만 쓰는 유저 시험) */
+  var lastTile = '';
+  window.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('#L-hub .tile'); if (t) lastTile = t.querySelector('b').textContent; }, true);
+  window.addEventListener('keydown', function (e) {
+    if (e.key !== 'Tab' || e.altKey || e.ctrlKey || e.metaKey) return;
+    var seen = function (x) { return x.offsetParent !== null && !x.disabled; }, a = document.activeElement;
+    var box = ['a11y', 'pz', 'sheet'].map(function (i) { return document.getElementById(i); }).filter(function (x) { return x && !x.hidden; })[0];
+    if (box) {
+      var f = [].filter.call(box.querySelectorAll('button,a[href],input,[tabindex="0"]'), seen); if (!f.length) return;
+      var i = f.indexOf(a), to = i < 0 ? f[0] : e.shiftKey && i === 0 ? f[f.length - 1] : !e.shiftKey && i === f.length - 1 ? f[0] : null;
+      if (to) { to.focus(); e.preventDefault(); e.stopPropagation(); }
+      return;
+    }
+    if (!lastTile || (a && a !== document.body && seen(a))) return;
+    var tile = [].filter.call(document.querySelectorAll('#L-hub .tile'), function (x) { return seen(x) && x.querySelector('b').textContent === lastTile; })[0];
+    if (tile) { tile.focus(); e.preventDefault(); }
+  }, true);
   window.addEventListener('keydown', function (e) {
     var set = document.getElementById('a11y'); if (set && !set.hidden) return;
     var t = e.target; if (!t || !t.closest || !t.closest('#pz')) return;

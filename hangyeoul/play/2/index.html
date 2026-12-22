@@ -539,15 +539,15 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
 
   /* ── 단서 ── */
   var CLUES = {
-    case:  ['열린 진열장', '1910년 등대 시계(금장 회중시계)가 사라졌다. 유리도 자물쇠도 멀쩡하다 — 열쇠로 열고 닫았다.'],
+    case:  ['열린 진열장', '1910년 등대 시계(놋쇠 통에 든 주먹만 한 시계)가 사라졌다. 유리도 자물쇠도 멀쩡하다 — 열쇠로 열고 닫았다.'],
     door:  ['문 센서 기록', '박물관 뒷문 센서: 20:06 열림, 20:14 닫힘. 불꽃이 한창이던 8분 동안 누군가 드나들었다.'],
     spare: ['예비 열쇠', '관장실 열쇠걸이의 진열장 예비 열쇠. 열쇠 홈에 젖은 모래 알갱이가 끼어 있다. 마을에서 모래가 있는 곳은 방파제 아래 백사장뿐.'],
     sched: ['축제 일정표', '19:40 시험 발사 3발 · 20:00~20:20 본 불꽃놀이. 시험 발사는 안내 방송 없이 했다.'],
     tower: ['회관 시계탑', '마을 회관 시계탑은 지난주에 수리해서 1분도 틀리지 않는다.'],
-    photo: ['차도윤의 알리바이 사진', '방파제 백사장에서 찍은 불꽃 배경 셀카. 메신저로 20:10에 보냈다. 구석에 회관 시계탑이 작게 찍혀 있는데, 확대하면 바늘은 7시 40분.'],
+    photo: ['차도윤의 알리바이 사진', '방파제 백사장에서 마을 쪽을 등지고 찍은 불꽃 셀카. 메신저로 20:10에 보냈다. 구석에 회관 시계탑이 작게 찍혀 있는데, 확대하면 바늘은 7시 40분.'],
     lens:  ['차도윤의 렌즈 통', '「습기에 약하니 열면 안 된다」는 망원 렌즈 통. 렌즈 무게치고 묵직하다.'],
     baek:  ['관장의 알리바이', '관장은 불꽃놀이 내내 무대 옆에서 이장과 시상식을 진행했다. 축제 사진 수십 장에 찍혀 있다.'],
-    nam:   ['등대 무전 기록', '남궁철은 20:00~20:30 등대 꼭대기에서 등불을 끄고 지켰다. 해경과 5분마다 무전한 기록이 있다. 등대에서 박물관까지는 걸어서 20분.'],
+    nam:   ['등대 무전 기록', '남궁철은 20:00~20:30 등대 꼭대기에서 등불을 끄고 지켰다. 해경과 5분마다 무전한 기록이 있다. 꼭대기에서 계단 삼백 개를 내려가는 데만 10분.'],
     eun:   ['은별의 10분', '은별은 20:05~20:15 노점을 비웠다. 회관 매점에서 잔돈을 바꿨고, 매점 주인이 기억한다.'],
     mansu:   ['이장의 알리바이', '곽만수는 불꽃놀이 내내 관장과 함께 무대에서 시상식을 진행했다. 축제 사진 수십 장에 찍혀 있다.'],
     nocha:   ['이장이 찾던 사람', '「시상식 사진 찍어 준다던 차 기자가 8시 내내 안 보였어요. 무대에서 몇 번이나 불렀는데.」'],
@@ -558,12 +558,13 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     malsun:  ['해녀의 알리바이', '고말순은 20:00~20:20 백사장 옆 해녀 탈의장에서 해녀 다섯과 굴을 까며 불꽃을 봤다.'],
     eight:   ['뒷문이 열린 8분', '7:30 털모자 → 7:40 시험 불꽃 셀카 → 7:50 진열장 잠금 → 8:00 본 불꽃·등대 불 끔 → 8:06 뒷문 열림 → 8:10 셀카 보냄 → 8:14 뒷문 닫힘. 셀카는 뒷문이 열려 있던 8분 사이에 「보내졌다」.'],
     window2: ['탈의장 창 사진 두 장', '7시 40분엔 백사장에 사람 하나, 등대 불 켜짐. 8시 10분엔 백사장이 비었고 발자국이 박물관 뒤로 이어지며, 뒷문 센서 불이 켜져 있다.'],
-    chalie:  ['차도윤의 빈틈', '「8시 내내 백사장」 — 그때 백사장엔 아무도 없었다. 「8시 10분 셀카」 — 시계탑은 7시 40분. 「털모자는 안 쓴다」 — 7시 반에 매점에서 샀다.'],
+    chalie:  ['차도윤의 빈틈', '「8시 내내 백사장」 — 그때 백사장엔 아무도 없었다. 「8시 10분 셀카」 — 시계탑은 7시 40분. 「털모자는 아침부터 썼다」 — 7시 반에 매점에서 샀다.'],
     beach8:  ['해녀가 본 백사장', '「7시 40분 첫 펑 소리 날 때 기자 양반이 백사장에서 셀카를 찍더라고. 근데 8시 본 불꽃 땐 백사장에 아무도 없었어. 탈의장 창으로 다 보여.」']
   };
-  var KEYS = ['case', 'door', 'spare', 'sched', 'photo'];   // 이 다섯이 모이면 추리를 시작할 수 있다
+  var KEYS = ['case', 'door', 'spare', 'sched', 'photo', 'beach8', 'backdoor'];   // 이 일곱이 모이면 추리를 시작할 수 있다
   var WHERE = { case: '박물관 전시실을 살펴보세요.', door: '박물관 전시실을 살펴보세요.', spare: '관장실을 살펴본 뒤 퍼즐 「열쇠걸이의 모래」를 풀어 보세요.',
-                sched: '마을 회관 앞을 살펴본 뒤 퍼즐 「일정표와 방송 기록」을 풀어 보세요.', photo: '차도윤에게 불꽃놀이 때 어디 있었는지 물어보세요.' };
+                sched: '마을 회관 앞을 살펴본 뒤 퍼즐 「일정표와 방송 기록」을 풀어 보세요.', photo: '차도윤에게 불꽃놀이 때 어디 있었는지 물어보세요.',
+                beach8: '고말순 할머니에게 백사장에 누가 있었는지 물어보세요.', backdoor: '기태풍에게 발사대에서 본 것을 물어보세요.' };
 
   /* ── 장면 — [말하는 사람, 대사, 표정('s' 놀람 · 'a' 당황), 대사 동안 띄울 컷] · 말하는 사람이 '' 면 해설 ── */
   var S = {
@@ -573,10 +574,10 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
       ['cat', '냐.'],
       ['cg', '../img/c2t-stage.webp', '무대엔 관장과 곽만수 이장, 회관 매점엔 변상철 사장, 방파제 발사대엔 화약사 기태풍, 백사장 옆 탈의장엔 해녀 고말순 할머니.'],
       ['fx', '펑 — 펑펑!'],
-      ['cg', '../img/c2-fire.webp', '밤 8시, 본 불꽃이 바다 위로 터졌다. 20분 동안 마을 사람 모두가 하늘만 올려다봤다.'],
+      ['cg', '../img/c2-fire.webp', '밤 8시, 본 불꽃이 바다 위로 터졌다. 20분 동안 회관 앞에 모인 사람들은 하늘만 올려다봤다.'],
       ['cg', '../img/c2t-harbor.webp', '그리고 8시 30분. 방파제 옆 등대 박물관 —'],
       ['fx', '「없어졌어요!」'],
-      ['baek', '시계가… 1910년 등대 시계가 없어졌어요! 이 마을의 보물인데!', 's'],
+      ['baek', '시계가… 주먹만 한 놋쇠 시계, 1910년 등대 시계가 없어졌어요! 이 마을의 보물인데!', 's'],
       ['han', '관장님, 진열장은 부서져 있었나요?'],
       ['baek', '아니요. 유리도 자물쇠도 멀쩡해요. 열쇠로 연 거예요.'],
       ['', '해경은 축제 뒷정리 때문에 한 시간 뒤에야 올 수 있다고 했다.'],
@@ -585,7 +586,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     ], then: 'hub' },
 
     p_museum: { bg: 'museum', lines: [
-      ['', '등대 박물관 전시실. 가운데 진열장 문이 살짝 열려 있고, 빈 받침대 위에 시계 모양 자국만 남았다.', '', '../img/c2t-museum.webp'],
+      ['', '등대 박물관 전시실. 오래된 등잔들 사이로 진열장 하나만 문이 살짝 열려 있고, 그 빈 받침대 위엔 시계 모양 자국만 남았다.', '', '../img/c2t-museum.webp'],
       ['han', '긁힌 데가 하나도 없어요. 열쇠를 가진 사람이거나, 열쇠를 손에 넣은 사람이에요.'],
       ['', '뒷문 옆 작은 상자에 문 센서 기록이 찍혀 있다.'],
       ['han', '20시 06분 열림, 20시 14분 닫힘. 불꽃이 한창일 때 8분… 모두 하늘만 보는 때를 노렸네요.']
@@ -593,7 +594,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
 
     p_office: { bg: 'office2', lines: [
       ['', '관장실. 벽 열쇠걸이에 오래된 열쇠가 줄지어 걸려 있다.'],
-      ['baek', '진열장 예비 열쇠는 저기 걸어 둬요. 오늘 오후엔 신문사 차 기자님이 인터뷰하러 이 방에 왔었고요.'],
+      ['baek', '진열장 예비 열쇠는 저기 걸어 둬요. 오늘 오후엔 곽 이장님도, 신문사 차 기자님도 이 방에 다녀갔고요.'],
       ['cat', '(도토리가 열쇠걸이 아래 바닥 냄새를 맡더니 재채기를 한다.)'],
       ['cg', '../img/c2-keys.webp', '관장실 열쇠걸이. 오래된 열쇠가 빼곡하다.'],
       ['han', '바닥에 모래가 조금 흘러 있네요. 열쇠걸이를 찬찬히 들여다봐야겠어요.']
@@ -619,13 +620,13 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
       ], clue: 'baek' },
       { q: '예비 열쇠를 아는 사람은요?', lines: [
         ['baek', '직원 말고는… 오늘 오후에 차 기자님이 관장실에서 인터뷰하다가 열쇠걸이를 찍어 갔어요. 옛날 열쇠가 멋있다면서요.'],
-        ['baek', '제가 전화 받으러 나간 사이 혼자 30분쯤 계셨고요.']
+        ['baek', '제가 전화 받으러 나간 사이 혼자 30분쯤 계셨고요. 뒷문은 이 방 옆인데, 안에서 거는 걸쇠 하나뿐이에요.']
       ] }
     ],
     cha: [
       { q: '불꽃놀이 때 어디 계셨어요?', lines: [
         ['cha', '방파제 백사장이요. 불꽃 사진은 거기가 명당이거든요.'],
-        ['cha', '증거요? 여기 있죠. 20시 10분에 데스크한테 보낸 셀카. 뒤로 불꽃 터지는 거 보이시죠?'],
+        ['cha', '증거요? 여기 있죠. 20시 10분에 데스크한테 보낸 셀카. 마을 쪽을 등지고 찍었는데, 뒤로 불꽃 터지는 거 보이시죠?'],
         ['cg', '../img/c2-selfie.webp', '「20시 10분」에 보냈다는 셀카. 구석에 마을 회관 시계탑이 작게 찍혀 있다.'],
         ['cg', '../img/c2-zoom.webp', '한겨울은 사진을 끝까지 확대했다.'],
         ['han', '…바늘이 7시 40분이네요.']
@@ -639,7 +640,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     nam: [
       { q: '불꽃놀이 때 어디 계셨어요?', lines: [
         ['nam', '등대 꼭대기에 있었지. 불꽃 쏠 땐 배들이 헷갈리지 않게 등불을 끄고 지켜야 해.', '', '../img/c2t-lighthouse.webp'],
-        ['nam', '해경이랑 5분마다 무전을 했으니 기록 보면 나올 게야. 등대에서 박물관까진 걸어서 20분이고.']
+        ['nam', '해경이랑 5분마다 무전을 했으니 기록 보면 나올 게야. 건물은 바로 옆이어도 계단이 삼백 개야. 내려가는 데만 10분이고.']
       ], clue: 'nam' },
       { q: '수상한 사람은 못 보셨어요?', lines: [
         ['nam', '꼭대기에서 보니, 불꽃 시작하고 얼마 안 돼서 백사장 쪽에서 누가 박물관 뒤로 뛰어가더구먼.'],
@@ -655,7 +656,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
       ], clue: 'eun' },
       { q: '백사장에 간 적 있어요?', lines: [
         ['eun', '오늘은 아니요. 노점이 회관 앞이라 하루 종일 거기 있었어요.', '', '../img/c2t-euneat.webp'],
-        ['eun', '아, 그 사진기자 아저씨는 7시 40분쯤 백사장에서 셀카 찍던데요. 시험 불꽃 터질 때요.']
+        ['eun', '아, 회관 앞에서 백사장이 내려다보이거든요. 그 사진기자 아저씨, 7시 40분쯤 거기서 셀카 찍던데요. 시험 불꽃 터질 때요.']
       ] }
     ],
     mansu: [
@@ -665,7 +666,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
       ], clue: 'mansu' },
       { q: '시상식 때 이상한 건 없었어요?', lines: [
         ['mansu', '시상식 사진 찍어 준다던 차 기자가 8시 내내 안 보였어요.'],
-        ['mansu', '무대에서 몇 번이나 불렀는데. 기자가 제일 좋은 자리를 비우나 싶었지.']
+        ['mansu', '무대에서 몇 번이나 불렀는데. 서울 신문사로 옮긴다고 큰 기사만 찾더니, 제일 좋은 자리를 비우나 싶었지.']
       ], clue: 'nocha' }
     ],
     sangcheol: [
@@ -709,14 +710,14 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     { q: '시계를 가져간 범인은?', sub: '한 사람을 고르세요.', type: 'who', answer: atob('Y2hh'),
       wrong: {
         baek: '관장님은 불꽃 내내 무대 옆 시상식에 있었어요. 축제 사진 수십 장이 알리바이예요.',
-        nam: '등대 무전 기록이 5분마다 남아 있어요. 걸어서 왕복 40분 거리를 8분 안에 다녀올 수는 없죠.',
+        nam: '등대 무전 기록이 5분마다 남아 있어요. 계단을 내려가는 데만 10분인데, 8분 안에 다녀올 수는 없죠.',
         eun: '은별이 노점을 비운 10분은 매점 주인이 기억해요. 그리고 은별은 오늘 백사장 근처에도 안 갔어요.',
         mansu: '이장님은 불꽃 내내 관장님과 무대에 있었어요. 축제 사진에 다 나와요.',
         sangcheol: '상철 씨는 8시부터 8시 반까지 계산대를 지켰어요. 카드 기록이 1~2분마다 남았어요.',
         taepung: '태풍 씨는 8시부터 20분 동안 발사대에서 불꽃을 쐈어요. 발사 기록이 한 발 한 발 남았고, 조수도 옆에 있었어요.',
         malsun: '말순 할머니는 해녀 다섯과 탈의장에 계셨어요. 박물관엔 한 번도 안 들어가셨고요.'
       } },
-    { q: '「20시 10분 셀카」가 거짓 알리바이인 근거는?', sub: '수첩에서 단서를 하나 고르세요.', type: 'clue', answer: [atob('dG93ZXI='), atob('c2NoZWQ=')],
+    { q: '「20시 10분 셀카」가 거짓 알리바이인 근거는?', sub: '수첩에서 단서를 하나 고르세요.', type: 'clue', answer: [atob('dG93ZXI='), atob('c2NoZWQ='), atob('cGhvdG8='), atob('Y2hhbGll'), atob('d2luZG93Mg=='), atob('YmVhY2g4')],
       tip: '사진 속 시계탑 바늘을 떠올려 보세요. 그 시계, 틀릴 수 있나요? 그 시각엔 하늘에서 무슨 일이 있었죠?' },
     { q: '진열장 열쇠와 차도윤을 잇는 단서는?', sub: '수첩에서 단서를 하나 고르세요.', type: 'clue', answer: [atob('c3BhcmU=')],
       tip: '관장실 열쇠걸이에서 무엇을 봤죠? 그리고 차도윤이 알리바이로 내세운 곳은 어디였죠?' },
@@ -742,8 +743,8 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     ['cha', '시, 시계탑 바늘 따위가 뭐요. 그 시계가 틀렸을 수도 있잖아요.', 'a'],
     ['han', '지난주에 고쳐서 1분도 안 틀린대요. 그리고 관장실 예비 열쇠 홈에 젖은 모래가 끼어 있었어요. 기자님이 알리바이로 내세운 바로 그 백사장의 모래요.'],
     ['cg', '../img/pz2-keys.webp', '예비 열쇠 홈에 박힌 젖은 모래.'],
-    ['han', '오후 인터뷰 때 열쇠걸이를 찍어 두셨죠. 어느 열쇠가 진열장 것인지 알아 두려고.'],
-    ['nam', '그래, 그 털모자였어. 불꽃 시작하자마자 박물관 뒤로 뛰어가던.', 's'],
+    ['han', '오후 인터뷰 때 열쇠걸이를 찍어 두셨죠. 어느 열쇠가 진열장 것인지 알아 두려고. 그때 뒷문 걸쇠도 슬쩍 풀어 두셨고요.'],
+    ['nam', '그래, 저런 털모자였어. 불꽃 시작하고 얼마 안 돼 박물관 뒤로 뛰어가던.', 's'],
     ['cat', '(도토리가 카메라 가방에 머리를 들이밀고 망원 렌즈 통을 앞발로 툭 친다.)'],
     ['fx', '딸깍 —'],
     ['cg', '../img/cg2-watch.webp', '렌즈 통 뚜껑을 열자, 렌즈 대신 1910년 등대 시계가 째깍째깍 돌고 있었다.'],
@@ -826,8 +827,8 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     { id: 'sched', type: 'diff', title: '일정표와 방송 기록', sub: '방송 없이 지나간 순서 찾기', need: ['p_hall'], clues: ['sched'],
       q: '회관 게시판의 축제 일정표와, 방송실 직원이 보여 준 오늘 안내 방송 기록. 왼쪽 일정표에서 「안내 방송이 한 번도 없었던」 순서를 고르세요.',
       pick: 'left',
-      left: { title: '축제 일정표', items: ['18:30 풍물패 길놀이', '19:40 시험 발사 3발', '19:50 시상식 무대 준비', '20:00 본 불꽃놀이 (20분)', '20:20 시상식', '21:00 달집태우기'] },
-      right: { title: '방송실 안내 방송 기록', items: ['18:25 「곧 풍물패 길놀이가 시작됩니다」', '19:48 「시상식 무대 쪽으로 모여 주세요」', '19:58 「잠시 뒤 불꽃놀이가 시작됩니다. 하늘을 봐 주세요」', '20:18 「곧 시상식을 시작합니다」', '20:55 「달집태우기는 백사장 쪽에서 합니다」'] },
+      left: { title: '축제 일정표', items: ['18:30 풍물패 길놀이', '19:40 시험 발사 3발', '19:50 시상식 무대 준비', '20:00 본 불꽃놀이와 시상식 (20분)', '20:20 떡국 나눔', '21:00 달집태우기'] },
+      right: { title: '방송실 안내 방송 기록', items: ['18:25 「곧 풍물패 길놀이가 시작됩니다」', '19:48 「시상식 무대 쪽으로 모여 주세요」', '19:58 「잠시 뒤 불꽃놀이가 시작됩니다. 하늘을 봐 주세요」', '20:18 「곧 떡국을 나눠 드립니다」', '20:55 「달집태우기는 백사장 쪽에서 합니다」'] },
       answer: [1], few: '하나를 골라야 해요.', no: '그 순서는 방송이 나왔어요. 오른쪽 기록을 다시 보세요.',
       hints: [['cat', '오른쪽 방송을 하나씩 왼쪽 순서에 짝지어 봐. 짝이 없는 게 남아. 냐.'],
               ['cat', '「하늘을 봐 주세요」는 8시 본 불꽃 방송이야. 그보다 앞에 터진 건?'],
@@ -835,9 +836,9 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
       win: [['han', '19시 40분 시험 발사만 안내 방송이 없었어요. 사람들 대부분은 그게 불꽃인 줄도 몰랐을 거예요.'],
             ['han', '그 세 발을 배경으로 사진을 찍어 두면… 본 불꽃 때 찍은 사진처럼 보이겠네요.']] },
 
-    { id: 'night', type: 'order', title: '뒷문이 열린 8분', sub: '일어난 차례대로 놓기', need: ['p_museum', 'p_hall'], clues: ['eight'],
+    { id: 'night', type: 'order', title: '뒷문이 열린 8분', sub: '일어난 차례대로 놓기', need: ['p_museum', 'p_hall', 'baek0', 'nam0', 'cha0', 'sangcheol1', 'taepung1'], clues: ['eight'],
       q: '마을 사람들의 말과 기록을 이어 붙이면 오늘 밤 박물관 뒤에서 일어난 일이 된다. 카드를 일어난 차례대로 놓으세요.',
-      cards: ['사진기자가 회관 매점에서 털모자를 하나 사 간다.',
+      cards: ['누군가 회관 매점에서 카메라 가방을 멘 채 털모자를 하나 사 간다.',
               '안내 방송 없이 시험 불꽃 세 발. 백사장에서 셀카 한 장.',
               '관장이 진열장을 잠그며 시계를 마지막으로 본다.',
               '본 불꽃이 터지기 시작하고, 등대 불이 꺼진다.',
@@ -856,7 +857,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     { id: 'beach', type: 'twin', title: '탈의장 창 사진 두 장', sub: '7시 40분과 8시 10분 — 다른 곳 다섯', need: ['malsun1'], clues: ['window2'],
       a: '../img/pz2-then.webp', b: '../img/pz2-now.webp', la: '7시 40분 · 시험 불꽃 때', lb: '8시 10분 · 본 불꽃 때',
       q: '해녀 탈의장 막내가 같은 창에서 찍은 불꽃 사진 두 장. 두 장을 견주어 다른 곳 다섯 군데를 찾으세요.',
-      targets: [[30, 16, 11, 17], [76, 60, 6, 11], [71, 13, 7, 10], [77, 38, 11, 24], [79, 29, 3, 5]],   // pz2img.py TWIN_T
+      targets: [[8, 0, 61, 36], [76, 60, 6, 11], [71, 13, 7, 10], [77, 38, 11, 24], [79, 29, 3, 5]],   // pz2img.py TWIN_T
       found: ['하늘 — 7시 40분엔 시험 불꽃 한 송이, 8시 10분엔 하늘 가득.',
               '백사장 — 7시 40분엔 사람이 하나 있었는데, 8시 10분엔 아무도 없다!',
               '등대 — 7시 40분엔 불이 켜져 있었는데, 8시 10분엔 꺼졌다. (남궁철 할아버지가 8시에 껐지.)',
@@ -874,7 +875,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
       q: '차도윤은 「사진에 시각까지 찍혀 있는데 뭐가 문제냐」며 자기 말엔 빈틈이 없다고 한다. 그의 말 가운데 수첩과 어긋나는 것을 모두 짚으세요.',
       says: ['8시 내내 백사장에서 불꽃만 찍었어요.',
              '이 셀카는 8시 10분, 본 불꽃 때 찍은 거예요.',
-             '털모자요? 그런 건 안 써요. 사진 찍을 때 거추장스러워서.',
+             '이 털모자요? 아침부터 쓰고 있던 거예요. 오늘 산 게 아니에요.',
              '렌즈는 습기에 약해서 함부로 열면 안 돼요.'],
       pairs: [[0, ['beach8', 'nocha', 'window2'], '8시 본 불꽃 땐 백사장에 아무도 없었어요. 이장님도 8시 내내 기자님을 찾았고요.'],
               [1, ['tower'], '사진 속 회관 시계탑은 7시 40분. 지난주에 고쳐서 1분도 안 틀려요.'],
@@ -884,7 +885,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
               ['cat', '셀카 구석에 찍힌 시계탑. 그 시계, 틀릴 수 있어?'],
               ['cat', '털모자는 매점에서 서른 개나 팔렸대. 그중 하나를 누가 사 갔더라? 렌즈 이야기는 거짓말이 아니야.']],
       win: [['cha', '…그, 그건 그냥 말이 헛나온 거예요.', 'a'],
-            ['han', '세 군데나 헛나오셨네요. 백사장에 없었고, 사진은 30분 먼저 찍었고, 털모자는 쓰셨어요.']] }
+            ['han', '세 군데나 헛나오셨네요. 백사장에 없었고, 사진은 30분 먼저 찍었고, 털모자는 오늘 저녁에 사셨어요.']] }
   ];
   /* ── 퍼즐 엔진 ── (원본: case-src/puzzle-engine.js — inject_puzzles.py 가 각 화 index.html 에 끼워 넣는다. 페이지에서 직접 고치지 말 것)
      PZ = [{ id, type, title, sub, need: [본 장소 키], clues: [풀면 얻는 단서], q: 문제 글, hints: [[누가, 말] ×3], win: [풀고 나서 대사], ... }]
@@ -990,6 +991,22 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
 
   var pzCur = null, pzEl = {};
   function pzS(id) { if (!st.pz) st.pz = {}; if (!st.pz[id]) st.pz[id] = { h: 0 }; return st.pz[id]; }
+  /* 풀던 것 — 새로 고쳐도 이어서(st.pz[id].keep). 다 찾고 닫힌 것은 처음부터 */
+  function pzPut(d, v) { pzS(d.id).keep = v.slice(); save(); if (d._left && pzS(d.id).h) pzSays(); }
+  function pzGet(d, max) { var k = pzS(d.id).keep; return Array.isArray(k) && k.length < max ? k.slice() : []; }
+  function pzMarkAt(box, t) { var m = document.createElement('div'); m.className = 'pz-mark'; m.style.left = t[0] + '%'; m.style.top = t[1] + '%'; m.style.width = t[2] + '%'; m.style.height = t[3] + '%'; box.appendChild(m); }
+  function pzWhere(t) {
+    var x = t[0] + t[2] / 2, y = t[1] + t[3] / 2, h = x < 36 ? '왼쪽' : x > 64 ? '오른쪽' : '', v = y < 36 ? '위' : y > 64 ? '아래' : '';
+    return h && v ? h + ' ' + v : h ? h + ' 가운데' : v ? '가운데 ' + v : '한가운데';
+  }
+  /* 아주 작은 칸은 손가락으로 못 맞춘다 — 36px 이 되게 둘레를 받아 준다 */
+  function pzNear(t, p) {
+    for (var i = 0; i < t.length; i++) {
+      var r = t[i], w = p.r.width / 100, h = p.r.height / 100, px = Math.max(0, 36 - r[2] * w) / 2 / w, py = Math.max(0, 36 - r[3] * h) / 2 / h;
+      if (p.x >= r[0] - px && p.x <= r[0] + r[2] + px && p.y >= r[1] - py && p.y <= r[1] + r[3] + py) return i;
+    }
+    return -1;
+  }
   function pzById(id) { for (var i = 0; i < PZ.length; i++) if (PZ[i].id === id) return PZ[i]; return null; }
   function pzInit() {
     /* 퍼즐이 주는 단서는 장소 대사에서 빼 둔다(퍼즐을 풀어야 수첩에 적힘) */
@@ -1031,6 +1048,8 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
       r.innerHTML = '<img alt=""><p></p>'; r.querySelector('img').src = p.img; r.querySelector('img').alt = p.name;
       r.querySelector('p').textContent = '힌트 ' + (i + 1) + ' · ' + p.name + ' — ' + h[1]; box.appendChild(r);
     });
+    var lf = s.h && d._left ? d._left() : null;
+    if (lf) { var q = document.createElement('p'); q.className = 'pz-left'; q.style.cssText = 'margin:6px 0 0;font-size:14px;font-weight:700'; q.textContent = '아직 못 찾은 곳 — 그림 ' + pzWhere(lf) + '.'; box.appendChild(q); }
   }
   function pzBar() {
     var d = pzCur, s = pzS(d.id), n = d.hints.length;
@@ -1051,13 +1070,14 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
   }
   function pzOpen(d) {
     var kp = d._keep && d._keep.st === st ? d._keep : null; d._keep = null; pzCur = d; if (!kp) { d._ok = null; d._back = null; }
+    if (!kp) d._left = null; pzS(d.id).open = 1; save();
     count(EP.cnt + '-pz' + d.id + '-open', EP.cntName + ' 퍼즐 열기 · ' + d.title);
     pzEl.t.textContent = '퍼즐 · ' + d.title; pzEl.q.textContent = d.q || ''; pzEl.body.innerHTML = ''; pzMsg('');
     pzEl.ok.hidden = false; pzEl.ok.disabled = false; pzEl.ok.textContent = d.okText || '확인';
     if (kp) { kp.els.forEach(function (x) { pzEl.body.appendChild(x); }); pzEl.ok.hidden = kp.hide; pzEl.ok.disabled = kp.off; pzEl.ok.textContent = kp.txt; if (d._back) d._back(); }
     else PZ_UI[d.type](d, pzEl.body);
     pzEl.body.parentNode.classList.toggle('pic', !!pzEl.body.querySelector('.pz-pic'));
-    pzSays(); pzBar(); pzEl.w.hidden = false; pzEl.x.focus();
+    pzSays(); pzBar(); pzEl.w.hidden = false; pzEl.w.scrollTop = 0; pzEl.body.parentNode.scrollTop = 0; pzEl.x.focus({ preventScroll: true });
   }
   /* ── 하루 한 통(앱 전용 B, 11-26) — 화 데이터에 var LETTERS = [{ id, day, from, title, need, lines, clues }] 가 있으면
      처음 연 날(st.day0)부터 day 일 지나야 편지가 온다. 옵션 「편지 바로 받기」(swbins-letters-now, 기본 끔)면 바로 다. */
@@ -1106,7 +1126,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
       var s = pzS(d.id), b = document.createElement('button'); b.type = 'button';
       b.className = 'tile pzt' + (s.done ? ' clear' : '');
       b.innerHTML = '<i class="dot"></i><b></b><span></span>';
-      b.querySelector('b').textContent = d.title; b.querySelector('span').textContent = s.done ? (s.skip ? '건너뜀 · 단서는 적었다' : '풀었다') : d.sub;
+      b.querySelector('b').textContent = d.title; b.querySelector('span').textContent = s.done ? (s.skip ? '건너뜀 · 단서는 적었다' : '풀었다') : (s.open ? '' : '새 퍼즐 · ') + d.sub;
       b.addEventListener('click', function () { if (pzS(d.id).done) { toast('이미 푼 퍼즐이에요.'); return; } pzOpen(d); });
       pl.appendChild(b);
     });
@@ -1157,7 +1177,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     box.addEventListener('pointerdown', moveLens);
     box.addEventListener('pointerleave', function () { lens.hidden = true; });
     box.addEventListener('click', function (e) {
-      var p = pos(e), i = pzHit(targets, p.x, p.y);
+      var p = pos(e), i = pzHit(targets, p.x, p.y); if (i < 0) i = pzNear(targets, p);
       if (i >= 0) {
         var t = targets[i], m = document.createElement('div'); m.className = 'pz-mark';
         m.style.left = t[0] + '%'; m.style.top = t[1] + '%'; m.style.width = t[2] + '%'; m.style.height = t[3] + '%';
@@ -1170,14 +1190,14 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
   var PZ_UI = {
     lock: function (d, body) {
       var chars = d.chars || '0123456789', n = String(d.answer).length, cur = [];
-      for (var i = 0; i < n; i++) cur.push(0);
+      var kv = pzGet(d, n + 1); for (var i = 0; i < n; i++) cur.push(kv[i] < chars.length ? kv[i] : 0);
       if (d.dial) body.appendChild(pzDialSvg(d.dial));
       else if (d.img) { var im = pzEls('<img alt="" style="width:100%;border-radius:6px;margin-bottom:8px">'); im.src = d.img; body.appendChild(im); }
       var ws = pzEls('<div class="pz-wheels" aria-label="다이얼"></div>'); body.appendChild(ws);
-      function turn(k, dir) { cur[k] = (cur[k] + dir + chars.length) % chars.length; ws.children[k].querySelector('b').textContent = chars[cur[k]]; sfx('shutter'); }
+      function turn(k, dir) { cur[k] = (cur[k] + dir + chars.length) % chars.length; ws.children[k].querySelector('b').textContent = chars[cur[k]]; sfx('shutter'); pzPut(d, cur); }
       cur.forEach(function (_, k) {
         var w = pzEls('<div class="pz-wh"><button type="button" aria-label="위로">▲</button><b></b><button type="button" aria-label="아래로">▼</button></div>');
-        w.querySelector('b').textContent = chars[0];
+        w.querySelector('b').textContent = chars[cur[k]];
         w.children[0].addEventListener('click', function () { turn(k, 1); });
         w.children[2].addEventListener('click', function () { turn(k, -1); });
         var y0 = null;
@@ -1199,9 +1219,11 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
       body.appendChild(zb); body.appendChild(zw);
       zw.appendChild(pzPic(d.img, d.targets, function (i) {
         if (found.indexOf(i) < 0) found.push(i); sfx('clue');
-        pzMsg((d.found && d.found[i]) || '찾았다!');
+        pzPut(d, found); pzMsg((d.found && d.found[i]) || '찾았다!');
         if (PZ_CHECK.spot(d, found)) setTimeout(pzDone, 700);
       }, function () { pzMsg(d.no || '여기는 아니다.', true); }));
+      pzGet(d, d.targets.length).forEach(function (i) { found.push(i); pzMarkAt(zw.querySelector('.pz-pic'), d.targets[i]); });
+      if (d.targets.length > 1) d._left = function () { return d.targets.filter(function (_, i) { return found.indexOf(i) < 0; })[0]; };
       pzEl.ok.hidden = true;
     },
     darkroom: function (d, body) {
@@ -1314,7 +1336,9 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
         side.items.forEach(function (t, i) {
           var b = pzEls(mine ? '<button type="button" class="pz-li"></button>' : '<div class="pz-li plain"></div>'); b.textContent = t;
           if (mine) b.addEventListener('click', function () {
-            var k = picked.indexOf(i); if (k >= 0) picked.splice(k, 1); else picked.push(i);
+            var k = picked.indexOf(i);
+            if (k < 0 && d.answer.length === 1) { picked = []; [].forEach.call(c.querySelectorAll('.pz-li.on'), function (x) { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); }); }
+            if (k >= 0) picked.splice(k, 1); else picked.push(i);
             b.classList.toggle('on', k < 0); b.setAttribute('aria-pressed', k < 0 ? 'true' : 'false'); sfx('shutter');
           });
           c.appendChild(b);
@@ -1369,7 +1393,9 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
       body.appendChild(slot); body.appendChild(rest);
       var sl = slot.lastChild, rl = rest.lastChild;
       function card(i, n) { var c = pzEls('<div class="pz-card" role="button" tabindex="0"><i></i><span></span></div>'); c.querySelector('i').textContent = n || '·'; c.querySelector('span').textContent = d.cards[i]; c.dataset.i = i; return c; }
+      pzGet(d, d.cards.length + 1).forEach(function (i) { var k = pool.indexOf(i); if (k >= 0) { pool.splice(k, 1); placed.push(i); } });
       function draw() {
+        if (placed.length || pzS(d.id).keep) pzPut(d, placed);
         sl.innerHTML = ''; rl.innerHTML = '';
         placed.forEach(function (i, n) { var c = card(i, n + 1); drag(c); sl.appendChild(c); });
         pool.forEach(function (i) { var c = card(i); c.addEventListener('click', function () { pool.splice(pool.indexOf(i), 1); placed.push(i); sfx('shutter'); draw(); }); rl.appendChild(c); });
@@ -1382,7 +1408,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
           if (y0 === null) return; if (Math.abs(e.clientY - y0) > 8) moved = true; if (!moved) return;
           c.classList.add('drag');
           var o = document.elementFromPoint(e.clientX, e.clientY); o = o && o.closest ? o.closest('.pz-card') : null;
-          if (o && o !== c && o.parentNode === sl) { var r = o.getBoundingClientRect(); sl.insertBefore(c, e.clientY < r.top + r.height / 2 ? o : o.nextSibling); }
+          if (o && o !== c && o.parentNode === sl) { var r = o.getBoundingClientRect(); sl.insertBefore(c, e.clientY < r.top + r.height / 2 ? o : o.nextSibling); try { c.setPointerCapture(e.pointerId); } catch (x) {} }
         });
         c.addEventListener('pointerup', function () {
           if (y0 === null) return; y0 = null; c.classList.remove('drag');
@@ -1435,7 +1461,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
       [[d.a, d.la || '그때'], [d.b, d.lb || '지금']].forEach(function (s) {
         var f = pzEls('<figure class="pz-tw"><figcaption></figcaption></figure>'); f.firstChild.textContent = s[1];
         var box = pzPic(s[0], d.targets, function (i) {
-          var dup = found.indexOf(i) >= 0; if (!dup) found.push(i); mark(i); upd(); sfx('clue');
+          var dup = found.indexOf(i) >= 0; if (!dup) found.push(i); mark(i); upd(); pzPut(d, found); sfx('clue');
           pzMsg(dup ? '거긴 벌써 찾았다.' : ((d.found && d.found[i]) || '찾았다!'));
           if (PZ_CHECK.twin(d, found)) setTimeout(pzDone, 900);
         }, function () { pzMsg(d.no || '여긴 똑같다.', true); });
@@ -1443,11 +1469,13 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
       });
       // pzPic 이 그린 표시를 지우고(한쪽에만 생김) 두 장 모두에 다시 그린다
       boxes.forEach(function (b) { new MutationObserver(function (ms) { ms.forEach(function (m) { [].forEach.call(m.addedNodes, function (x) { if (x.classList && x.classList.contains('pz-mark') && !x.dataset.k) x.remove(); }); }); }).observe(b, { childList: true }); });
+      pzGet(d, n).forEach(function (i) { found.push(i); mark(i); });
+      d._left = function () { return d.targets.filter(function (_, i) { return found.indexOf(i) < 0; })[0]; };
       upd(); pzEl.ok.hidden = true;
     },
     /* 수첩 대조 — 증언(d.says) 중 하나를 고르고, 내 수첩 단서 하나를 들이대 모순을 짚는다. d.pairs: [[증언 번호, [맞는 단서 id…], 짚었을 때 말]] */
     contra: function (d, body) {
-      var got = [], sel = -1, P0 = P[d.who] || {};
+      var got = pzGet(d, d.pairs.length), sel = -1, P0 = P[d.who] || {};
       var head = pzEls('<div class="pz-say"><img alt=""><p></p></div>'); head.querySelector('img').src = P0.img || ''; head.querySelector('p').textContent = (P0.name || '') + ' — 증언';
       body.appendChild(head);
       var cnt = pzEls('<p class="pz-cnt"></p>'); body.appendChild(cnt);
@@ -1467,6 +1495,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
           list.appendChild(b);
         });
         pickT.hidden = cl.hidden = sel < 0;
+        if (sel >= 0) { pickT.textContent = '2. 「' + d.says[sel] + '」 — 이 말과 어긋나는 단서를 고르세요'; pickT.style.cssText = 'position:sticky;top:0;z-index:3;padding:8px 0;background:var(--bg,#F3F5EE)'; }
         cl.innerHTML = '';
         st.clues.forEach(function (id) {
           var c = pzEls('<button type="button" class="pz-li"><b></b> — <span></span></button>');
@@ -1479,7 +1508,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
         for (var k = 0; k < d.pairs.length; k++) {
           var p = d.pairs[k];
           if (p[0] === sel && p[1].indexOf(id) >= 0 && got.indexOf(k) < 0) {
-            got.push(k); sel = -1; sfx('clue'); pzMsg(p[2] || '어긋난다!'); upd(); draw();
+            got.push(k); sel = -1; pzPut(d, got); sfx('clue'); pzMsg((p[3] && p[3][id]) || p[2] || '어긋난다!'); upd(); draw();
             if (PZ_CHECK.contra(d, got)) setTimeout(pzDone, 1100);
             return;
           }
