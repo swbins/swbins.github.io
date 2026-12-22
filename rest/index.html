@@ -13,6 +13,9 @@
 <meta property="og:title" content="쉬어가기 — 나는 어떤 일 유형?">
 <meta property="og:description" content="심리테스트 다섯, 날마다 바뀌는 오늘의 운세, 타로, 고민 책장, 동료와 보는 일 궁합.">
 <meta property="og:image" content="https://swbins.github.io/rest/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="쉬어가기 — 찻상과 카드, 자는 고양이가 있는 방">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
@@ -24,46 +27,50 @@ button, input { font: inherit; color: inherit; }
 button { background: none; border: 0; cursor: pointer; }
 [hidden] { display: none !important; }
 
-/* ── 첫 화면: 제목 | 그림 한 장 ── */
-.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(24px, 5vw, 56px); align-items: center;
-        padding: clamp(24px, 3.4vw, 40px) 0 clamp(24px, 3vw, 36px); }
-h1 { font-size: clamp(36px, 5.6vw, 64px); line-height: 1.12; }
-.sub { margin-top: 16px; color: var(--sub); font-size: 16px; max-width: 26em; word-break: keep-all; }
-.hero .go { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
-/* 오늘 한 줄 — 들어오자마자 읽히는 것 하나 */
-.todayline { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 24px; align-items: center; background: var(--face); box-shadow: inset -4px 0 0 var(--edge);
-             padding: 16px 24px 17px 18px; margin-bottom: clamp(32px, 4vw, 48px); text-decoration: none; word-break: keep-all; transition: transform .15s, box-shadow .15s; }
-.todayline .d { font-size: 13px; color: var(--sub); }
-.todayline .s { font-size: 18px; font-weight: 700; letter-spacing: -.02em; line-height: 1.45; }
-.todayline .m { font-size: 13px; color: var(--sub); }
-.todayline .m b { color: var(--ink); }
-.todayline:active { transform: translateX(-6px); box-shadow: inset -10px 0 0 var(--edge); }
-@media (hover: hover) { .todayline:hover { transform: translateX(-6px); box-shadow: inset -10px 0 0 var(--edge); } }
-.collage .main { width: 100%; height: auto; aspect-ratio: 1040 / 600; object-fit: cover; border: 1px solid var(--ink); background: var(--face); }
+/* 소개 페이지의 방과 한 집안 — 밝게=낮, 어둡게=밤. 굵은 먹선·오른쪽 책등은 여기서 쓰지 않는다 */
+:root { --bg: #EEF3EA; --ink: #22302D; --sub: #4A5A54; --spine: #AD431A; --on-spine: #FFF; --face: #E0E8DA; --face2: #FAFBF7; --line: #CFD9CB; --b3: #BFCDBD; --edge: transparent; --spine-w: 0px; --lift: #D3DECD; }
+:root[data-theme="dark"] { --bg: #14211F; --ink: #F6EFE0; --sub: #C3CBBD; --spine: #FFB45C; --on-spine: #23170A; --face: #20312D; --face2: #1A2A27; --line: #31443F; --b3: #48605A; --edge: transparent; --lift: #2B403A; }
+body { font-size: 1rem; }
+header.top, footer { border-color: var(--line); border-width: 1px; }
+.btn, .opts button, .t-cats button, .m-row button, #next-list a, .qcard, .slip, .m-res, .bk-open, .fold summary, .f-lucky, .res-tip { border-radius: 4px; }
+.btn.main { font-family: var(--font); font-weight: 700; letter-spacing: 0; box-shadow: none; }
+.theme { border-color: var(--sub); border-radius: 4px; overflow: hidden; }
+.theme button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 
-/* ── 놀이 목록: 카드 격자 대신 책장 줄 ── */
-.games-h { border-top: 3px solid var(--ink); display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0 4px; }
-.games-h h2 { font-size: 22px; }
-.games-h span { font-size: 13px; color: var(--sub); }
-.games { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: clamp(20px, 2.6vw, 34px); margin-bottom: clamp(36px, 5vw, 56px); }
-.game { display: grid; grid-template-columns: 104px minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 16px; align-content: start;
-        padding: 16px 0; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--ink); }
-.game figure { display: contents; }
-.game figure img, .game .cv { grid-column: 1; grid-row: 1 / span 3; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border: 1px solid var(--ink); background: var(--face); }
-.game .time { grid-column: 2; grid-row: 1; font-size: 12px; color: var(--sub); }
-.game .txt { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; }
-.game h3 { font-size: 19px; line-height: 1.25; margin: 2px 0 6px; }
-.game p { font-size: 14px; color: var(--sub); word-break: keep-all; flex: 1; }
-.game .start { align-self: flex-start; margin-top: 12px; font-size: 14px; padding: 7px 14px; }
-.game:active .start { transform: translateX(-6px); box-shadow: inset -10px 0 0 var(--edge); }
-@media (hover: hover) { .game:hover .start { transform: translateX(-6px); box-shadow: inset -10px 0 0 var(--edge); } .game:hover h3 { text-decoration: underline; text-underline-offset: 5px; } }
+/* ── 첫 화면: 첫 질문을 그 자리에서 | 방 그림 ── */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: center; padding: clamp(20px, 3vw, 36px) 0 clamp(48px, 6vw, 72px); }
+h1 { font-size: clamp(32px, 4.4vw, 52px); line-height: 1.16; }
+.sub { margin-top: 12px; color: var(--sub); word-break: keep-all; }
+.room { aspect-ratio: 4 / 3; border-radius: 4px; background: var(--face) url(assets/room-day.webp) center / cover; }
+[data-theme="dark"] .room { background-image: url(assets/room-night.webp); }
+.first { margin-top: 24px; }
+.first h2 { font-size: 20px; line-height: 1.45; margin-bottom: 12px; }
+.first .opts button { background: var(--face); }
+.first .alt { margin-top: 12px; font-size: 14px; color: var(--sub); }
+.first .alt button { text-decoration: underline; text-underline-offset: 4px; padding: 6px 0; }
+
+/* ── 놀이 목록 ── */
+.games-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 16px; scroll-margin-top: 16px; }
+.games-h h2 { font-size: 28px; font-family: "Sunflower", "SunflowerF", var(--font); font-weight: 400; }
+.games-h span { font-size: 14px; color: var(--sub); }
+.games { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px clamp(20px, 2.6vw, 32px); margin-bottom: clamp(56px, 7vw, 80px); }
+.game { display: block; text-decoration: none; color: var(--ink); word-break: keep-all; }
+.game img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; background: var(--face); transition: transform .25s; }
+.game h3 { font-size: 20px; line-height: 1.35; margin: 14px 0 4px; }
+.game p { font-size: 16px; color: var(--sub); }
+.game .time { font-size: 14px; color: var(--sub); }
+.game .out { font-size: 14px; color: var(--sub); margin-top: 8px; }
+.game .out b { color: var(--ink); }
+@media (hover: hover) { .game:hover img { transform: translateY(-4px); } .game:hover h3 { text-decoration: underline; text-underline-offset: 5px; }
+  .opts button:hover, .t-cats button:hover, .m-row button:hover, #next-list a:hover, .btn:hover { background: var(--lift); } .btn.main:hover { background: var(--spine); filter: brightness(1.08); }
+  .m-row button[aria-pressed="true"]:hover { background: var(--spine); } }
 /* ── 놀이 한 판(한 번에 하나) ── */
 .back { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--sub); padding: 18px 0 4px; text-decoration: none; }
 .back:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
 .play { padding-bottom: clamp(44px, 7vw, 80px); scroll-margin-top: 240px; }   /* 주소로 바로 열어도 맨 위부터 보이게 */
 .play:not([hidden]), main:not([hidden]) { animation: slidein .32s cubic-bezier(.2, .8, .2, 1) both; }
 .p-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; padding: 12px 0 18px; margin-bottom: 22px; border-bottom: 1px solid var(--line); }
-.p-head img { width: 76px; height: 76px; object-fit: cover; border: 1px solid var(--ink); }
+.p-head img { width: 128px; height: 96px; object-fit: cover; border-radius: 4px; }
 .p-head .no { font-size: 12px; color: var(--sub); }
 .p-head h2 { font-size: clamp(25px, 3.4vw, 36px); line-height: 1.15; }
 .p-head p { color: var(--sub); font-size: 14px; word-break: keep-all; max-width: 40em; margin-top: 4px; }
@@ -85,7 +92,7 @@ h1 { font-size: clamp(36px, 5.6vw, 64px); line-height: 1.12; }
 .q-num b { font-size: 20px; color: var(--ink); }
 .bar { height: 6px; background: var(--face); margin: 8px 0 20px; overflow: hidden; }
 .bar i { display: block; height: 100%; width: 0; background: var(--spine); transition: width .35s ease-out; }
-.qcard { position: relative; background: var(--face2); border-top: 3px solid var(--ink); padding: clamp(20px, 3.5vw, 32px); transition: opacity .2s, transform .2s; }
+.qcard { position: relative; background: var(--face2); border-top: 1px solid var(--line); padding: clamp(20px, 3.5vw, 32px); transition: opacity .2s, transform .2s; }
 .qcard.out { opacity: 0; transform: translateX(-28px); }
 .qcard.in { opacity: 0; transform: translateX(28px); transition: none; }
 .qcard .qmark { display: none; }
@@ -113,7 +120,7 @@ h1 { font-size: clamp(36px, 5.6vw, 64px); line-height: 1.12; }
 .res-from { font-size: 13px; color: var(--sub); }
 .res-name { font-weight: 700; font-size: clamp(28px, 4.2vw, 44px); line-height: 1.18; letter-spacing: -0.03em; word-break: keep-all; margin: 4px 0 12px; }
 .res-desc { font-size: 16px; word-break: keep-all; }
-.res-tip { margin-top: 14px; font-size: 15px; color: var(--ink); word-break: keep-all; background: var(--face2); padding: 10px 14px; border-left: 4px solid var(--edge); }
+.res-tip { margin-top: 14px; font-size: 15px; color: var(--ink); word-break: keep-all; background: var(--face2); padding: 10px 14px; border-left: 4px solid var(--spine); }
 .res-tip:empty { display: none; }
 /* 그림 없는 테스트 — 글자 한 덩이 */
 .p-glyph { display: grid; place-items: center; width: 76px; height: 76px; background: var(--spine); color: var(--on-spine); font-weight: 700; font-size: 22px; }
@@ -143,7 +150,7 @@ h1 { font-size: clamp(36px, 5.6vw, 64px); line-height: 1.12; }
 .wk li.now { color: var(--ink); font-weight: 700; } .wk li.now u { background: var(--spine); }
 [data-theme="dark"] .wk li.now u { background: var(--ink); }
 .wk p { font-size: 14px; margin-top: 10px; word-break: keep-all; }
-.zo { margin-top: 36px; border-top: 3px solid var(--ink); padding-top: 14px; }
+.zo { margin-top: 36px; border-top: 1px solid var(--line); padding-top: 14px; }
 .zo h3 { font-size: 20px; margin-bottom: 2px; }
 .zo ol { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: column; grid-template-rows: repeat(6, auto); column-gap: 32px; margin-top: 10px; }
 .zo li { display: grid; grid-template-columns: 1.7em minmax(0, 1fr); gap: 0 10px; padding: 10px 0; border-top: 1px solid var(--line); word-break: keep-all; }
@@ -151,15 +158,15 @@ h1 { font-size: clamp(36px, 5.6vw, 64px); line-height: 1.12; }
 .zo li:nth-child(-n+3) > b { color: var(--ink); }
 .zo .zn { font-weight: 700; } .zo .zn small { font-size: 12px; color: var(--sub); margin-left: 6px; }
 .zo li p { font-size: 14px; color: var(--sub); }
-.zo li.me { background: var(--face); box-shadow: inset 4px 0 0 var(--edge); }
+.zo li.me { background: var(--face); box-shadow: inset 4px 0 0 var(--spine); }
 .fort { max-width: 820px; }
-.slip { background: var(--face2); border-top: 3px solid var(--ink); padding: clamp(20px, 3.5vw, 34px); }
+.slip { background: var(--face2); border-top: 1px solid var(--line); padding: clamp(20px, 3.5vw, 34px); }
 .slip.pop { animation: txtin .4s ease-out both; }
 .f-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .f-date { font-weight: 700; letter-spacing: -0.03em; font-size: clamp(24px, 3.6vw, 34px); line-height: 1.2; }
 .f-who { font-size: 12px; font-weight: 700; background: var(--spine); color: var(--on-spine); padding: 2px 10px; }
 .f-sum { font-weight: 700; font-size: clamp(18px, 2.4vw, 22px); line-height: 1.5; margin: 12px 0 18px; word-break: keep-all; }
-.f-rows { border-top: 3px solid var(--ink); }
+.f-rows { border-top: 1px solid var(--line); }
 .f-row { display: grid; grid-template-columns: 4.5em auto minmax(0, 1fr); gap: 6px 16px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--line); }
 .f-row b { font-size: 16px; }
 .pips { display: flex; gap: 4px; }
@@ -256,7 +263,7 @@ h1 { font-size: clamp(36px, 5.6vw, 64px); line-height: 1.12; }
 .t3-name { font-weight: 700; letter-spacing: -0.03em; font-size: clamp(19px, 2.2vw, 23px); line-height: 1.2; margin-top: 14px; word-break: keep-all; }
 .t3-ori { font-size: 12px; color: var(--sub); }
 .t3-mean { font-size: 14px; margin-top: 6px; word-break: keep-all; }
-.t3-flow { font-weight: 700; font-size: clamp(17px, 2.2vw, 21px); line-height: 1.55; word-break: keep-all; border-top: 3px solid var(--ink); padding-top: 14px; }
+.t3-flow { font-weight: 700; font-size: clamp(17px, 2.2vw, 21px); line-height: 1.55; word-break: keep-all; border-top: 1px solid var(--line); padding-top: 14px; }
 .t-res3.pop .t3-col { animation: txtin .45s ease-out both; }
 .t-res3.pop .t3-col:nth-child(2) { animation-delay: .1s; }
 .t-res3.pop .t3-col:nth-child(3) { animation-delay: .2s; }
@@ -285,12 +292,12 @@ h1 { font-size: clamp(36px, 5.6vw, 64px); line-height: 1.12; }
 .m-row span { display: block; font-size: 12px; color: var(--sub); line-height: 1.45; }
 .m-row button[aria-pressed="true"] { background: var(--spine); color: var(--on-spine); box-shadow: inset -4px 0 0 var(--ink); }
 .m-row button[aria-pressed="true"] span { color: inherit; opacity: .8; }
-.m-res { margin-top: 26px; background: var(--face2); border-top: 3px solid var(--ink); padding: clamp(20px, 3.5vw, 34px); }
+.m-res { margin-top: 26px; background: var(--face2); border-top: 1px solid var(--line); padding: clamp(20px, 3.5vw, 34px); }
 .m-res.pop { animation: txtin .4s ease-out both; }
 .m-sc { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--sub); margin-bottom: 12px; }
 
 /* ── 놀이 아래 「다음엔 이거」 ── */
-.next { border-top: 3px solid var(--ink); margin-bottom: 48px; }
+.next { border-top: 1px solid var(--line); margin-bottom: 48px; }
 .next h2 { font-size: 13px; color: var(--sub); letter-spacing: 0; padding: 12px 0 10px; }
 #next-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 #next-list a { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 12px 18px 13px 14px; background: var(--face); box-shadow: inset -4px 0 0 var(--edge); text-decoration: none; word-break: keep-all; transition: transform .15s, box-shadow .15s; }
@@ -301,11 +308,10 @@ h1 { font-size: clamp(36px, 5.6vw, 64px); line-height: 1.12; }
 
 @media (max-width: 1100px) {
   .top nav { gap: 14px; }
-  .games { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 860px) {
   .hero { grid-template-columns: minmax(0, 1fr); }
-  .todayline { grid-template-columns: minmax(0, 1fr); }
+  .hero .room { grid-row: 1; aspect-ratio: 2 / 1; }
   #next-list { grid-template-columns: minmax(0, 1fr); }
   .m-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .result, .t-res { grid-template-columns: minmax(0, 1fr); }
@@ -315,13 +321,13 @@ h1 { font-size: clamp(36px, 5.6vw, 64px); line-height: 1.12; }
   .res-seal b { width: auto; height: 56%; }
 }
 @media (max-width: 600px) {
-  .games { grid-template-columns: minmax(0, 1fr); }
-  .game { grid-template-columns: 76px minmax(0, 1fr); column-gap: 14px; padding: 13px 0; }
-  .game h3 { font-size: 18px; margin-bottom: 3px; }
-  .game .start { display: none; }               /* 줄 전체가 눌리니 단추는 뺀다 */
-  .hero .go .btn { flex: 1 1 auto; text-align: center; padding: 13px 16px; }
-  .collage { display: none; }                    /* 폰에서는 놀이가 먼저 보이게 */
-  .todayline .s { font-size: 17px; }
+  .games { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 14px; }
+  .game h3 { font-size: 16px; margin: 10px 0 2px; }
+  .draw .game:first-child { grid-column: 1 / -1; } .draw .game:first-child img { aspect-ratio: 2 / 1; }
+  .game p, .game .out { display: none; }       /* 폰은 그림·이름·시간만 — 아홉 개가 빨리 훑어진다 */
+  .games-h h2 { font-size: 24px; }
+  .hero { gap: 16px; padding-top: 12px; } h1 br { display: none; } h1 { font-size: 28px; } .sub { margin-top: 6px; }
+  .first { margin-top: 16px; } .first h2 { font-size: 18px; }
   .m-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bk-shelf { height: 270px; gap: 4px; padding: 24px 6px 0; } .bk { padding: 12px 0; } .bk span { font-size: 17px; letter-spacing: .04em; }
   .bk-open { grid-template-columns: 46px minmax(0, 1fr); min-height: 250px; } .bk-side { font-size: 16px; }
@@ -329,7 +335,7 @@ h1 { font-size: clamp(36px, 5.6vw, 64px); line-height: 1.12; }
   .dex { grid-template-columns: minmax(0, 1fr); }
   .mix .mx { grid-template-columns: minmax(0, 1fr) 26% 2.4em; }
   .acts .btn, .acts .link, .acts .ghost { min-height: 44px; }
-  .p-head img, .p-glyph { width: 60px; height: 60px; }
+  .p-head img { width: 84px; height: 84px; } .p-glyph { width: 60px; height: 60px; }
   .p-glyph { font-size: 18px; }
   .opts button { font-size: 15px; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; }
   .opts .k { width: 28px; height: 28px; }
@@ -349,18 +355,17 @@ h1 { font-size: clamp(36px, 5.6vw, 64px); line-height: 1.12; }
   .t3-name { margin-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bk:hover, .bk.out, .todayline:hover, #next-list a:hover, .tc:hover, .opts button:hover, .t-cats button:hover, .game:hover .start { transform: none !important; }
+  .bk:hover, .bk.out, #next-list a:hover, .tc:hover, .opts button:hover, .t-cats button:hover, .game:hover img { transform: none !important; }
 }
 </style>
 </head>
 <body>
-<div class="spine" aria-hidden="true"><span class="v">쉬어가기</span><small>swbins</small></div>
 <div class="wrap">
   <header class="top">
     <a class="brand" href="../">swbins</a>
     <div class="right">
       <nav aria-label="놀이"><a href="#fortune">오늘의 운세</a><a href="#tarot">타로</a><a href="#book">고민 책장</a><a href="#match">일 궁합</a><a href="#test">심리테스트</a><a href="../">앱·게임</a></nav>
-      <div class="theme" role="group" aria-label="화면 밝기"><button type="button" data-theme-btn="auto">자동</button><button type="button" data-theme-btn="light">밝게</button><button type="button" data-theme-btn="dark">어둡게</button></div>
+      <div class="theme" role="group" aria-label="화면 밝기"><button type="button" data-theme-btn="auto">자동</button><button type="button" data-theme-btn="light">낮</button><button type="button" data-theme-btn="dark">밤</button></div>
     </div>
   </header>
 <script>
@@ -376,62 +381,55 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
   <main id="home">
     <section class="hero">
       <div>
-        <p class="kicker">쉬어가기 · 가입·저장 없음</p>
-        <h1>일하다 잠깐,<br><em>쉬어가기</em></h1>
-        <p class="sub">하나에 1~2분이면 끝나는 놀이 아홉 개. 고른 답은 어디에도 남지 않고, 창을 닫으면 그걸로 끝입니다.</p>
-        <div class="go"><button type="button" class="btn main" id="h-any">아무거나 하나 골라 줘</button><a class="btn" href="#tests">테스트 고르기</a></div>
+        <h1>일하다 잠깐, <br>쉬어가기</h1>
+        <p class="sub">1~2분이면 끝나는 놀이 아홉 개. 고른 답은 어디로도 보내지 않아요.</p>
+        <div class="first" aria-labelledby="first-q"><h2 id="first-q"></h2><div class="opts" id="first-a"></div>
+          <p class="alt">「나는 어떤 일 유형?」 첫 질문이에요. <button type="button" id="h-any">다른 놀이 아무거나</button></p></div>
       </div>
-      <div class="collage" aria-hidden="true">
-        <img class="main" src="assets/hero.webp" alt="" width="1040" height="712" fetchpriority="high">
-      </div>
+      <div class="room" role="img" aria-label="둥근 찻상 위의 찻주전자와 카드 세 장, 그 옆 방석에서 자는 검은 고양이"></div>
     </section>
 
-    <a class="todayline" href="#fortune">
-      <span class="d" id="h-date"></span><span class="s" id="h-sum"></span>
-      <span class="m">행운의 점심 <b id="h-menu"></b> · 물건 <b id="h-item"></b></span>
-    </a>
-
     <div class="games-h"><h2>하나 뽑기</h2><span>30초~1분</span></div>
-    <section class="games" aria-label="하나 뽑기 — 운세, 타로, 고민 책장">
+    <section class="games draw" aria-label="하나 뽑기 — 운세, 타로, 고민 책장">
       <a class="game" href="#fortune">
-        <figure><img src="assets/cover-fortune.webp" alt="종이를 접고 오려 만든 쪽지와 달력" width="640" height="640" loading="lazy"><span class="time">30초 · 매일 바뀜</span></figure>
-        <div class="txt"><h3>오늘의 운세</h3><p>일·돈·사람·퇴근운에 이번 주 흐름, 열두 띠 순위까지. 매일 바뀌어요.</p><span class="btn start">운세 보기</span></div>
+        <img src="assets/c-fortune.webp" alt="산통에 꽂힌 막대와 펼친 쪽지" width="800" height="600" loading="lazy" decoding="async">
+        <h3>오늘의 운세</h3><span class="time">30초 · 매일 바뀜</span><p>일·돈·사람·퇴근운에 이번 주 흐름, 열두 띠 순위까지.</p><p class="out" id="h-today"></p>
       </a>
       <a class="game" href="#tarot">
-        <figure><img src="assets/cover-tarot.webp" alt="엎어 둔 타로 카드를 한 장 뒤집는 손" width="640" height="640" loading="lazy"><span class="time">1분 · 한 장 또는 세 장</span></figure>
-        <div class="txt"><h3>타로</h3><p>일·돈·사람·사랑 고민에 한 장, 또는 과거·현재·미래 세 장.</p><span class="btn start">카드 뽑기</span></div>
+        <img src="assets/c-tarot.webp" alt="세워 둔 해 카드와 엎어 둔 카드 세 장, 촛불" width="800" height="600" loading="lazy" decoding="async">
+        <h3>타로</h3><span class="time">1분 · 한 장 또는 세 장</span><p>일·돈·사람·사랑 고민에 한 장, 또는 과거·현재·미래 세 장.</p><p class="out">카드 스물두 장의 뜻도 모아 볼 수 있어요.</p>
       </a>
       <a class="game" href="#book">
-        <figure><img src="assets/cover-book.svg" alt="책장에서 반쯤 뽑혀 나온 파란 책" width="640" height="640" loading="lazy"><span class="time">30초 · 책 일곱 권</span></figure>
-        <div class="txt"><h3>고민 책장</h3><p>고민 하나를 떠올리고 책 한 권을 뽑으면, 펼친 쪽에 한 줄이 적혀 있어요.</p><span class="btn start">책 뽑기</span></div>
+        <img src="assets/c-book.webp" alt="나란히 꽂힌 책 사이로 반쯤 나온 노란 책" width="800" height="600" loading="lazy" decoding="async">
+        <h3>고민 책장</h3><span class="time">30초 · 책 일곱 권</span><p>고민 하나를 떠올리고 책 한 권을 뽑으면, 펼친 쪽에 한 줄이 적혀 있어요.</p><p class="out">쉰여섯 줄 가운데 하나가 나와요.</p>
       </a>
     </section>
 
     <div class="games-h" id="tests"><h2>나는 어떤 사람</h2><span>질문 8~9개, 2분</span></div>
     <section class="games" aria-label="심리테스트 다섯과 일 궁합">
       <a class="game" href="#test">
-        <figure><img src="assets/cover-test.webp" alt="돋보기 속 다른 내 모습" width="640" height="640" loading="lazy"><span class="time">2분 · 질문 9개</span></figure>
-        <div class="txt"><h3>나는 어떤 일 유형?</h3><p>회사·집에서 흔히 겪는 장면 아홉 개. 제일 나 같은 걸 고르면 됩니다.</p><span class="btn start">시작</span></div>
-      </a>
-      <a class="game" href="#match">
-        <figure><img src="assets/cover-match.svg" alt="마주 보고 김이 오르는 머그잔 두 개" width="640" height="640" loading="lazy"><span class="time">1분 · 동료와 둘이서</span></figure>
-        <div class="txt"><h3>일 궁합</h3><p>내 일 유형과 동료의 일 유형을 맞춰 봐요. 주소를 보내면 상대도 바로.</p><span class="btn start">맞춰 보기</span></div>
+        <img src="assets/c-test.webp" alt="돋보기 속에서 크게 보이는 주황색 말 하나" width="800" height="600" loading="lazy" decoding="async">
+        <h3>나는 어떤 일 유형?</h3><span class="time">2분 · 질문 9개</span><p>회사·집에서 흔히 겪는 장면 아홉 개. 제일 나 같은 걸 고르면 됩니다.</p><p class="out" data-out="work"></p>
       </a>
       <a class="game" href="#reply">
-        <figure><img src="assets/cover-reply.svg" alt="말풍선 두 개와 보내기 단추" width="640" height="640" loading="lazy"><span class="time">2분 · 질문 8개</span></figure>
-        <div class="txt"><h3>답장 습관으로 보는 나</h3><p>3초 만에 「ㅇㅇ」인가요, 속으로만 이미 답했나요. 휴대폰 속 장면 여덟 개.</p><span class="btn start">시작</span></div>
+        <img src="assets/c-reply.webp" alt="말풍선 두 개가 튀어나온 휴대폰" width="800" height="600" loading="lazy" decoding="async">
+        <h3>답장 습관으로 보는 나</h3><span class="time">2분 · 질문 8개</span><p>3초 만에 「ㅇㅇ」인가요, 속으로만 이미 답했나요.</p><p class="out" data-out="reply"></p>
       </a>
       <a class="game" href="#evening">
-        <figure><img src="assets/cover-evening.svg" alt="초승달 아래 불 켜진 창이 몇 개 남은 아파트" width="640" height="640" loading="lazy"><span class="time">2분 · 질문 8개</span></figure>
-        <div class="txt"><h3>퇴근 후 나의 모드</h3><p>침대까지 직진인가요, 여섯 시부터 시작인가요. 몸만 퇴근한 건 아닌지도.</p><span class="btn start">시작</span></div>
+        <img src="assets/c-evening.webp" alt="스탠드 불빛 아래 안락의자와 벗어 둔 슬리퍼" width="800" height="600" loading="lazy" decoding="async">
+        <h3>퇴근 후 나의 모드</h3><span class="time">2분 · 질문 8개</span><p>침대까지 직진인가요, 여섯 시부터 시작인가요.</p><p class="out" data-out="evening"></p>
       </a>
       <a class="game" href="#meeting">
-        <figure><img src="assets/cover-meeting.webp" alt="연필로 그린 회의실, 둥근 탁자 위 공책과 커피잔" width="640" height="640" loading="lazy"><span class="time">2분 · 질문 9개</span></figure>
-        <div class="txt"><h3>나의 회의 유형</h3><p>정적을 못 참는 쪽인가요, 회의록을 혼자 다 쓰는 쪽인가요.</p><span class="btn start">시작</span></div>
+        <img src="assets/c-meeting.webp" alt="둥근 회의 탁자와 색이 다른 의자 넷" width="800" height="600" loading="lazy" decoding="async">
+        <h3>나의 회의 유형</h3><span class="time">2분 · 질문 9개</span><p>정적을 못 참는 쪽인가요, 회의록을 혼자 다 쓰는 쪽인가요.</p><p class="out" data-out="meeting"></p>
       </a>
       <a class="game" href="#lunch">
-        <figure><img src="assets/cover-lunch.webp" alt="찰흙으로 빚은 점심 식판, 밥과 국과 반찬" width="640" height="640" loading="lazy"><span class="time">2분 · 질문 8개</span></figure>
-        <div class="txt"><h3>점심 메뉴로 보는 일 스타일</h3><p>늘 먹던 거, 신메뉴, 제일 빨리 나오는 거. 메뉴 고르는 버릇이 일하는 버릇이에요.</p><span class="btn start">시작</span></div>
+        <img src="assets/c-lunch.webp" alt="밥과 두부 된장국, 반찬 셋이 놓인 쟁반" width="800" height="600" loading="lazy" decoding="async">
+        <h3>점심 메뉴로 보는 일 스타일</h3><span class="time">2분 · 질문 8개</span><p>메뉴 고르는 버릇이 일하는 버릇이랑 닮았대요.</p><p class="out" data-out="lunch"></p>
+      </a>
+      <a class="game" href="#match">
+        <img src="assets/c-match.webp" alt="마주 보고 김이 오르는 머그잔 두 개" width="800" height="600" loading="lazy" decoding="async">
+        <h3>일 궁합</h3><span class="time">1분 · 동료와 둘이서</span><p>내 일 유형과 동료의 일 유형을 맞춰 봐요. 주소를 보내면 상대도 바로.</p><p class="out">조합 열다섯 가지.</p>
       </a>
     </section>
   </main>
@@ -440,7 +438,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
   <section class="play" id="test" aria-labelledby="test-h" hidden>
     <a class="back" href="#" data-back>← 놀이 목록</a>
     <div class="p-head">
-      <img id="test-cover" src="assets/cover-test.webp" alt="" width="640" height="640">
+      <img id="test-cover" src="assets/c-test.webp" alt="" width="800" height="600">
       <span class="p-glyph" id="test-glyph" aria-hidden="true" hidden></span>
       <div><span class="no" id="test-no">질문 9개</span><h2 id="test-h">나는 어떤 일 유형?</h2><p id="test-lead">회사·집에서 흔히 겪는 장면 아홉 개. 제일 나 같은 걸 고르면 됩니다. 정답은 없고, 맞아도 틀려도 웃고 넘기면 돼요.</p></div>
     </div>
@@ -485,7 +483,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
   <section class="play" id="fortune" aria-labelledby="fortune-h" hidden>
     <a class="back" href="#" data-back>← 놀이 목록</a>
     <div class="p-head">
-      <img src="assets/cover-fortune.webp" alt="" width="640" height="640">
+      <img src="assets/c-fortune.webp" alt="" width="800" height="600">
       <div><span class="no">매일 바뀜</span><h2 id="fortune-h">오늘의 운세</h2><p>날짜로 정해지는 운세라 같은 날엔 몇 번을 봐도 같습니다. 생년월일을 넣으면 나만의 운세로 바뀌어요.</p></div>
     </div>
     <div class="fort">
@@ -529,7 +527,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
   <section class="play" id="tarot" aria-labelledby="tarot-h" hidden>
     <a class="back" href="#" data-back>← 놀이 목록</a>
     <div class="p-head">
-      <img src="assets/cover-tarot.webp" alt="" width="640" height="640">
+      <img src="assets/c-tarot.webp" alt="" width="800" height="600">
       <div><span class="no">메이저 카드 22장</span><h2 id="tarot-h">타로 한 장 · 세 장</h2><p>고민 하나를 고르고, 엎어 둔 카드 중 마음 가는 걸 뒤집어 보세요. 한 장은 지금 고민에 한마디, 세 장은 과거·현재·미래의 흐름. 재미로 보세요.</p></div>
     </div>
     <div class="tarot">
@@ -590,7 +588,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
   <section class="play" id="book" aria-labelledby="book-h" hidden>
     <a class="back" href="#" data-back>← 놀이 목록</a>
     <div class="p-head">
-      <img src="assets/cover-book.svg" alt="" width="640" height="640">
+      <img src="assets/c-book.webp" alt="" width="800" height="600">
       <div><span class="no">책 일곱 권 · 쉰여섯 줄</span><h2 id="book-h">고민 책장</h2><p>고민 하나를 속으로 떠올리세요. 적지 않아도 됩니다. 그다음 마음 가는 책을 한 권 뽑으면 펼친 쪽의 한 줄이 나와요.</p></div>
     </div>
     <div class="bk-wrap">
@@ -616,7 +614,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
   <section class="play" id="match" aria-labelledby="match-h" hidden>
     <a class="back" href="#" data-back>← 놀이 목록</a>
     <div class="p-head">
-      <img src="assets/cover-match.svg" alt="" width="640" height="640">
+      <img src="assets/c-match.webp" alt="" width="800" height="600">
       <div><span class="no">조합 열다섯 가지</span><h2 id="match-h">일 궁합</h2><p id="m-hint"></p></div>
     </div>
     <div class="match">
@@ -1251,23 +1249,23 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
 
   /* ---------- 심리테스트 다섯 — 같은 엔진, 같은 화면 ---------- */
   var TESTS = {
-    work: { hash: 'test', title: '나는 어떤 일 유형?', no: '질문 9개', cover: 'assets/cover-test.webp', img: true, file: '일유형',
+    work: { hash: 'test', title: '나는 어떤 일 유형?', no: '질문 9개', cover: 'assets/c-test.webp', img: true, file: '일유형',
       lead: '회사·집에서 흔히 겪는 장면 아홉 개. 제일 나 같은 걸 고르면 됩니다. 정답은 없고, 맞아도 틀려도 웃고 넘기면 돼요.',
       ev: 'rest-test', evt: { done: '쉬어가기: 일 유형 테스트 완료', save: '쉬어가기: 결과 그림 저장', share: '쉬어가기: 결과 공유' },
       types: TYPES, order: ORDER, qs: QS },
-    meeting: { hash: 'meeting', title: '나의 회의 유형', no: '질문 9개', cover: 'assets/cover-meeting.webp', file: '회의유형',
+    meeting: { hash: 'meeting', title: '나의 회의 유형', no: '질문 9개', cover: 'assets/c-meeting.webp', file: '회의유형',
       lead: '회의실에서 흔히 보는 장면 아홉 개. 제일 나 같은 걸 고르면 됩니다. 어느 유형이든 회의에 한 명씩은 꼭 필요해요.',
       ev: 'rest-meeting', evt: { done: '쉬어가기: 회의 유형 테스트 완료', save: '쉬어가기: 회의 유형 그림 저장', share: '쉬어가기: 회의 유형 공유' },
       types: MEET_TYPES, order: ['talk', 'note', 'clock', 'quiet', 'yes'], qs: MEET_QS },
-    lunch: { hash: 'lunch', title: '점심 메뉴로 보는 일 스타일', no: '질문 8개', cover: 'assets/cover-lunch.webp', file: '점심유형',
+    lunch: { hash: 'lunch', title: '점심 메뉴로 보는 일 스타일', no: '질문 8개', cover: 'assets/c-lunch.webp', file: '점심유형',
       lead: '점심 고르는 버릇이 일하는 버릇이랑 닮았다는 이야기가 있죠. 질문 여덟 개, 배고플 때 하면 더 정확합니다.',
       ev: 'rest-lunch', evt: { done: '쉬어가기: 점심 유형 테스트 완료', save: '쉬어가기: 점심 유형 그림 저장', share: '쉬어가기: 점심 유형 공유' },
       types: LUNCH_TYPES, order: ['same', 'new', 'vote', 'quick', 'desk'], qs: LUNCH_QS },
-    reply: { hash: 'reply', title: '답장 습관으로 보는 나', no: '질문 8개', cover: 'assets/cover-reply.svg', file: '답장유형',
+    reply: { hash: 'reply', title: '답장 습관으로 보는 나', no: '질문 8개', cover: 'assets/c-reply.webp', file: '답장유형',
       lead: '휴대폰 속에서 흔히 겪는 장면 여덟 개. 이렇게 하고 싶다 말고, 실제로 하는 쪽을 고르세요.',
       ev: 'rest-reply', evt: { done: '쉬어가기: 답장 유형 테스트 완료', save: '쉬어가기: 답장 유형 그림 저장', share: '쉬어가기: 답장 유형 공유' },
       types: REPLY_TYPES, order: ['fast', 'draft', 'later', 'emo', 'call'], qs: REPLY_QS },
-    evening: { hash: 'evening', title: '퇴근 후 나의 모드', no: '질문 8개', cover: 'assets/cover-evening.svg', file: '퇴근모드',
+    evening: { hash: 'evening', title: '퇴근 후 나의 모드', no: '질문 8개', cover: 'assets/c-evening.webp', file: '퇴근모드',
       lead: '회사 문을 나선 뒤의 장면 여덟 개. 평일 저녁을 떠올리고 제일 나 같은 걸 고르세요.',
       ev: 'rest-evening', evt: { done: '쉬어가기: 퇴근 후 모드 테스트 완료', save: '쉬어가기: 퇴근 후 모드 그림 저장', share: '쉬어가기: 퇴근 후 모드 공유' },
       types: EVE_TYPES, order: ['lie', 'out', 'make', 'tidy', 'stay'], qs: EVE_QS }
@@ -2078,12 +2076,22 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     }
   }
   $('h-any').addEventListener('click', function () { location.hash = ALL[Math.floor(Math.random() * ALL.length)][0]; });
-  // 첫 화면 「오늘」 한 줄 — 모두의 운세에서
+  // 첫 화면 — 오늘 운세 한 줄, 테스트마다 나올 수 있는 결과 두 개
   (function () {
-    var f = fortuneOf(today(), null);
-    $('h-date').textContent = dateLabel(f.date); $('h-sum').textContent = f.sum;
-    $('h-menu').textContent = f.menu; $('h-item').textContent = f.item;
+    function say(el, k, v) { var b = document.createElement('b'); b.textContent = v; el.append(k, b); }
+    say($('h-today'), '오늘은 ', fortuneOf(today(), null).sum);
+    document.querySelectorAll('[data-out]').forEach(function (el) {
+      var t = TESTS[el.getAttribute('data-out')]; say(el, '결과 다섯 중 하나: ', '「' + t.types[t.order[0]].name + '」');
+    });
   })();
+  // 첫 화면에서 「일 유형」 첫 질문에 바로 답하면 두 번째 질문부터 이어진다
+  $('first-q').textContent = QS[0].q;
+  QS[0].a.forEach(function (opt, i) {
+    var b = document.createElement('button'), k = document.createElement('span'), t = document.createElement('span');
+    b.type = 'button'; k.className = 'k'; k.textContent = KEYS[i]; t.textContent = opt[0]; b.append(k, t);
+    b.addEventListener('click', function () { setTest('work'); answers[0] = i; cur = 1; showQ(); location.hash = 'test'; });
+    $('first-a').appendChild(b);
+  });
 
   /* ---------- 시작 ---------- */
   var qs = new URLSearchParams(location.search);
