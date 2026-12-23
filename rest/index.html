@@ -115,8 +115,8 @@ h1 { font-size: clamp(32px, 4.4vw, 52px); line-height: 1.16; }
 .result.pop .res-art { animation: txtin .4s ease-out both; }
 .result.pop .res-txt { animation: txtin .45s .15s ease-out both; }
 .res-art { position: relative; }
-.res-img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border: 1px solid var(--ink); background: var(--face); }
-.res-art .stamp { position: absolute; top: 0; left: 0; background: var(--spine); color: var(--on-spine); font-weight: 700; font-size: 13px; padding: 3px 12px; }
+.res-img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; background: var(--face); }
+.res-art .stamp { position: absolute; top: 0; left: 0; background: var(--spine); color: var(--on-spine); font-weight: 700; font-size: 14px; padding: 4px 14px; border-radius: 4px 0 4px 0; }
 .res-from { font-size: 13px; color: var(--sub); }
 .res-name { font-weight: 700; font-size: clamp(28px, 4.2vw, 44px); line-height: 1.18; letter-spacing: -0.03em; word-break: keep-all; margin: 4px 0 12px; }
 .res-desc { font-size: 16px; word-break: keep-all; }
@@ -124,9 +124,6 @@ h1 { font-size: clamp(32px, 4.4vw, 52px); line-height: 1.16; }
 .res-tip:empty { display: none; }
 /* 그림 없는 테스트 — 글자 한 덩이 */
 .p-glyph { display: grid; place-items: center; width: 76px; height: 76px; background: var(--spine); color: var(--on-spine); font-weight: 700; font-size: 22px; }
-.res-seal { position: relative; display: grid; place-items: center; aspect-ratio: 1; background: var(--face); border: 1px solid var(--ink); overflow: hidden; }
-.res-seal b { display: grid; place-items: center; width: 46%; aspect-ratio: 1; background: var(--spine); color: var(--on-spine); font-weight: 700; font-size: clamp(56px, 10vw, 120px); line-height: 1; box-shadow: inset -8px 0 0 var(--ink); }
-.res-seal span { position: absolute; left: 0; right: 0; bottom: 7%; text-align: center; font-weight: 700; font-size: 14px; color: var(--sub); }
 .res-more { margin-top: 10px; font-size: 13px; color: var(--sub); word-break: keep-all; }
 .res-more a { color: var(--ink); text-underline-offset: 3px; }
 
@@ -455,8 +452,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     <div id="reveal" class="reveal" hidden aria-live="polite"><p>결과를 여는 중</p><p class="spin" id="spin"></p></div>
     <div id="result" class="result" hidden>
       <div class="res-art">
-        <img class="res-img" id="r-img" alt="" width="560" height="560">
-        <div class="res-seal" id="r-seal" hidden><b id="r-mark"></b><span id="r-sealtxt"></span></div>
+        <img class="res-img" id="r-img" alt="" width="800" height="600">
         <span class="stamp">결과</span>
       </div>
       <div class="res-txt">
@@ -761,12 +757,12 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     var W = canvas.width, H = canvas.height, ctx = canvas.getContext('2d');
     var P = Math.round(W * 0.085), inner = W - P * 2, u = W / 1080;
     ctx.fillStyle = '#EEF3EA'; ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = '#2A3324'; ctx.lineWidth = 2 * u; ctx.strokeRect(P / 2, P / 2, W - P, H - P);
+    ctx.strokeStyle = '#22302D'; ctx.lineWidth = 2 * u; ctx.strokeRect(P / 2, P / 2, W - P, H - P);
     ctx.textBaseline = 'alphabetic';
     var y = P + 40 * u;
-    ctx.fillStyle = '#2F3A3A'; ctx.font = '500 ' + Math.round(30 * u) + 'px ' + BODY; ctx.fillText(o.kicker, P, y);
+    ctx.fillStyle = '#22302D'; ctx.font = '500 ' + Math.round(30 * u) + 'px ' + BODY; ctx.fillText(o.kicker, P, y);
     y += 30 * u;
-    ctx.fillStyle = '#2A3324'; ctx.fillRect(P, y, inner, 3 * u);
+    ctx.fillStyle = '#22302D'; ctx.fillRect(P, y, inner, 3 * u);
     if (o.img || o.face) {
       var ih = Math.round(o.imgH * u), iy = y + 28 * u;
       if (o.imgW) {            // 세로 카드 한 장(타로) — 가운데, 역방향이면 뒤집어서
@@ -776,7 +772,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
         if (o.img) ctx.drawImage(o.img, 0, 0, o.img.naturalWidth, o.img.naturalHeight, ix, iy, iw, ih);
         else drawFace(ctx, ix, iy, iw, ih, o.face);
         ctx.restore();
-        ctx.strokeStyle = '#2A3324'; ctx.lineWidth = 1.5 * u; ctx.strokeRect(ix, iy, iw, ih);
+        ctx.strokeStyle = '#22302D'; ctx.lineWidth = 1.5 * u; ctx.strokeRect(ix, iy, iw, ih);
       } else {
         var sw = o.img.naturalWidth, sh = o.img.naturalHeight;
         var r = inner / ih, cw = sw, ch = sw / r; if (ch > sh) { ch = sh; cw = sh * r; }
@@ -791,21 +787,8 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
       ctx.fillStyle = o.spine.fg; ctx.fillRect(P + 36 * u, by, 5 * u, bh); ctx.fillRect(W - P - 41 * u, by, 5 * u, bh);
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '700 ' + Math.round(56 * u) + 'px ' + HEAD;
       ctx.fillText(o.spine.t, W / 2, by + bh / 2); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-      ctx.fillStyle = '#2A3324'; ctx.fillRect(P, by + bh, inner, 8 * u);
+      ctx.fillStyle = '#22302D'; ctx.fillRect(P, by + bh, inner, 8 * u);
       y = by + bh + 40 * u;
-    }
-    if (o.seal) {              // 그림 없는 테스트 — 점 무늬 바탕에 도장 한 글자
-      var sh2 = Math.round(440 * u), sy = y + 28 * u, ss = 220 * u;
-      ctx.save();
-      ctx.fillStyle = '#E2E8D8'; ctx.fillRect(P, sy, inner, sh2);
-      ctx.fillStyle = '#D6DCCB';
-      ctx.translate(W / 2, sy + sh2 / 2);
-            ctx.fillStyle = '#2F3A3A'; ctx.fillRect(-ss / 2, -ss / 2, ss, ss);
-      ctx.fillStyle = '#E9EEE2'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '700 ' + Math.round(150 * u) + 'px ' + HEAD;
-      ctx.fillText(o.seal, 0, 6 * u);
-      ctx.restore();
-      ctx.strokeStyle = '#2A3324'; ctx.lineWidth = 1.5 * u; ctx.strokeRect(P, sy, inner, sh2);
-      y = sy + sh2;
     }
     if (o.cards) {             // 세 장 펼치기 — 나란히, 아래에 과거·현재·미래
       var n = o.cards.length, gap = 44 * u, cW = Math.min((inner - gap * (n - 1)) / n, 250 * u), cH = cW * 1216 / 832;
@@ -817,31 +800,31 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
         if (cd.img) ctx.drawImage(cd.img, 0, 0, cd.img.naturalWidth, cd.img.naturalHeight, cx, cy, cW, cH);
         else drawFace(ctx, cx, cy, cW, cH, cd.face);
         ctx.restore();
-        ctx.strokeStyle = '#2A3324'; ctx.lineWidth = 1.5 * u; ctx.strokeRect(cx, cy, cW, cH);
-        ctx.fillStyle = '#2F3A3A'; ctx.font = '700 ' + Math.round(28 * u) + 'px ' + HEAD; ctx.textAlign = 'center';
+        ctx.strokeStyle = '#22302D'; ctx.lineWidth = 1.5 * u; ctx.strokeRect(cx, cy, cW, cH);
+        ctx.fillStyle = '#22302D'; ctx.font = '700 ' + Math.round(28 * u) + 'px ' + HEAD; ctx.textAlign = 'center';
         ctx.fillText(cd.pos, cx + cW / 2, cy + cH + 44 * u); ctx.textAlign = 'left';
       });
       y = cy + cH + 64 * u;
     }
-    y += (o.seal ? 104 : o.img || o.face || o.cards ? 80 : 90) * u;
-    ctx.fillStyle = '#2A3324'; ctx.font = '700 ' + Math.round(o.titleSize * u) + 'px ' + HEAD;
+    y += (o.img && !o.imgW ? 112 : o.img || o.face || o.cards ? 80 : 90) * u;
+    ctx.fillStyle = '#22302D'; ctx.font = '700 ' + Math.round(o.titleSize * u) + 'px ' + HEAD;
     wrapText(ctx, o.title, inner).forEach(function (l) { ctx.fillText(l, P, y); y += o.titleSize * 1.28 * u; });
-    if (o.sub) { y -= 4 * u; ctx.fillStyle = '#2F3A3A'; ctx.font = '500 ' + Math.round(30 * u) + 'px ' + BODY; ctx.fillText(o.sub, P, y); y += 50 * u; }
+    if (o.sub) { y -= 4 * u; ctx.fillStyle = '#22302D'; ctx.font = '500 ' + Math.round(30 * u) + 'px ' + BODY; ctx.fillText(o.sub, P, y); y += 50 * u; }
     y += 14 * u;
-    ctx.fillStyle = '#2A3324'; ctx.font = '400 ' + Math.round(o.bodySize * u) + 'px ' + BODY;
+    ctx.fillStyle = '#22302D'; ctx.font = '400 ' + Math.round(o.bodySize * u) + 'px ' + BODY;
     wrapText(ctx, o.body, inner).forEach(function (l) { ctx.fillText(l, P, y); y += o.bodySize * 1.7 * u; });
     if (o.rows) {
       y += 6 * u;
       o.rows.forEach(function (row) {
-        ctx.fillStyle = '#D6DCCB'; ctx.fillRect(P, y - 34 * u, inner, 1.5 * u);
+        ctx.fillStyle = '#CFD9CB'; ctx.fillRect(P, y - 34 * u, inner, 1.5 * u);
         y += 20 * u;
-        ctx.fillStyle = '#2A3324'; ctx.font = '700 ' + Math.round(34 * u) + 'px ' + HEAD; ctx.fillText(row.label, P, y);
+        ctx.fillStyle = '#22302D'; ctx.font = '700 ' + Math.round(34 * u) + 'px ' + HEAD; ctx.fillText(row.label, P, y);
         for (var i = 0; i < 5; i++) {
           ctx.beginPath(); ctx.arc(P + 190 * u + i * 40 * u, y - 11 * u, 13 * u, 0, Math.PI * 2);
-          if (i < row.score) { ctx.fillStyle = '#2F3A3A'; ctx.fill(); } else { ctx.strokeStyle = '#2A3324'; ctx.lineWidth = 2 * u; ctx.stroke(); }
+          if (i < row.score) { ctx.fillStyle = '#22302D'; ctx.fill(); } else { ctx.strokeStyle = '#22302D'; ctx.lineWidth = 2 * u; ctx.stroke(); }
         }
         y += 50 * u;
-        ctx.fillStyle = '#3A4432'; ctx.font = '400 ' + Math.round(30 * u) + 'px ' + BODY;
+        ctx.fillStyle = '#33423E'; ctx.font = '400 ' + Math.round(30 * u) + 'px ' + BODY;
         wrapText(ctx, row.text, inner).forEach(function (l) { ctx.fillText(l, P, y); y += 48 * u; });
         y += 26 * u;
       });
@@ -849,25 +832,25 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     if (o.list) {              // 이름표 + 글 줄(점수 없이)
       y += 6 * u;
       o.list.forEach(function (row) {
-        ctx.fillStyle = '#D6DCCB'; ctx.fillRect(P, y - 34 * u, inner, 1.5 * u);
+        ctx.fillStyle = '#CFD9CB'; ctx.fillRect(P, y - 34 * u, inner, 1.5 * u);
         y += 18 * u;
-        ctx.fillStyle = '#2F3A3A'; ctx.font = '700 ' + Math.round(31 * u) + 'px ' + HEAD; ctx.fillText(row.label, P, y);
+        ctx.fillStyle = '#22302D'; ctx.font = '700 ' + Math.round(31 * u) + 'px ' + HEAD; ctx.fillText(row.label, P, y);
         y += 48 * u;
-        ctx.fillStyle = '#3A4432'; ctx.font = '400 ' + Math.round(29 * u) + 'px ' + BODY;
+        ctx.fillStyle = '#33423E'; ctx.font = '400 ' + Math.round(29 * u) + 'px ' + BODY;
         wrapText(ctx, row.text, inner).forEach(function (l) { ctx.fillText(l, P, y); y += 46 * u; });
         y += 26 * u;
       });
     }
     if (o.tip) {
       y += 24 * u;
-      ctx.fillStyle = '#D6DCCB'; ctx.fillRect(P, y - 30 * u, inner, 1.5 * u);
+      ctx.fillStyle = '#CFD9CB'; ctx.fillRect(P, y - 30 * u, inner, 1.5 * u);
       y += 26 * u;
-      ctx.fillStyle = '#5A6650'; ctx.font = '400 ' + Math.round(o.bodySize * 0.88 * u) + 'px ' + BODY;
+      ctx.fillStyle = '#4A5A54'; ctx.font = '400 ' + Math.round(o.bodySize * 0.88 * u) + 'px ' + BODY;
       wrapText(ctx, o.tip, inner).forEach(function (l) { ctx.fillText(l, P, y); y += o.bodySize * 0.88 * 1.7 * u; });
     }
-    ctx.fillStyle = '#5A6650'; ctx.font = '400 ' + Math.round(26 * u) + 'px ' + MONO;
+    ctx.fillStyle = '#4A5A54'; ctx.font = '400 ' + Math.round(26 * u) + 'px ' + MONO;
     ctx.fillText(o.foot, P, H - P - 10 * u);
-    ctx.fillStyle = '#2F3A3A'; ctx.font = '700 ' + Math.round(30 * u) + 'px ' + HEAD;
+    ctx.fillStyle = '#22302D'; ctx.font = '700 ' + Math.round(30 * u) + 'px ' + HEAD;
     var mark = 'swbins'; ctx.fillText(mark, W - P - ctx.measureText(mark).width, H - P - 10 * u);
     return y;
   }
@@ -1351,7 +1334,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
 
   // 결과 공개 — 유형 이름이 잠깐 돌다가 멈춘다
   function reveal(key) {
-    if (T.img) new Image().src = 'assets/type-' + key + '.webp';
+    new Image().src = art(key);
     if (RM) { showResult(key, false); return; }
     $('quiz').hidden = true; $('reveal').hidden = false;
     var n = 0, spin = $('spin'), tt = T;
@@ -1359,16 +1342,13 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     setTimeout(function () { clearInterval(iv); $('reveal').hidden = true; showResult(key, false); }, 1100);
   }
 
+  // 결과 그림 — 일 유형은 유형마다, 나머지 테스트는 그 테스트의 표지
+  function art(key) { return T.img ? 'assets/type-' + key + '.webp' : T.cover; }
   function showResult(key, shared) {
     var t = T.types[key];
     shownKey = key; sharedKey = !!shared;
-    var img = $('r-img'), seal = $('r-seal');
-    if (T.img) {
-      img.src = 'assets/type-' + key + '.webp'; img.alt = t.name + ' 그림'; img.hidden = false; seal.hidden = true;
-    } else {
-      img.hidden = true; img.removeAttribute('src'); img.alt = '';
-      seal.hidden = false; $('r-mark').textContent = t.mark; $('r-sealtxt').textContent = T.title;
-    }
+    var img = $('r-img');
+    img.src = art(key); img.alt = T.img ? t.name + ' 그림' : T.title + ' 그림';
     $('quiz').hidden = true; $('reveal').hidden = true;
     var res = $('result');
     res.hidden = false;
@@ -1434,8 +1414,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     var key = shownKey; if (!key) return;
     var t = T.types[key], img = $('r-img');
     var o = { kicker: '쉬어가기 · ' + T.title, title: t.name, titleSize: 84, body: t.desc, bodySize: 40, tip: t.tip, foot: 'swbins.github.io/rest · 재미로 보세요' };
-    if (T.img && img.complete && img.naturalWidth) { o.img = img; o.imgH = 500; o.titleSize = 72; o.bodySize = 36; }
-    else if (!T.img) { o.seal = t.mark; o.titleSize = 72; o.bodySize = 36; }
+    if (img.complete && img.naturalWidth) { o.img = img; o.imgH = 600; o.titleSize = 72; o.bodySize = 36; }
     saveCard(o, '쉬어가기-' + T.file + '-' + key + '.png', $('r-toast'), [T.ev + '-save', T.evt.save]);
   });
   $('r-share').addEventListener('click', function () {

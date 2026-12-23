@@ -9,38 +9,83 @@
 <meta property="og:url" content="https://swbins.github.io/hangyeoul/list/">
 <meta property="og:title" content="한겨울 사진관 — 사건 목록">
 <meta property="og:description" content="사진관 탐정 한겨울과 고양이 도토리의 추리 게임 — 3분 사건과 시즌 1 열 화를 브라우저에서 바로. 진행은 저절로 저장돼요.">
-<meta property="og:image" content="https://swbins.github.io/hangyeoul/assets/poster.jpg">
+<meta property="og:image" content="https://swbins.github.io/hangyeoul/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <script data-goatcounter="https://swbins.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<link rel="stylesheet" href="../../spine.css">
 <style>
-@font-face{font-family:Sunflower;src:url(../play/fonts/sunflower-medium-ks.woff2) format("woff2");font-display:swap}
-:root{--bg:#EEF3EA;--ink:#2A3324;--sub:#5A6650;--face:#E2E8D8;--face2:#FAFBF7;--line:#D6DCCB;--spine:#2F3A3A;--on:#E9EEE2}
-@media (prefers-color-scheme:dark){:root{--bg:#1B2018;--ink:#E3E8DC;--sub:#A9B39E;--face:#2A3226;--face2:#232A20;--line:#3A4436;--spine:#5A6D69;--on:#F1F4EC}}
-*{box-sizing:border-box}body{margin:0;word-break:keep-all;background:var(--bg);color:var(--ink);font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif}
-.spine{position:fixed;right:0;top:0;bottom:0;width:44px;background:var(--spine);color:var(--on);writing-mode:vertical-rl;font-family:Sunflower,sans-serif;font-size:20px;line-height:44px;padding:18px 0;text-align:center;letter-spacing:.1em}
-.lead a{color:inherit;text-underline-offset:3px}
-main{max-width:980px;margin:0 auto;padding:34px 70px 60px 24px}
-h1{font-family:Sunflower,sans-serif;font-weight:400;font-size:40px;margin:0 0 6px;letter-spacing:-.02em}
-.lead{color:var(--sub);margin:0 0 30px;line-height:1.6}
-h2{font-family:Sunflower,sans-serif;font-weight:400;font-size:22px;margin:34px 0 12px;border-bottom:2px solid var(--ink);padding-bottom:6px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
-.ep{display:block;background:var(--face2);border:1px solid var(--line);text-decoration:none;color:inherit;box-shadow:inset -5px 0 0 var(--spine);transition:transform .15s}
-.ep:hover{transform:translateX(-3px)}
-.ep img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:var(--face)}
-.ep span{display:block;padding:10px 14px 12px 12px}.ep small{color:var(--sub);font-size:12px}.ep b{display:block;font-weight:700;margin-top:2px;line-height:1.4}
-.ep em{display:block;font-style:normal;font-size:12px;color:var(--sub);margin-top:4px}
-footer{margin-top:40px;font-size:12px;color:var(--sub)}
+.intro { padding: clamp(28px, 4vw, 48px) 0 clamp(28px, 3vw, 40px); }
+.intro h1 { font-size: clamp(2rem, 4vw, 3.25rem); line-height: 1.18; }
+.intro p { margin-top: 12px; font-size: 1.0625rem; color: var(--sub); max-width: 36em; word-break: keep-all; }
+.eps { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px clamp(20px, 2.6vw, 32px); margin: 20px 0 clamp(56px, 7vw, 80px); }
+.eps.two { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0; }
+.eps a { display: block; text-decoration: none; word-break: keep-all; }
+.eps img { width: 100%; height: auto; aspect-ratio: 800 / 547; object-fit: cover; border-radius: 4px; background: var(--face); transition: transform .25s; }
+.eps small { display: block; margin-top: 12px; font-size: 0.875rem; color: var(--sub); }
+.eps b { display: block; font-size: 1.1875rem; line-height: 1.4; }
+.eps.two b { font-size: 1.375rem; }
+.eps .st { font-size: 0.875rem; color: var(--spine); }
+@media (hover: hover) { .eps a:hover img { transform: translateY(-4px); } .eps a:hover b { text-decoration: underline; text-underline-offset: 5px; } }
+h2 { font-family: "Sunflower", "SunflowerF", var(--font); font-weight: 400; font-size: clamp(1.625rem, 2.6vw, 2.25rem); line-height: 1.25; }
+.more { border-top: 1px solid var(--line); padding: 32px 0 clamp(56px, 7vw, 80px); }
+.more p { margin: 8px 0 20px; color: var(--sub); max-width: 36em; word-break: keep-all; }
+.more .btn { margin: 0 10px 10px 0; }
+@media (max-width: 860px) { .eps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; } .eps b { font-size: 1.0625rem; } }
+@media (max-width: 600px) { .eps.two { grid-template-columns: minmax(0, 1fr); } .eps li:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 </style></head><body>
-<div class="spine" aria-hidden="true">한겨울 사진관</div>
-<main>
-<h1>한겨울 사진관 사건 수첩</h1>
-<p class="lead">사진관 탐정 한겨울과 고양이 도토리가 되어 단서를 모으고, 사람들을 심문하고, 범인을 지목하세요.<br>진행은 이 브라우저가 기억해요. <a href="../">← 한겨울 사진관 소개</a></p>
-<h2>3분 사건</h2><div class="grid"><a class="ep" href="../play/3min/1/"><img src="../play/3min/1/card.jpg" alt="" loading="lazy"><span><small>처음이라면 여기부터</small><b>5분 늦은 시계</b></span></a></div>
-<h2>시즌 1</h2><div class="grid"><a class="ep" href="../play/"><img src="/hangyeoul/play/img/card/s1-1.webp" alt="" loading="lazy"><span><small>제1화</small><b>눈 내린 산장, 사라진 그림</b></span></a><a class="ep" href="../play/2/"><img src="/hangyeoul/play/img/card/s1-2.webp" alt="" loading="lazy"><span><small>제2화</small><b>불꽃 축제와 사진 속 알리바이</b></span></a><a class="ep" href="../play/3/"><img src="/hangyeoul/play/img/card/s1-3.webp" alt="" loading="lazy"><span><small>제3화</small><b>폐교 음악실의 마지막 노래</b></span></a><a class="ep" href="../play/4/"><img src="/hangyeoul/play/img/card/s1-4.webp" alt="" loading="lazy"><span><small>제4화</small><b>심야 라디오와 3분의 침묵</b></span></a><a class="ep" href="../play/5/"><img src="/hangyeoul/play/img/card/s1-5.webp" alt="" loading="lazy"><span><small>제5화</small><b>마지막 기차와 사라진 역장</b></span></a><a class="ep" href="../play/6/"><img src="/hangyeoul/play/img/card/s1-6.webp" alt="" loading="lazy"><span><small>제6화</small><b>거꾸로 가는 시계와 잠긴 방</b></span></a><a class="ep" href="../play/7/"><img src="/hangyeoul/play/img/card/s1-7.webp" alt="" loading="lazy"><span><small>제7화</small><b>크리스마스 케이크와 잠든 심사위원</b></span></a><a class="ep" href="../play/8/"><img src="/hangyeoul/play/img/card/s1-8.webp" alt="" loading="lazy"><span><small>제8화</small><b>얼어붙은 온실과 하룻밤 꽃</b></span></a><a class="ep" href="../play/9/"><img src="/hangyeoul/play/img/card/s1-9.webp" alt="" loading="lazy"><span><small>제9화</small><b>설산 호텔과 두 명의 손자</b></span></a><a class="ep" href="../play/10/"><img src="/hangyeoul/play/img/card/s1-10.webp" alt="" loading="lazy"><span><small>제10화</small><b>크리스마스이브의 예고장</b></span></a></div>
-<h2>시즌 1 번외편</h2><p class="lead">번외편은 <a href="https://github.com/swbins/hangyeoul/releases/latest" data-goatcounter-click="download-hangyeoul-side" data-goatcounter-title="목록 side → 앱 받기">PC 앱</a>에서만 할 수 있어요.</p>
-<h2>시즌 2</h2><p class="lead">시즌 2 는 <a href="https://github.com/swbins/hangyeoul/releases/latest" data-goatcounter-click="download-hangyeoul-s2" data-goatcounter-title="목록 s2 → 앱 받기">PC 앱</a>에서만 할 수 있어요.</p>
-<footer>한겨울 사진관 · swbins</footer>
-</main></body></html>
+<div class="wrap">
+  <header class="top">
+    <span class="crumb"><a href="../../">swbins</a><a class="brand" href="../">한겨울 사진관</a></span>
+    <div class="right"><nav aria-label="이 페이지"><a href="#s1">시즌 1</a><a href="#app">번외편·시즌 2</a><a href="../">게임 소개</a></nav><div class="theme" role="group" aria-label="화면 밝기"><button type="button" data-theme-btn="auto">자동</button><button type="button" data-theme-btn="light">낮</button><button type="button" data-theme-btn="dark">밤</button></div></div>
+  </header>
+<script>
+(function(){var KEY='swbins-theme',mode='auto';try{mode=localStorage.getItem(KEY)||'auto'}catch(e){}
+var mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+function apply(){var d;if(mode==='auto'){var h=new Date().getHours();d=(h>=19||h<7)||(mq&&mq.matches);}else d=(mode==='dark');
+document.documentElement.setAttribute('data-theme',d?'dark':'light');
+document.querySelectorAll('[data-theme-btn]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-theme-btn')===mode));});}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-theme-btn]');if(!b)return;mode=b.getAttribute('data-theme-btn');try{localStorage.setItem(KEY,mode)}catch(x){}apply();});
+apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener('change',apply);})();
+</script>
+  <main>
+    <div class="intro"><h1>어느 사건부터 볼까요?</h1>
+    <p>사진관 탐정 한겨울과 고양이 도토리가 되어 단서를 모으고, 사람들을 심문하고, 범인을 지목하세요. 진행은 이 브라우저가 기억해요.</p></div>
+    <ul class="eps two">
+      <li><a href="../play/3min/1/"><img src="../play/3min/1/card.jpg" width="800" height="547" alt=""><small>3분 사건 · 처음이라면 여기부터</small><b>5분 늦은 시계</b></a></li>
+      <li><a href="../play/" data-ep="1"><img src="../play/img/card/s1-1.webp" width="800" height="547" alt=""><small>제1화 · 10~20분</small><b>눈 내린 산장, 사라진 그림</b></a></li>
+    </ul>
+    <h2 id="s1">시즌 1, 이어서</h2>
+    <ul class="eps">
+      <li><a href="../play/2/" data-ep="2"><img src="../play/img/card/s1-2.webp" width="800" height="547" alt="" loading="lazy"><small>제2화</small><b>불꽃 축제와 사진 속 알리바이</b></a></li>
+      <li><a href="../play/3/" data-ep="3"><img src="../play/img/card/s1-3.webp" width="800" height="547" alt="" loading="lazy"><small>제3화</small><b>폐교 음악실의 마지막 노래</b></a></li>
+      <li><a href="../play/4/" data-ep="4"><img src="../play/img/card/s1-4.webp" width="800" height="547" alt="" loading="lazy"><small>제4화</small><b>심야 라디오와 3분의 침묵</b></a></li>
+      <li><a href="../play/5/" data-ep="5"><img src="../play/img/card/s1-5.webp" width="800" height="547" alt="" loading="lazy"><small>제5화</small><b>마지막 기차와 사라진 역장</b></a></li>
+      <li><a href="../play/6/" data-ep="6"><img src="../play/img/card/s1-6.webp" width="800" height="547" alt="" loading="lazy"><small>제6화</small><b>거꾸로 가는 시계와 잠긴 방</b></a></li>
+      <li><a href="../play/7/" data-ep="7"><img src="../play/img/card/s1-7.webp" width="800" height="547" alt="" loading="lazy"><small>제7화</small><b>크리스마스 케이크와 잠든 심사위원</b></a></li>
+      <li><a href="../play/8/" data-ep="8"><img src="../play/img/card/s1-8.webp" width="800" height="547" alt="" loading="lazy"><small>제8화</small><b>얼어붙은 온실과 하룻밤 꽃</b></a></li>
+      <li><a href="../play/9/" data-ep="9"><img src="../play/img/card/s1-9.webp" width="800" height="547" alt="" loading="lazy"><small>제9화</small><b>설산 호텔과 두 명의 손자</b></a></li>
+      <li><a href="../play/10/" data-ep="10"><img src="../play/img/card/s1-10.webp" width="800" height="547" alt="" loading="lazy"><small>제10화</small><b>크리스마스이브의 예고장</b></a></li>
+    </ul>
+    <section class="more" id="app"><h2>PC 앱에서 이어지는 사건</h2>
+    <p>번외편과 시즌 2 는 PC 앱에서만 할 수 있어요. 앱에서 본편을 별 다섯 개로 풀면 번외편이 열립니다.</p>
+    <a class="btn" href="https://github.com/swbins/hangyeoul/releases/latest" data-goatcounter-click="download-hangyeoul-side" data-goatcounter-title="목록 side → 앱 받기">번외편 하러 앱 받기</a><a class="btn" href="https://github.com/swbins/hangyeoul/releases/latest" data-goatcounter-click="download-hangyeoul-s2" data-goatcounter-title="목록 s2 → 앱 받기">시즌 2 하러 앱 받기</a></section>
+  </main>
+  <footer><span>한겨울 사진관 · <a href="../">게임 소개</a> · <a href="../../">swbins</a></span><span>방문 수는 쿠키 없는 <a href="https://www.goatcounter.com">GoatCounter</a> 로만 셉니다.</span></footer>
+</div>
+<script>
+/* 이 브라우저에 남은 진행만 읽어 보여 준다(별 계산은 게임 끝 화면과 같다). 없으면 아무것도 안 붙는다 */
+document.querySelectorAll('[data-ep]').forEach(function (a) {
+  try {
+    var s = JSON.parse(localStorage.getItem('swbins-case' + a.getAttribute('data-ep')) || 'null'); if (!s || !s.clues) return;
+    var used = 0, p = s.pz || {}, t = ''; for (var k in p) if (p[k]) used += (p[k].h || 0) + (p[k].skip ? 1 : 0);
+    if (s.solved) { var n = Math.max(1, 5 - (s.miss || 0) - Math.floor(used / 2)); t = '해결 · 별 ' + n + '개'; }
+    else if (s.clues.length) t = '하던 중 · 단서 ' + s.clues.length + '개';
+    if (!t) return;
+    var e = document.createElement('span'); e.className = 'st'; e.textContent = t; a.appendChild(e);
+  } catch (x) {}
+});
+</script>
+</body></html>
