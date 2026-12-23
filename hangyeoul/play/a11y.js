@@ -85,7 +85,7 @@
     w.innerHTML = '<div class="in"><h3>누구나 설정</h3>' +
       seg('text', '글자 크기', '대사·선택지·단서 글이 커져요 (폰은 「아주 크게」까지)', [[1, '보통'], [1.25, '크게'], [1.5, '아주 크게'], [2, '두 배']], A.text) +
       seg('calm', '움직임 줄이기', '화면 넘김·흔들림·글자 하나씩 나오기를 멈춰요 (바꾸면 처음 화면이 떠요 — 진행은 그대로라 「이어서 하기」를 누르면 돼요)', [[0, '그대로'], [1, '줄이기']], calm ? 1 : 0) +
-      '<div class="theme">' + seg('theme', '화면 밝기', '자동은 저녁 7시~아침 7시에 어둡게', [['auto', '자동'], ['light', '밝게'], ['dark', '어둡게']], (function () { try { return localStorage.getItem('swbins-case-theme') || 'auto'; } catch (e) { return 'auto'; } })()) + '</div>' +
+      '<div class="theme">' + seg('theme', '화면 밝기', '자동은 저녁 7시~아침 7시에 어둡게', [['auto', '자동'], ['light', '낮'], ['dark', '밤']], (function () { try { return localStorage.getItem('swbins-theme') || localStorage.getItem('swbins-case-theme') || 'auto'; } catch (e) { return 'auto'; } })()) + '</div>' +
       '<div class="q">내 기록 옮기기<small>모든 사건의 진행을 파일 하나로 — 기기를 바꾸거나 지워질까 걱정될 때</small></div><div class="seg"><button type="button" data-mv="out">내보내기</button><button type="button" data-mv="in">가져오기</button></div><p id="mvMsg" role="status" style="font-size:14px;margin:6px 0 0"></p>' +
       '<p style="font-size:14px;color:var(--sub);margin:16px 0 0">이 기기에만 저장돼요 · 모든 사건에 같이 적용</p>' +
       '<button type="button" class="x">닫기</button></div>';

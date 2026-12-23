@@ -63,9 +63,19 @@ h2 { margin: 0 0 6px; font: 400 clamp(22px, 4.6vw, 29px)/1.35 var(--disp); }
 @media (min-width: 820px) { .two { grid-template-columns: 1fr 1fr; } .people { grid-template-columns: 1fr 1fr; } .cover { grid-template-columns: 1.25fr 1fr; align-items: center; } }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01s !important; transition: none !important; } }
 </style>
+<link rel="stylesheet" href="../../skin3.css">
 </head>
 <body>
-<header class="bar"><a href="../../../list/">← 사건 목록</a><ol id="prog" aria-hidden="true"><li></li><li></li><li></li></ol></header>
+<header class="bar"><a href="../../../list/">← 사건 목록</a><ol id="prog" aria-hidden="true"><li></li><li></li><li></li></ol><span class="thm" role="group" aria-label="화면 밝기"><button type="button" data-theme-btn="auto">자동</button><button type="button" data-theme-btn="light">낮</button><button type="button" data-theme-btn="dark">밤</button></span></header>
+<script>
+(function(){var KEY='swbins-theme',mode='auto';try{mode=localStorage.getItem(KEY)||localStorage.getItem('swbins-case-theme')||'auto'}catch(e){}
+var mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+function apply(){var d;if(mode==='auto'){var h=new Date().getHours();d=(h>=19||h<7)||(mq&&mq.matches);}else d=(mode==='dark');
+document.documentElement.setAttribute('data-theme',d?'dark':'light');
+document.querySelectorAll('[data-theme-btn]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-theme-btn')===mode));});}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-theme-btn]');if(!b)return;mode=b.getAttribute('data-theme-btn');try{localStorage.setItem(KEY,mode)}catch(x){}apply();});
+apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener('change',apply);})();
+</script>
 <main id="m" aria-live="polite"></main>
 <aside class="spine" aria-hidden="true"><span>3분 사건</span><small>첫째</small></aside>
 <script>
