@@ -104,3 +104,14 @@ export const stairs = (p, n, w, up) => { const run = .27, rise = .185; for (let 
 /* 구운 그늘 붙이고 합치기 — 굽는 중(?bake)이면 건드리지 않는다 */
 export async function shadeAll(tag, bake, groups) { if (/bake/.test(location.search)) return; for (const [n, [l, ...a]] of Object.entries(bake.src)) shadeBy(tag + '-' + n, [...l], ...a); await breath(); for (const g of groups) { fuse(g); await breath(); } }
 export const fall = (o, dt, h, v) => { const a = o.geometry.attributes.position; for (let i = 0; i < a.count; i++) { let y = a.getY(i) - dt * v * (.6 + i % 5 * .2); if (y < 0) y += h; else if (y > h) y -= h; a.setY(i, y); } a.needsUpdate = true; };
+
+/* 묶음 안의 안 움직이는 것을 전부(손자까지) 재질별 한 덩어리로. 그대로 둘 것은 userData.keep */
+export const weld = (g) => { g.updateMatrixWorld(true); const inv = g.matrixWorld.clone().invert(), by = new Map(), gone = [], m4 = new T.Matrix4();
+  (function dig(o) { for (const c of o.children) { if (c.userData.keep) continue; if (c.isMesh && c.material.visible !== false && !Array.isArray(c.material)) { const k = c.material.uuid + c.castShadow; if (!by.has(k)) by.set(k, []); by.get(k).push(c); gone.push(c); } dig(c); } })(g);
+  for (const l of by.values()) { if (l.length < 2) continue; const q = l.map(o => { const a = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()); a.applyMatrix4(m4.multiplyMatrices(inv, o.matrixWorld)); return a; }), out = new T.BufferGeometry();
+    for (const k of ['position', 'normal', 'uv']) { const f = new Float32Array(q.reduce((n, a) => n + a.attributes[k].array.length, 0)); let i = 0; for (const a of q) { f.set(a.attributes[k].array, i); i += a.attributes[k].array.length; } out.setAttribute(k, new T.BufferAttribute(f, k === 'uv' ? 2 : 3)); }
+    const o = new T.Mesh(out, l[0].material); o.castShadow = l[0].castShadow; o.receiveShadow = l[0].receiveShadow; g.add(o); for (const c of l) c.parent.remove(c); }
+  return g; };
+/* 작은 전구 여럿 — 점 하나씩 */
+export const bulbs = (list, size, c, p = scene) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(list.flat()), 3)); const o = new T.Points(g, new T.PointsMaterial({ color: c, size, map: dot, transparent: true, depthWrite: false, toneMapped: false })); o.add(new T.Points(g, new T.PointsMaterial({ color: '#ffb060', size: size * 6, map: glow, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }))); p.add(o); return o; };
+export const rnd = (s) => () => (s = s * 16807 % 2147483647) / 2147483647;

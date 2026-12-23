@@ -1,7 +1,7 @@
-/* 둘러보는 산장 — 카메라·누르기·움직임. 방의 모양은 studio3d·hall3d·entry3d·living3d 가 맡는다. */
+/* 둘러보는 산장 — 카메라·누르기·움직임. 방의 모양은 1화 studio·hall·entry·living, 2화 museum·office·square 가 맡는다. */
 import { T, scene as bench, still, V } from './parts3d.js';
 import { wake } from '../../home/look.js';
-const DOORS = { studio: () => import('./studio3d.js'), hall: () => import('./hall3d.js'), entry: () => import('./entry3d.js'), living: () => import('./living3d.js') };
+const DOORS = { studio: () => import('./studio3d.js'), hall: () => import('./hall3d.js'), entry: () => import('./entry3d.js'), living: () => import('./living3d.js'), museum: () => import('./museum3d.js'), office: () => import('./office3d.js'), square: () => import('./square3d.js') };
 
 export function createStage(canvas) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'low-power' });

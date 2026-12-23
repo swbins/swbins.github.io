@@ -399,6 +399,7 @@ html #L-room .r3-sp { pointer-events: none; }
 html .r3-sp:focus-visible { outline: 3px solid #FFB45C; }
 /* 자로 재는 창 — 방을 가리지 않게 한쪽에 */
 html .pz.in3d { left: auto; right: 0; top: 0; width: min(400px, 36vw); background: none; display: flex; align-items: flex-end; padding: 16px; box-sizing: border-box; overflow: auto; }
+html .pz.in3d #pz-x { white-space: nowrap; flex: none; }
 html .pz.in3d[hidden] { display: none; }
 html .pz.in3d .pz-in { width: 100%; max-height: 100%; margin: 0; overflow: auto; }
 @media (max-width: 899px) {
@@ -490,7 +491,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     </section>
 
     <!-- 3-1. 둘러보는 방 -->
-    <section class="layer" id="L-room" aria-label="2층 작업실" hidden>
+    <section class="layer" id="L-room" aria-label="둘러보기" hidden>
       <p id="r3-wait"></p>
       <div id="r3-hud" hidden>
         <div id="r3-spots"></div>
@@ -1700,7 +1701,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     PLACES.forEach(function (x) {
       var sc = S[x[0]], seen, sub;
       if (TWO) { var w = st.seen[x[0] + '.win'], m = st.seen[x[0] + '.sum']; seen = w && m; sub = x[2] + ' · 겨울 ' + (w ? '✓' : '—') + ' · 여름 ' + (m ? '✓' : '—'); }
-      else { seen = st.seen[x[0]]; sub = seen ? r3Sub(x[0]) || '살펴봤다' : x[2]; }
+      else { seen = st.seen[x[0]]; sub = r3Sub(x[0]) || (seen ? '살펴봤다' : x[2]); }
       var b = document.createElement('button'); b.type = 'button'; b.className = 'tile place' + (seen ? ' clear' : '');
       b.innerHTML = '<i class="dot"></i><i class="ph"></i><b></b><span></span>';
       b.querySelector('.ph').style.backgroundImage = 'url(' + (BG[sc.bg] || BG[HOME_BG]) + ')';
@@ -1965,8 +1966,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     var p = document.createElement('p'); p.id = 'recap'; p.className = 'fine'; p.style.cssText = 'margin:0;white-space:pre-line;border:0;padding:0;font-size:14px'; p.textContent = t;
     $('b-cont').insertAdjacentElement('afterend', p);
   }
-  /* ── 산장을 둘러보는 방으로: 2층 작업실 · 복도 — 현관 · 거실이 문과 계단으로 이어진다 — 대사·정답·힌트·별점은 위 데이터와 엔진 그대로 ── */
-  var r3 = { on: false, bad: false, R: null, at: 'studio', photo: false, last: 0, sp: {} };
+  /* ── 제1화 — 2층 작업실 · 복도 — 현관 · 거실이 문과 계단으로 이어진다 ── */
   var R3_DIFF = { window: 0, steps: 1, drawer: 2, brushes: 3, frame: 4 };
   var R3_ROOM = {
     studio: { sc: 'p_studio', label: '2층 작업실', spots: { easel: '이젤', drawer: '책상 서랍', window: '창문', frame: '벽 액자', brushes: '왼쪽 바닥', steps: '바닥', cat: '도토리', door: '문 — 복도로' } },
@@ -1976,34 +1976,8 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
   };
   var R3_OF = { p_studio: 'studio', p_hall: 'hall', p_living: 'living', easel: 'studio', twin: 'studio', shoes: 'entry' };
   var R3_PAIR = ['윗줄 첫째 켤레', '윗줄 둘째 켤레', '윗줄 셋째 켤레', '윗줄 넷째 켤레', '아랫줄 첫째 켤레', '아랫줄 둘째 켤레', '아랫줄 셋째 켤레', '아랫줄 넷째 켤레'], R3_WET = 1;
-  function r3Did(k, on) { if (!st.r3) st.r3 = {}; if (on) { st.r3[k] = 1; save(); } return !!st.r3[k]; }
   function r3Twin() { return pzById('twin'); }
   function r3Got() { return pzS('twin').done ? [0, 1, 2, 3, 4] : (pzS('twin').keep || []); }
-  function r3Boot() {
-    if (r3.p) return r3.p;
-    if ((navigator.connection && navigator.connection.saveData) || !window.WebGLRenderingContext) { r3.bad = true; return (r3.p = Promise.resolve()); }
-    return (r3.p = import('./stage3d.js').then(function (m) { r3.R = m.createStage($('cv3')); }).catch(r3Fail));
-  }
-  function r3Fail(e) { r3.bad = true; r3.err = String(e); }
-  function r3Load() {                                                            // 사건 파일을 보는 동안 한 곳씩 미리 지어 둔다
-    return r3Boot().then(function () { var next = ['studio', 'hall', 'entry', 'living'].filter(function (n) { return !(r3.done || (r3.done = {}))[n]; })[0]; if (r3.bad || !next) return; r3.done[next] = 1; return r3.R.load(next).then(function () { setTimeout(r3Load, 250); }, r3Fail); });
-  }
-  $('cv3').addEventListener('webglcontextlost', function () { r3.bad = true; if (r3.on) { r3.on = false; r3Off(); r3Flat(); } });
-  function r3Flat() { var k = R3_ROOM[r3.at].sc; if (st.seen[k]) { hub(); return; } setBg(S[k].bg); play(S[k].lines, function () { st.seen[k] = 1; gain(S[k].clues); hub(); }); }   // 3D 가 안 되면 원래 방식
-  function r3Off() { document.querySelector('.stage').classList.remove('in3d'); pzEl.w.classList.remove('in3d'); r3Photo(false); if (r3.R) { r3.R.focus(null); r3.R.stop(); } }
-  function r3Enter(id) {
-    var to = R3_OF[id]; if (r3.bad || !to) return false;
-    r3.on = true; document.querySelector('.stage').classList.add('in3d'); show('room'); r3Go(to, R3_ROOM[to].label + '…', id); return true;
-  }
-  /* 다른 곳으로 — 가림막을 내리고, 방이 준비되면 올린다 */
-  function r3Go(to, word, id) {
-    r3Photo(false); r3Msg(''); r3.at = to; var tk = r3.tk = {}; $('r3-wait').textContent = word; $('r3-wait').hidden = false; $('r3-hud').hidden = true; $('L-room').setAttribute('aria-label', R3_ROOM[to].label);
-    var late = new Promise(function (f, no) { setTimeout(no, 15000); }), t0 = Date.now();
-    Promise.race([r3Boot().then(function () { if (r3.bad) throw 0; return r3.R.go(to); }), late]).then(function () { return new Promise(function (f) { setTimeout(f, Math.max(0, 420 - (Date.now() - t0))); }); }).then(function () {
-      if (!r3.on || r3.tk !== tk) return;
-      r3.R.start({ tap: r3Tap, moved: r3Moved, look: function () { r3.last = Date.now(); } }); r3.R.resize(); r3Spots(); $('r3-wait').hidden = true; $('r3-hud').hidden = false; pzEl.w.classList.add('in3d'); r3.last = Date.now(); r3Bar(); r3Arrive(to, id);
-    }).catch(function (e) { if (r3.tk !== tk) return; r3Fail(e); if (r3.on) { r3.on = false; r3Off(); r3Flat(); } });
-  }
   function r3Arrive(to, id) {
     if (to === 'studio') {
       if (!st.seen.p_studio) { st.seen.p_studio = 1; save(); r3Say([S.p_studio.lines[0]], function () { r3Room(); r3Msg('끌어서 둘러보고, 눈에 띄는 것을 눌러 보자.'); }); }
@@ -2012,10 +1986,6 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     else if (to === 'entry') { if (!st.seen.p_hall) r3Say(S.p_hall.lines.slice(1), function () { st.seen.p_hall = 1; save(); r3Room(); }); else if (id === 'shoes') r3Rack(); }
     else if (!st.seen.p_living && !r3Did('living')) { r3Did('living', 1); r3Say([['', S.p_living.lines[0][2]]], function () { r3Room(); r3Msg('안락의자에 앉아 보고, 창밖도 내다보자.'); }); }
   }
-  function r3Room() { show('room'); r3.last = Date.now(); r3Bar(); }
-  function r3Leave() { r3.on = false; r3.tk = null; r3Off(); hub(); }
-  function r3Say(lines, done) { r3Msg(''); if (!lines[0][0]) $('t-pic').hidden = true; play(lines.filter(function (l) { return l[0] !== 'cg'; }).map(function (l) { return l.slice(0, 3); }), done); }
-  function r3Msg(t, bad) { var m = $('r3-msg'); m.textContent = t || ''; m.hidden = !t; m.classList.toggle('bad', !!bad); clearTimeout(r3.mt); if (t) r3.mt = setTimeout(function () { m.hidden = true; }, 3200 + t.length * 90); }
   function r3Bar() {
     var got = r3Got().length, done = pzS('twin').done || r3.at !== 'studio', rack = !!r3.R && r3.R.focused === 'rack', sit = !!r3.R && r3.R.stand === 'chair'; $('r3-ph').hidden = !!done;
     $('r3-back').hidden = !(rack || sit); $('r3-back').textContent = rack ? '물러나기' : '일어나기'; $('r3-ph').textContent = r3.photo ? '사진 넣기' : '7시 반 사진 꺼내기'; $('r3-ph').setAttribute('aria-pressed', r3.photo);
@@ -2024,7 +1994,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
   }
   function r3Photo(on) {
     if (on && !r3.shot) { r3.shot = r3.R.snap(); $('r3-pic').src = r3.shot; $('r3-cap').textContent = r3Twin().la; }
-    if (on === r3.photo) return; r3.photo = on; $('r3-card').hidden = !on; $('r3-card').classList.remove('big'); $('r3-ph').classList.remove('call');
+    if (on === !!r3.photo) return; r3.photo = on; $('r3-card').hidden = !on; $('r3-card').classList.remove('big'); $('r3-ph').classList.remove('call');
     document.querySelector('.stage').classList.toggle('ph3', on); r3.R.resize(); if (on) { r3.R.home(); sfx('shutter'); pzS('twin').open = 1; save(); r3Msg(r3Twin().q); } r3Bar();
   }
   function r3Tap(n) {
@@ -2065,14 +2035,12 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
   }
   function r3Seen() { if (r3Did('yard') && st.clues.indexOf('view') >= 0) { st.seen.p_living = 1; save(); } }
   function r3Rack() { r3.R.focus('rack'); r3Pairs(); r3Bar(); if (pzS('shoes').done) { r3.R.def.flip(R3_WET); r3Msg(CLUES.shoes[1]); return; } pzS('shoes').open = 1; save(); r3Msg('한 켤레씩 눌러 뒤집어 보고, 젖은 한 켤레를 찾자.'); }
-  function r3Pairs() { var on = r3.R.focused === 'rack'; for (var n in r3.sp) r3.sp[n].disabled = /^pair/.test(n) ? !on : on; }
   function r3Pair(i) {
     if (r3.busy) return; r3.R.def.flip(i); var d = pzById('shoes'), wet = i === R3_WET;
     if (pzS('shoes').done) { r3Msg(wet ? CLUES.shoes[1] : d.no); return; }
     if (!wet) { sfx('ok'); r3Msg(d.no); return; }
     r3.busy = true; sfx('clue'); r3Msg(d.found[0]); setTimeout(function () { r3.busy = false; if (!r3.on || r3.at !== 'entry') return; pzCur = d; pzDone(); }, 2300);
   }
-  function r3Back() { if (r3.busy) return; if (r3.R.focused) { r3.R.focus(null); r3Pairs(); } else if (r3.R.stand === 'chair') r3.R.sit('main'); r3Msg(''); r3Bar(); }
   function r3Drawer() { r3Photo(false); r3.R.focus('drawer'); r3Say(S.p_studio.lines.slice(4), function () { gain(['policy']); r3.R.focus(null); r3Room(); }); }
   function r3Easel() {
     r3Photo(false); r3Msg(''); r3.R.focus('easel', true); var d = pzById('easel');
@@ -2080,7 +2048,6 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     d.img = null; if (pzS('easel').open) { pzOpen(d); return; }
     r3Say([S.p_studio.lines[2]], function () { r3Room(); pzOpen(d); });
   }
-  function r3Closed() { if (r3.keep) return; r3.R.focus(null); r3.last = Date.now(); r3Bar(); }
   function r3Hint() {
     if (r3.at !== 'studio') { r3Hint2(); return; }
     var d = r3Twin(), s = pzS('twin'), miss = Object.keys(R3_DIFF).filter(function (n) { return r3Got().indexOf(R3_DIFF[n]) < 0; });
@@ -2096,25 +2063,67 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
   }
   function r3Next() { if (r3.at === 'hall') return !st.seen.p_hall || !pzS('shoes').done ? 'stairs' : null; if (r3.at === 'entry') return pzS('shoes').done ? null : 'rack'; if (r3.at === 'living') return st.clues.indexOf('view') < 0 ? 'chair' : !st.seen.p_living ? 'yard' : null;
     return !pzS('easel').done ? 'easel' : st.clues.indexOf('policy') < 0 ? 'drawer' : !pzS('twin').done ? Object.keys(R3_DIFF).filter(function (n) { return r3Got().indexOf(R3_DIFF[n]) < 0; })[0] : null; }
-  function r3Sub(k) { if (k === 'p_hall' && !r3.bad && !pzS('shoes').done) return '신발장이 남았다'; if (k !== 'p_studio' || r3.bad) return ''; var n = (pzS('easel').done ? 1 : 0) + (st.clues.indexOf('policy') >= 0 ? 1 : 0) + (pzS('twin').done ? 1 : 0); return n < 3 ? '단서 ' + n + '/3' : ''; }
+  function r3Sub(k) { if (!st.seen[k]) return ''; if (k === 'p_hall' && !r3.bad && !pzS('shoes').done) return '신발장이 남았다'; if (k !== 'p_studio' || r3.bad) return ''; var n = (pzS('easel').done ? 1 : 0) + (st.clues.indexOf('policy') >= 0 ? 1 : 0) + (pzS('twin').done ? 1 : 0); return n < 3 ? '단서 ' + n + '/3' : ''; }
+  $('r3-ph').addEventListener('click', function () { r3Photo(!r3.photo); });
+  $('r3-card').addEventListener('click', function () { $('r3-card').classList.toggle('big'); });
+  var R3_NEAR = { rack: /^pair/ }, R3_TURN = ' 뒤집어 보기';
+  function r3More() { var o = {}; if (r3.at === 'entry') R3_PAIR.forEach(function (t, i) { o['pair' + i] = t; }); return o; }
+  function r3Reset() { r3Photo(false); }
+  function r3Esc() { if (!r3.photo) return false; r3Photo(false); return true; }
+  function r3Skip() { var d = r3.photo ? r3Twin() : pzById('shoes'); r3Photo(false); if (d.id === 'shoes') r3.R.def.flip(R3_WET); r3Skipped(d); }
+  /* ── 둘러보는 3D 방 — 화마다 같은 것. 장소·누른 것은 glue1.js·glue2.js, 대사·정답·힌트·별점은 원본 데이터와 엔진 그대로 ── */
+  var r3 = { on: false, bad: false, R: null, at: Object.keys(R3_ROOM)[0], last: 0, sp: {} };
+  function r3Did(k, on) { if (!st.r3) st.r3 = {}; if (on) { st.r3[k] = 1; save(); } return !!st.r3[k]; }
+  function r3Boot() {
+    if (r3.p) return r3.p;
+    if ((navigator.connection && navigator.connection.saveData) || !window.WebGLRenderingContext) { r3.bad = true; return (r3.p = Promise.resolve()); }
+    return (r3.p = import('./stage3d.js').then(function (m) { r3.R = m.createStage($('cv3')); }).catch(r3Fail));
+  }
+  function r3Fail(e) { r3.bad = true; r3.err = String(e); }
+  function r3Load() {                                                            // 사건 파일을 보는 동안 한 곳씩 미리 지어 둔다
+    return r3Boot().then(function () { var next = Object.keys(R3_ROOM).filter(function (n) { return !(r3.done || (r3.done = {}))[n]; })[0]; if (r3.bad || !next) return; r3.done[next] = 1; return r3.R.load(next).then(function () { setTimeout(r3Load, 250); }, r3Fail); });
+  }
+  $('cv3').addEventListener('webglcontextlost', function () { r3.bad = true; if (r3.on) { r3.on = false; r3Off(); r3Flat(); } });
+  function r3Flat() { var k = R3_ROOM[r3.at].sc; if (st.seen[k]) { hub(); return; } setBg(S[k].bg); play(S[k].lines, function () { st.seen[k] = 1; gain(S[k].clues); hub(); }); }   // 3D 가 안 되면 원래 방식
+  function r3Off() { document.querySelector('.stage').classList.remove('in3d'); pzEl.w.classList.remove('in3d'); r3Reset(); if (r3.R) { r3.R.focus(null); r3.R.stop(); } }
+  function r3Enter(id) {
+    var to = R3_OF[id]; if (r3.bad || !to) return false;
+    r3.on = true; document.querySelector('.stage').classList.add('in3d'); show('room'); r3Go(to, R3_ROOM[to].label + '…', id); return true;
+  }
+  /* 다른 곳으로 — 가림막을 내리고, 방이 준비되면 올린다 */
+  function r3Go(to, word, id) {
+    r3Reset(); r3Msg(''); r3.at = to; var tk = r3.tk = {}; $('r3-wait').textContent = word; $('r3-wait').hidden = false; $('r3-hud').hidden = true; $('L-room').setAttribute('aria-label', R3_ROOM[to].label);
+    var late = new Promise(function (f, no) { setTimeout(no, 15000); }), t0 = Date.now();
+    Promise.race([r3Boot().then(function () { if (r3.bad) throw 0; return r3.R.go(to); }), late]).then(function () { return new Promise(function (f) { setTimeout(f, Math.max(0, 420 - (Date.now() - t0))); }); }).then(function () {
+      if (!r3.on || r3.tk !== tk) return;
+      r3.R.start({ tap: r3Tap, moved: r3Moved, look: function () { r3.last = Date.now(); } }); r3.R.resize(); r3Spots(); $('r3-wait').hidden = true; $('r3-hud').hidden = false; pzEl.w.classList.add('in3d'); r3.last = Date.now(); r3Bar(); r3Arrive(to, id);
+    }).catch(function (e) { if (r3.tk !== tk) return; r3Fail(e); if (r3.on) { r3.on = false; r3Off(); r3Flat(); } });
+  }
+  function r3Room() { show('room'); r3.last = Date.now(); r3Bar(); }
+  function r3Leave() { r3.on = false; r3.tk = null; r3Off(); hub(); }
+  function r3Say(lines, done) { r3Msg(''); if (!lines[0][0]) $('t-pic').hidden = true; play(lines.filter(function (l) { return l[0] !== 'cg'; }).map(function (l) { return l.slice(0, 3); }), done); }
+  function r3Msg(t, bad) { var m = $('r3-msg'); m.textContent = t || ''; m.hidden = !t; m.classList.toggle('bad', !!bad); clearTimeout(r3.mt); if (t) r3.mt = setTimeout(function () { m.hidden = true; }, 3200 + t.length * 90); }
+  function r3Live(n, f) { return R3_NEAR[f] ? R3_NEAR[f].test(n) : !Object.keys(R3_NEAR).some(function (k) { return R3_NEAR[k].test(n); }); }      // 다가갔을 때만 눌리는 것
+  function r3Pairs() { for (var n in r3.sp) r3.sp[n].disabled = !r3Live(n, r3.R.focused); }
+  function r3Back() { if (r3.busy) return; if (r3.R.focused) { r3.R.focus(null); r3Pairs(); } else if (r3.R.stand !== 'main') r3.R.sit('main'); r3Msg(''); r3Bar(); }
+  function r3Skipped(d) { pzS(d.id).skip = 1; pzCur = d; pzDone(); }
+  function r3Closed() { if (r3.keep) return; r3.R.focus(null); r3.last = Date.now(); r3Bar(); }
   function r3Spots() {
-    r3.sp = {}; $('r3-spots').innerHTML = ''; var all = Object.assign({}, R3_ROOM[r3.at].spots); if (r3.at === 'entry') R3_PAIR.forEach(function (t, i) { all['pair' + i] = t; });
+    r3.sp = {}; $('r3-spots').innerHTML = ''; var all = Object.assign({}, R3_ROOM[r3.at].spots, r3More());
     Object.keys(all).forEach(function (n) {
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'r3-sp'; b.dataset.n = n; b.setAttribute('aria-label', all[n] + (/^pair/.test(n) ? ' 뒤집어 보기' : / — /.test(all[n]) || n === 'living' ? '' : ' 살펴보기')); b.addEventListener('click', function () { r3Tap(n); }); b.addEventListener('focus', function () { if (b.matches(':focus-visible') && !r3.R.focused) r3.R.face(n); }); $('r3-spots').appendChild(b); r3.sp[n] = b;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'r3-sp'; b.dataset.n = n; b.setAttribute('aria-label', all[n] + (Object.keys(R3_NEAR).some(function (k) { return R3_NEAR[k].test(n); }) ? R3_TURN : / — |로$/.test(all[n]) ? '' : ' 살펴보기')); b.addEventListener('click', function () { r3Tap(n); }); b.addEventListener('focus', function () { if (b.matches(':focus-visible') && !r3.R.focused) r3.R.face(n); }); $('r3-spots').appendChild(b); r3.sp[n] = b;
     }); r3Pairs();
   }
   function r3Moved() {
-    if ($('L-room').hidden || !$('r3-wait').hidden) return; var f = r3.R.focused, rack = f === 'rack'; $('r3-hud').classList.toggle('near', !!f && !rack); var y0 = $('cv3').offsetTop; for (var n in r3.sp) { var p = r3.R.screen(n), b = r3.sp[n]; b.style.transform = 'translate(' + Math.round(p.x) + 'px,' + Math.round(p.y + y0) + 'px)'; b.classList.toggle('off', !p.on || (rack ? !/^pair/.test(n) : !!f || /^pair/.test(n))); }
+    if ($('L-room').hidden || !$('r3-wait').hidden) return; var f = r3.R.focused; $('r3-hud').classList.toggle('near', !!f && !R3_NEAR[f]); var y0 = $('cv3').offsetTop; for (var n in r3.sp) { var p = r3.R.screen(n), b = r3.sp[n]; b.style.transform = 'translate(' + Math.round(p.x) + 'px,' + Math.round(p.y + y0) + 'px)'; b.classList.toggle('off', !p.on || (f && !R3_NEAR[f]) || !r3Live(n, f)); }
     if (Date.now() - r3.last > 14000) { r3.last = Date.now(); var x = r3Next(); if (x) r3.R.gaze(x, 6); }      // 한참 헤매면 도토리가 슬쩍 그쪽을 본다
   }
-  $('r3-ph').addEventListener('click', function () { r3Photo(!r3.photo); });
   $('r3-out').addEventListener('click', r3Leave);
-  $('r3-card').addEventListener('click', function () { $('r3-card').classList.toggle('big'); });
-  $('r3-skip').addEventListener('click', function () { if (r3.busy) return; var d = r3.photo ? r3Twin() : pzById('shoes'); r3Photo(false); pzS(d.id).skip = 1; if (d.id === 'shoes') r3.R.def.flip(R3_WET); pzCur = d; pzDone(); });
+  $('r3-skip').addEventListener('click', function () { if (!r3.busy) r3Skip(); });
   $('r3-back').addEventListener('click', r3Back);
   document.addEventListener('keydown', function (e) {
     if (!r3.on || $('L-room').hidden || !$('pz').hidden || !r3.R) return; var k = e.key, s = .22;
-    if (k === 'Escape' && $('sheet').hidden) { if (r3.photo) { r3Photo(false); e.stopPropagation(); } else if (!$('r3-back').hidden) { r3Back(); e.stopPropagation(); } return; }
+    if (k === 'Escape' && $('sheet').hidden) { if (r3Esc()) e.stopPropagation(); else if (!$('r3-back').hidden) { r3Back(); e.stopPropagation(); } return; }
     if (k === 'ArrowLeft') r3.R.turn(-s, 0); else if (k === 'ArrowRight') r3.R.turn(s, 0); else if (k === 'ArrowUp') r3.R.turn(0, s * .6); else if (k === 'ArrowDown') r3.R.turn(0, -s * .6); else if (k === '+' || k === '=') r3.R.zoom(.85); else if (k === '-') r3.R.zoom(1.18); else return; e.preventDefault();
   });
   negs(); setBg(HOME_BG); show('title');

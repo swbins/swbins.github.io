@@ -1,0 +1,36 @@
+/* 바닷가 — 밤하늘, 바다, 등대, 불꽃. 2화 「등대골」의 방들이 같이 쓴다 */
+import * as K from './parts3d.js';
+const { T, scene, mat, put, box, cyl, ball, group, paint, V, lathe, rnd } = K;
+
+export const sky = (p = scene) => { const o = put(new T.SphereGeometry(52, 40, 24), new T.MeshBasicMaterial({ side: T.BackSide, depthWrite: false, toneMapped: false, map: paint(2048, 1024, (g) => {
+  const l = g.createLinearGradient(0, 0, 0, 560); l.addColorStop(0, '#060d20'); l.addColorStop(.55, '#0f2140'); l.addColorStop(.86, '#24466a'); l.addColorStop(1, '#3f6a86'); g.fillStyle = l; g.fillRect(0, 0, 2048, 1024); const R = rnd(19);
+  for (let i = 0; i < 700; i++) { const y = R() * 430; g.globalAlpha = (.25 + R() * .7) * (1 - y / 520); g.fillStyle = R() > .8 ? '#ffe9c4' : '#fff'; const q = .8 + R() * 1.7; g.fillRect(R() * 2048, y, q, q); }
+  g.filter = 'blur(14px)'; for (let i = 0; i < 26; i++) { g.globalAlpha = .1 + R() * .12; g.fillStyle = i % 2 ? '#33587c' : '#1a3355'; g.beginPath(); g.ellipse(R() * 2048, 330 + R() * 150, 120 + R() * 260, 9 + R() * 18, 0, 0, 7); g.fill(); } }) }), 0, 0, 0, p); o.castShadow = o.receiveShadow = false; o.renderOrder = -5; return o; };
+
+/* 바다 — y 높이의 넓은 판. lamp = 등대 자리(물 위에 불빛 길) */
+export const sea = (w, d, x, y, z, lamp, p = scene) => { const m = new T.ShaderMaterial({ uniforms: { t: { value: 3 }, L: { value: new T.Vector2(...lamp) } }, toneMapped: false,
+  vertexShader: 'varying vec3 w; void main(){ vec4 q = modelMatrix * vec4(position, 1.); w = q.xyz; gl_Position = projectionMatrix * viewMatrix * q; }',
+  fragmentShader: `varying vec3 w; uniform float t; uniform vec2 L;
+float h(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); } float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+void main(){ vec2 p = w.xz, q = p - cameraPosition.xz, d = normalize(L - cameraPosition.xz); float far = length(q), k = clamp(1. - far / 60., .15, 1.); vec2 e = q / max(far, .1), r = vec2(dot(q, vec2(-d.y, d.x)), dot(q, d));
+  float a = n(r * vec2(.5, 1.5) + vec2(t * .22, t * .3)), b = n(r * vec2(1.4, 4.2) - vec2(t * .3, -t * .5)), c = a * .62 + b * .38;
+  vec3 o = mix(vec3(.004, .022, .045), vec3(.02, .105, .15), smoothstep(.25, .8, c)); o += vec3(.1, .22, .26) * smoothstep(.71, .86, c) * k; o = mix(o, vec3(.045, .13, .21), smoothstep(22., 50., far));
+  float gl = smoothstep(.5, .74, n(vec2(r.x * 1.1, r.y * 3.6 + t * .8))); o += vec3(1., .72, .3) * gl * exp(-pow(r.x / (.6 + max(r.y, 0.) * .04), 2.)) * step(0., r.y) * .6; gl_FragColor = vec4(o, 1.);
+#include <colorspace_fragment>
+}` }); const o = put(new T.PlaneGeometry(w, d), m, x, y, z, p); o.rotation.x = -Math.PI / 2; o.castShadow = o.receiveShadow = false; return o; };
+
+/* 등대 — 흰 몸에 띠, 난간, 유리 등실. lamp(켜기) */
+export const lighthouse = (x, y, z, k, p = scene) => { const g = group(x, y, z, p); g.scale.setScalar(k); const W = mat('#dfe2dc', .8), B = mat('#8f3a30', .8), D = mat('#2c3338', .6);
+  const R = (h) => .62 - h * .056; for (const [a, b, m] of [[0, 1.5, B], [1.5, 3.1, W], [3.1, 3.7, B], [3.7, 5.2, W]]) cyl(R(b), R(a), b - a, m, 0, (a + b) / 2, 0, g, 40); cyl(.95, 1.05, .3, '#6f6a62', 0, -.1, 0, g, 40); cyl(.56, .5, .09, D, 0, 5.24, 0, g, 40);
+  for (let i = 0; i < 14; i++) { const a = i * .4488; cyl(.012, .012, .26, D, Math.cos(a) * .52, 5.41, Math.sin(a) * .52, g, 6); } for (const h of [5.42, 5.54]) { const r = put(new T.TorusGeometry(.52, .013, 6, 40), D, 0, h, 0, g); r.rotation.x = Math.PI / 2; }
+  for (let i = 0; i < 8; i++) { const a = i * .785; cyl(.014, .014, .5, D, Math.cos(a) * .27, 5.53, Math.sin(a) * .27, g, 6); } lathe([[0, .34], [.06, .3], [.2, .2], [.36, 0], [.3, 0]], B, 0, 5.78, 0, g); cyl(.012, .012, .22, D, 0, 6.2, 0, g, 6);
+  for (const [h, a] of [[1.9, .3], [2.9, .3], [4.3, .3]]) { const w = box(.14, .24, .06, new T.MeshBasicMaterial({ color: '#e9b45e' }), Math.sin(a) * R(h), h, Math.cos(a) * R(h), g); w.rotation.y = a; } box(.3, .56, .1, D, 0, .3, .62, g); K.weld(g);
+  const on = group(0, 5.53, 0, g), core = ball(.15, new T.MeshBasicMaterial({ color: '#fff3c8', toneMapped: false }), 0, 0, 0, on); core.castShadow = false; const h1 = K.halo(0, 0, 0, 3.6, on), h2 = K.halo(0, 0, 0, 1.3, on);
+  const cone = new T.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false, side: T.DoubleSide, map: paint(8, 128, (c) => { const l = c.createLinearGradient(0, 0, 0, 128); l.addColorStop(0, '#ffe2a055'); l.addColorStop(.3, '#ffe2a01c'); l.addColorStop(1, '#ffe2a000'); c.fillStyle = l; c.fillRect(0, 0, 8, 128); }) });
+  const turn = group(0, 0, 0, on); for (const s of [-1, 1]) { const q = new T.ConeGeometry(1.1, 11, 24, 1, true); q.translate(0, -5.5, 0); const c = put(q, cone, 0, 0, 0, turn); c.rotation.z = s * Math.PI / 2; c.castShadow = c.receiveShadow = false; }
+  const off = ball(.15, '#39454c', 0, 5.53, 0, g); off.visible = false; g.userData.top = on; return { g, turn, lamp(v) { on.visible = v; off.visible = !v; }, tick(t) { turn.rotation.y = t * .5; } }; };
+
+/* 실내 창밖 — 바다와 등대(그림 세 겹, 깊이 있게 밀린다) */
+let views; export const seaView = () => views ||= [paint(2048, 1024, (g) => { const l = g.createLinearGradient(0, 0, 0, 620); l.addColorStop(0, '#0a1533'); l.addColorStop(.7, '#1d3f69'); l.addColorStop(1, '#4b7a98'); g.fillStyle = l; g.fillRect(0, 0, 2048, 620); const R = rnd(7); for (let i = 0; i < 260; i++) { g.globalAlpha = .3 + R() * .6; g.fillStyle = '#fff'; g.fillRect(R() * 2048, R() * 480, 2, 2); } g.globalAlpha = 1; const s = g.createLinearGradient(0, 620, 0, 1024); s.addColorStop(0, '#2c5570'); s.addColorStop(1, '#0d2436'); g.fillStyle = s; g.fillRect(0, 620, 2048, 404); for (let i = 0; i < 240; i++) { const y = 626 + R() ** 1.6 * 390, w = 14 + (y - 600) * .35 * R(); g.globalAlpha = .1 + R() * .25; g.fillStyle = R() > .5 ? '#7fb0c4' : '#0a1c2c'; g.fillRect(R() * 2048, y, w, 2 + (y - 620) * .008); } }),
+  paint(2048, 1024, (g) => { const o = g.createRadialGradient(1290, 330, 4, 1290, 330, 230); o.addColorStop(0, '#ffe9b0'); o.addColorStop(.1, '#ffd98a90'); o.addColorStop(1, '#ffd98a00'); g.fillStyle = o; g.fillRect(1040, 90, 500, 480); g.fillStyle = '#d9ddd6'; g.beginPath(); g.moveTo(1268, 370); g.lineTo(1312, 370); g.lineTo(1330, 640); g.lineTo(1250, 640); g.fill(); g.fillStyle = '#8f3a30'; g.fillRect(1261, 460, 58, 46); g.fillRect(1252, 590, 76, 50); g.fillStyle = '#2c3338'; g.fillRect(1256, 360, 68, 12); g.fillRect(1270, 318, 40, 8); g.fillStyle = '#fff3c8'; g.fillRect(1274, 326, 32, 34); g.fillStyle = '#8f3a30'; g.beginPath(); g.moveTo(1264, 320); g.lineTo(1290, 292); g.lineTo(1316, 320); g.fill(); g.fillStyle = '#16232c'; g.beginPath(); g.moveTo(1100, 640); g.quadraticCurveTo(1290, 612, 1500, 646); g.lineTo(1540, 668); g.lineTo(1060, 668); g.fill(); g.globalAlpha = .5; g.fillStyle = '#ffd98a'; for (let i = 0; i < 26; i++) g.fillRect(1290 - 8 - i * 1.2 + (i * 37 % 13), 676 + i * 10, 18 + i * 2, 3); }),
+  paint(2048, 1024, (g) => { g.fillStyle = '#c4d6f0'; g.beginPath(); g.moveTo(0, 1024); g.lineTo(0, 900); for (let x = 0; x <= 2048; x += 64) g.lineTo(x, 900 + 12 * Math.sin(x * .01) + 6 * Math.sin(x * .034)); g.lineTo(2048, 1024); g.fill(); })];
