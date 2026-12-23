@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"swbins","url":"https://swbins.github.io/"}</script>
 <link rel="preload" href="fonts/sunflower-medium-ks.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="home/room.js"><link rel="modulepreload" href="home/kit.js"><link rel="modulepreload" href="home/three-0.160.0.module.min.js">
+<link rel="modulepreload" href="home/room.js"><link rel="modulepreload" href="home/kit.js"><link rel="modulepreload" href="home/look.js"><link rel="modulepreload" href="home/three-0.160.0.module.min.js">
 <script>
 (function(){var KEY='swbins-theme',mode='auto';try{mode=localStorage.getItem(KEY)||'auto'}catch(e){}
 var mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
@@ -89,9 +89,9 @@ header nav{align-items:center}
 .theme button{font:inherit;font-size:var(--t4);line-height:1.2;padding:6px 10px;border:0;background:transparent;color:inherit;cursor:pointer}
 .theme button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 footer .theme{display:none;margin-bottom:20px}
-#all h2{margin-bottom:36px}#all li{border-top:1px solid rgb(var(--inkc)/.2);padding:16px 0}#all li p{margin:4px 0 8px;font-size:var(--t4);max-width:none}
+#all h2{margin-bottom:36px}#all li{padding:12px 0 24px}#all li p{margin:4px 0 8px;font-size:var(--t4);max-width:none}
 #all li .to{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:var(--t4)}#all li .to a{display:inline-block;padding:4px 0;border:0;text-decoration:underline;text-underline-offset:4px}
-#all li>a{border:0;padding:0}#all .to a:hover{color:var(--hot)}#all li[id]{scroll-margin-top:80px}
+#all li>a{border:0;padding:0}#all li img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:6px;margin:4px 0 14px;transition:transform .25s}#all li>a:hover img{transform:translateY(-4px)}#all .to a:hover{color:var(--hot)}#all li[id]{scroll-margin-top:80px}
 footer a{display:inline-block;padding:4px 0;text-underline-offset:3px}footer span{display:block}footer p{margin:12px 0 0;max-width:none}
 .flat #stage{display:none}
 .flat body{background:var(--bg) var(--still) right 3vw top 14vh/54vw auto no-repeat}.flat .scrim{display:none}
@@ -118,18 +118,18 @@ footer a{display:inline-block;padding:4px 0;text-underline-offset:3px}footer spa
 </main>
 <section id="all" aria-labelledby="all-h"><h2 id="all-h">한눈에 보기</h2><div class="cols">
 <div><h3>앱 <small>Windows 10/11 · 내 PC 안에서만</small></h3><ul>
-<li id="taskhand"><a href="taskhand/"><b>Taskhand</b></a><p>한 번 해 보이면 다음부터 혼자 합니다. 새 주문·공지가 생기면 알려 줘요. 개발 작업대, 옛 PHP 사이트 점검, Claude Code 한도 알림도 들어 있어요.</p><div class="to"><a href="taskhand/">자세히·받기</a><a href="taskhand/#demo">영상 52초</a></div></li>
-<li id="dungilog"><a href="dungilog/"><b>둥이로그</b></a><p>메모 몇 줄과 사진으로 블로그·카페·인스타·스레드·틱톡·쇼츠 글 초안을 한 번에. 협찬 마감과 받은 돈도 정리해요.</p><div class="to"><a href="dungilog/">자세히·받기</a><a href="dungilog/#demo">영상 45초</a></div></li>
-<li id="appgongbang"><a href="appgongbang/"><b>앱공방</b></a><p>업무 틀 17개 중 하나를 고르면 결재 칸반·달력·폰 신청서까지 갖춘 우리 회사 업무 앱이 됩니다. 홈페이지도 틀로 만들어요.</p><div class="to"><a href="appgongbang/">자세히·받기</a><a href="appgongbang/#templates">틀 17개 보기</a></div></li>
+<li id="taskhand"><a href="taskhand/"><img src="home/list/taskhand.webp" alt="" width="720" height="480" loading="lazy" decoding="async"><b>Taskhand</b></a><p>한 번 해 보이면 다음부터 혼자 합니다. 새 주문·공지가 생기면 알려 줘요. 개발 작업대, 옛 PHP 사이트 점검, Claude Code 한도 알림도 들어 있어요.</p><div class="to"><a href="taskhand/">자세히·받기</a><a href="taskhand/#demo">영상 52초</a></div></li>
+<li id="dungilog"><a href="dungilog/"><img src="home/list/dungilog.webp" alt="" width="720" height="480" loading="lazy" decoding="async"><b>둥이로그</b></a><p>메모 몇 줄과 사진으로 블로그·카페·인스타·스레드·틱톡·쇼츠 글 초안을 한 번에. 협찬 마감과 받은 돈도 정리해요.</p><div class="to"><a href="dungilog/">자세히·받기</a><a href="dungilog/#demo">영상 45초</a></div></li>
+<li id="appgongbang"><a href="appgongbang/"><img src="home/list/appgongbang.webp" alt="" width="720" height="480" loading="lazy" decoding="async"><b>앱공방</b></a><p>업무 틀 17개 중 하나를 고르면 결재 칸반·달력·폰 신청서까지 갖춘 우리 회사 업무 앱이 됩니다. 홈페이지도 틀로 만들어요.</p><div class="to"><a href="appgongbang/">자세히·받기</a><a href="appgongbang/#templates">틀 17개 보기</a></div></li>
 </ul></div>
 <div><h3>게임 <small>브라우저에서 바로</small></h3><ul>
-<li id="hangyeoul"><a href="hangyeoul/"><b>한겨울 사진관</b></a><p>사진관 탐정 한겨울과 고양이 도토리의 추리. 시즌 1 열 사건, 하나에 10~20분.</p><div class="to"><a href="hangyeoul/play/" data-goatcounter-click="home-play-hangyeoul">바로 하기</a><a href="hangyeoul/list/">사건 목록</a><a href="hangyeoul/">소개·앱</a></div></li>
-<li id="nunmaeul"><a href="nunmaeul/"><b>눈마을</b></a><p>눈 내리는 3D 마을을 걸으며 단서를 줍고 미행해요. 같은 사건을 하는 사람들이 서로 보여요. PC 권장.</p><div class="to"><a href="mini/village/" data-goatcounter-click="home-play-nunmaeul">바로 하기</a><a href="nunmaeul/">소개·앱</a></div></li>
-<li id="nameless-world"><a href="nameless-world/"><b>이름 없는 세계</b></a><p>분수 광장 둘레의 문마다 다른 곳. 장소마다 1~2분이면 끝나는 3D 놀이. PC 권장.</p><div class="to"><a href="mini/plaza/" data-goatcounter-click="home-play-nameless">바로 하기</a><a href="nameless-world/">소개·앱</a></div></li>
+<li id="hangyeoul"><a href="hangyeoul/"><img src="home/list/hangyeoul.webp" alt="" width="720" height="480" loading="lazy" decoding="async"><b>한겨울 사진관</b></a><p>사진관 탐정 한겨울과 고양이 도토리의 추리. 시즌 1 열 사건, 하나에 10~20분.</p><div class="to"><a href="hangyeoul/play/" data-goatcounter-click="home-play-hangyeoul">바로 하기</a><a href="hangyeoul/list/">사건 목록</a><a href="hangyeoul/">소개·앱</a></div></li>
+<li id="nunmaeul"><a href="nunmaeul/"><img src="home/list/nunmaeul.webp" alt="" width="720" height="480" loading="lazy" decoding="async"><b>눈마을</b></a><p>눈 내리는 3D 마을을 걸으며 단서를 줍고 미행해요. 같은 사건을 하는 사람들이 서로 보여요. PC 권장.</p><div class="to"><a href="mini/village/" data-goatcounter-click="home-play-nunmaeul">바로 하기</a><a href="nunmaeul/">소개·앱</a></div></li>
+<li id="nameless-world"><a href="nameless-world/"><img src="home/list/nameless-world.webp" alt="" width="720" height="480" loading="lazy" decoding="async"><b>이름 없는 세계</b></a><p>분수 광장 둘레의 문마다 다른 곳. 장소마다 1~2분이면 끝나는 3D 놀이. PC 권장.</p><div class="to"><a href="mini/plaza/" data-goatcounter-click="home-play-nameless">바로 하기</a><a href="nameless-world/">소개·앱</a></div></li>
 </ul></div>
 <div><h3>쉬어가기 <small>놀이 아홉, 1~2분</small></h3><ul>
-<li><a href="rest/"><b>하나 뽑기</b></a><p>날마다 바뀌는 운세, 카드 한 장, 책 한 권. 30초에서 1분.</p><div class="to"><a href="rest/#fortune">오늘의 운세</a><a href="rest/#tarot">타로</a><a href="rest/#book">고민 책장</a></div></li>
-<li><a href="rest/#tests"><b>나는 어떤 사람</b></a><p>질문 8~9개로 보는 심리테스트 다섯과 동료와 둘이 보는 궁합.</p><div class="to"><a href="rest/#test">나는 어떤 일 유형?</a><a href="rest/#meeting">나의 회의 유형</a><a href="rest/#lunch">점심 메뉴로 보는 일 스타일</a><a href="rest/#reply">답장 습관으로 보는 나</a><a href="rest/#evening">퇴근 후 나의 모드</a><a href="rest/#match">일 궁합</a></div></li>
+<li><a href="rest/"><img src="home/list/rest-pick.webp" alt="" width="720" height="480" loading="lazy" decoding="async"><b>하나 뽑기</b></a><p>날마다 바뀌는 운세, 카드 한 장, 책 한 권. 30초에서 1분.</p><div class="to"><a href="rest/#fortune">오늘의 운세</a><a href="rest/#tarot">타로</a><a href="rest/#book">고민 책장</a></div></li>
+<li><a href="rest/#tests"><img src="home/list/rest-test.webp" alt="" width="720" height="480" loading="lazy" decoding="async"><b>나는 어떤 사람</b></a><p>질문 8~9개로 보는 심리테스트 다섯과 동료와 둘이 보는 궁합.</p><div class="to"><a href="rest/#test">나는 어떤 일 유형?</a><a href="rest/#meeting">나의 회의 유형</a><a href="rest/#lunch">점심 메뉴로 보는 일 스타일</a><a href="rest/#reply">답장 습관으로 보는 나</a><a href="rest/#evening">퇴근 후 나의 모드</a><a href="rest/#match">일 궁합</a></div></li>
 </ul></div>
 </div></section>
 <footer>

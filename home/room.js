@@ -1,7 +1,9 @@
 /* swbins 첫 화면의 방 — 스크롤하면 카메라가 물건마다 들른다. 밝게=낮, 어둡게=밤.
    3D 가 안 되거나 데이터 절약이면 html.flat 이 붙고 그림 한 장으로 대신한다(글·링크는 그대로). */
 import { T, scene, mat, put, box, cyl, ball, rbox, group, loader, tex, paint, flat } from './kit.js';
+import { skin, fuse, shadeBy, deep, wake, picks } from './look.js';
 
+const breath = () => new Promise(f => setTimeout(f));
 const root = document.documentElement, canvas = document.getElementById('stage');
 const flatPage = () => root.classList.add('flat');
 if (navigator.connection && navigator.connection.saveData) { flatPage(); throw new Error('데이터 절약 — 그림으로 대신함'); }
@@ -18,56 +20,103 @@ scene.background = new T.Color();
 const cam = new T.PerspectiveCamera(32, 1, .1, 80);
 
 /* ---------- 방 ---------- */
-const WOOD = '#8a5a3a', WOOD2 = '#6d452c', WALL = '#4d7068', CREAM = '#f0e2c4';
-for (let i = 0; i < 14; i++) box(8.2, .16, .43, ['#a06c45', '#97643f', '#a87449'][i * 7 % 3], 0, -.08, -2.85 + i * .44);
-box(8.4, 4.6, .16, WALL, 0, 2.2, -3.12);
-box(.16, 4.6, 6.2, '#456660', -4.16, 2.2, -.05);
-box(.16, 4.6, 6.2, '#456660', 4.16, 2.2, -.05);
-box(8.2, .2, .06, CREAM, 0, .1, -3.01); box(.06, .2, 6.1, CREAM, -4.05, .1, -.05); box(.06, .2, 6.1, CREAM, 4.05, .1, -.05);
+const WOOD = '#9a6540', WOOD2 = '#75492f', WALL = '#4d7068', SIDE = '#456660', CREAM = '#f0e2c4';
+const floor = group(0, 0, 0), walls = group(0, 0, 0);
+for (let i = 0; i < 14; i++) for (let j = -1; j < 3; j++) {          // 널마루 — 이음매가 엇갈리게
+  const off = (i * 5 % 7) / 7 * 2.73, a = Math.max(-4.1, -4.1 + j * 2.73 + off), b = Math.min(4.1, -4.1 + (j + 1) * 2.73 + off); if (b - a < .05) continue;
+  box(b - a - .012, .16, .428, ['#b07a50', '#a26a44', '#b98257', '#a87248'][(i * 7 + j * 3 + 8) % 4], (a + b) / 2, -.08, -2.85 + i * .44, floor);
+}
+box(8.2, .14, 6.16, '#5b3823', 0, -.09, .01);
+box(8.4, 4.6, .16, WALL, 0, 2.2, -3.12, walls);
+const left = box(.16, 4.6, 6.2, SIDE, -4.16, 2.2, -.05, walls); left.castShadow = false;
+box(.16, 4.6, 6.2, SIDE, 4.16, 2.2, -.05, walls);
+const trim = group(0, 0, 0);
+for (const [y, h, d] of [[.13, .26, .06], [.275, .03, .09], [4.42, .1, .1], [4.35, .05, .06]]) { box(8.2, h, d, CREAM, 0, y, -3.04 + d / 2, trim); box(d, h, 6.1, CREAM, d / 2 - 4.08, y, -.05, trim); for (const [z, l] of y > 1 ? [[-.05, 6.1]] : [[-2.2, 1.8], [1.7, 2.6]]) box(d, h, l, CREAM, 4.08 - d / 2, y, z, trim); }
+for (const o of trim.children) o.castShadow = false;
 
-/* 창문 + 밖에 내리는 눈 */
-const sky = (top, mid, low, disc, dx, dy, r, far, near, tree) => paint(512, 512, (g, w, h) => {
-  const s = g.createLinearGradient(0, 0, 0, h); s.addColorStop(0, top); s.addColorStop(.7, mid); s.addColorStop(1, low);
-  g.fillStyle = s; g.fillRect(0, 0, w, h);
-  g.fillStyle = disc; g.beginPath(); g.arc(dx, dy, r, 0, 7); g.fill();
-  g.fillStyle = far; g.beginPath(); g.moveTo(0, 400); g.quadraticCurveTo(140, 310, 290, 390); g.quadraticCurveTo(400, 330, 512, 385); g.lineTo(512, 512); g.lineTo(0, 512); g.fill();
-  g.fillStyle = tree; for (const [x, y, k] of [[60, 390, 1], [105, 380, .7], [430, 390, 1.1], [475, 400, .8]]) { g.beginPath(); g.moveTo(x, y - 90 * k); g.lineTo(x + 28 * k, y); g.lineTo(x - 28 * k, y); g.fill(); }
-});
-const night = sky('#16284f', '#4a6c9c', '#8ea9c6', '#fff3cf', 370, 120, 38, '#b9cbdd', '', '#24405a');
-const noon = sky('#7db9de', '#bfe0ee', '#eef6f5', '#fffbe6', 380, 110, 44, '#f4f8f8', '', '#4d7f6e');
+await breath();
+/* 창밖 — 하늘·먼 산·가까운 나무를 겹으로 그려, 카메라가 움직이면 깊이가 느껴진다 */
+const fir = (g, x, y, k, c, snow) => { for (let i = 0; i < 4; i++) { const w = (13 + i * 8) * k, t = y - (96 - i * 23) * k, b = t + 36 * k; g.fillStyle = c; g.beginPath(); g.moveTo(x, t); g.quadraticCurveTo(x + w * .35, t + 24 * k, x + w, b); g.quadraticCurveTo(x, b + 7 * k, x - w, b); g.quadraticCurveTo(x - w * .35, t + 24 * k, x, t); g.fill(); g.fillStyle = snow; g.beginPath(); g.moveTo(x, t); g.quadraticCurveTo(x - w * .3, t + 22 * k, x - w * .92, b - 2 * k); g.quadraticCurveTo(x - w * .3, t + 28 * k, x + w * .1, t + 16 * k); g.fill(); } };
+const ridge = (g, y, a, seed, top, low) => { const l = g.createLinearGradient(0, y - a, 0, y + a * 1.6); l.addColorStop(0, top); l.addColorStop(1, low); g.fillStyle = l; g.beginPath(); g.moveTo(0, 512); for (let x = 0; x <= 512; x += 8) g.lineTo(x, y - a * (.5 * Math.sin(x * .011 + seed) + .3 * Math.sin(x * .027 + seed * 2.3) + .16 * Math.sin(x * .061 + seed * 4))); g.lineTo(512, 512); g.fill(); };
+const view = (c) => [
+  paint(512, 512, (g, w, h) => {
+    const s = g.createLinearGradient(0, 0, 0, h * .8); c.sky.forEach((k, i) => s.addColorStop(i / (c.sky.length - 1), k)); g.fillStyle = s; g.fillRect(0, 0, w, h);
+    if (c.stars) for (let i = 0; i < 90; i++) { g.globalAlpha = .3 + i % 5 * .15; g.fillStyle = '#fff'; const q = 1 + i % 3 * .6; g.fillRect(14 + (i * 197) % (w - 30), 14 + (i * 83) % 236, q, q); } g.globalAlpha = 1;
+    const o = g.createRadialGradient(c.at[0], c.at[1], 6, c.at[0], c.at[1], 150); o.addColorStop(0, c.halo); o.addColorStop(1, c.halo.slice(0, 7) + '00'); g.fillStyle = o; g.fillRect(0, 0, w, h);
+    g.fillStyle = c.disc; g.beginPath(); g.arc(c.at[0], c.at[1], c.at[2], 0, 7); g.fill();
+  }),
+  paint(512, 512, (g) => { ridge(g, 318, 52, 1.4, c.far, c.haze); ridge(g, 362, 30, 4.1, c.mid, c.haze); for (let i = 0; i < 22; i++) fir(g, (i * 61) % 512, 388 + i % 4 * 5, .22 + i % 3 * .05, c.wood, c.snow); ridge(g, 398, 16, 2.6, c.snow, c.ground); }),
+  paint(512, 512, (g) => { ridge(g, 440, 18, .4, c.snow, c.ground); if (c.path) { g.fillStyle = c.path; g.beginPath(); g.moveTo(232, 512); g.quadraticCurveTo(300, 470, 262, 428); g.lineTo(276, 428); g.quadraticCurveTo(342, 470, 330, 512); g.fill(); } for (const [x, y, k] of c.trees) fir(g, x, y, k, c.wood, c.snow); }),
+];
+const TREES = [[56, 452, 1.35], [118, 446, .8], [432, 450, 1.1], [486, 458, 1.5], [366, 440, .55]];
+const night = view({ sky: ['#0d1a3c', '#24427a', '#6f8fc0'], stars: 1, at: [360, 128, 30], disc: '#fff6da', halo: '#cfe0ff90', far: '#5b7bab', mid: '#7d9ac2', haze: '#8fabd0', wood: '#1d3a4e', snow: '#c9d9ec', ground: '#7e9cc4', trees: TREES });
+await breath();
+const noon = view({ sky: ['#6fb2df', '#b4dcef', '#f3f4ea'], at: [372, 116, 34], disc: '#fffdf0', halo: '#fff4c8d0', far: '#a9c6d8', mid: '#c4d9e2', haze: '#e6f0f0', wood: '#4a7d6d', snow: '#fdfefe', ground: '#cfe2ea', trees: TREES });
 const win = group(-2.35, 2.55, -3.02);
-const pane = put(new T.PlaneGeometry(1.9, 1.9), flat(night), 0, 0, .01, win); pane.castShadow = false;
-for (const x of [-1, 0, 1]) box(x ? .12 : .06, 2.1, .12, CREAM, x, 0, .05, win);
-for (const y of [-1, 0, 1]) box(2.1, y ? .12 : .06, .12, CREAM, 0, y, .05, win);
-box(2.5, .1, .95, CREAM, 0, -1.08, .46, win);
+const pane = put(new T.PlaneGeometry(1.9, 1.9), deep(night, [9, 3.2, .9], 1.9, 1.9), 0, 0, .01, win); pane.castShadow = false;
+for (const x of [-1, 0, 1]) rbox(x ? .15 : .06, 2.14, .12, .01, CREAM, x, 0, .05, win);
+for (const y of [-1, 0, 1]) rbox(2.14, y ? .15 : .06, .12, .01, CREAM, 0, y, .05, win);
+rbox(2.6, .1, .95, .02, CREAM, 0, -1.08, .46, win); box(2.4, .12, .06, CREAM, 0, -1.19, .06, win);
+await breath();
+/* 커튼 */
+const LINEN = '#f3dcb0', rod = cyl(.026, .026, 3.1, mat('#e0b25a', .35, .7), 0, 1.3, .24, win); rod.rotation.z = Math.PI / 2; for (const x of [-1.57, 1.57]) ball(.06, mat('#e0b25a', .35, .7), x, 1.3, .24, win);
+const drapes = [-1, 1].map((d) => {
+  const g = new T.PlaneGeometry(.62, 2.3, 48, 14), a = g.attributes.position;
+  for (let i = 0; i < a.count; i++) { const x = a.getX(i), y = a.getY(i), low = .5 - y / 2.3, tie = Math.exp(-(((low - .62) / .17) ** 2)); a.setXYZ(i, x * (1 - tie * .5) + d * tie * .1, y, Math.sin((x / .62 + .5) * 34) * .036 * (1 - tie * .35) + low * .05); }
+  g.computeVertexNormals(); const m = put(g, LINEN, d * 1.24, .125, .24, win); const b = cyl(.17, .17, .07, '#c4623c', d * 1.34, -.15, .26, win); b.scale.z = .55; m.receiveShadow = false; return m;
+});
+const dot = paint(32, 32, (g) => { const o = g.createRadialGradient(16, 16, 1, 16, 16, 15); o.addColorStop(0, '#fff'); o.addColorStop(.5, '#ffffffc0'); o.addColorStop(1, '#ffffff00'); g.fillStyle = o; g.fillRect(0, 0, 32, 32); });
 const flakes = (n, w, h, d, size, p) => {
   const a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = (Math.random() - .5) * w; a[i * 3 + 1] = Math.random() * h; a[i * 3 + 2] = (Math.random() - .5) * d; }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(a, 3));
-  const o = new T.Points(g, new T.PointsMaterial({ color: '#fff', size, transparent: true, opacity: .9, depthWrite: false })); p.add(o); return o;
+  const o = new T.Points(g, new T.PointsMaterial({ color: '#fff', size, map: dot, transparent: true, opacity: .95, depthWrite: false })); p.add(o); return o;
 };
-const outside = flakes(90, 1.85, 1.85, .02, .035, win); outside.position.set(0, -.93, .035);
+const outside = flakes(130, 1.85, 1.85, .02, .05, win); outside.position.set(0, -.93, .035);
 
+await breath();
 /* 책상과 혼자 일하는 PC */
+const SHELL = picks(mat('#22302f', .42, .1), .7);
 const pc = group(.35, 0, -2.25);
 rbox(3, .12, 1.25, .04, WOOD, 0, 1.12, 0, pc);
 for (const x of [-1.35, 1.35]) for (const z of [-.5, .5]) box(.1, 1.08, .1, WOOD2, x, .54, z, pc);
-rbox(.8, .5, 1.0, .03, WOOD2, .95, .82, 0, pc); ball(.035, mat('#e0b25a', .35, .7), .95, .84, .52, pc);
-rbox(1.86, 1.12, .09, .05, '#22302f', -.1, 2.0, -.25, pc);
-box(.12, .32, .08, '#22302f', -.1, 1.33, -.28, pc); rbox(.6, .04, .36, .02, '#22302f', -.1, 1.2, -.25, pc);
+rbox(.8, .5, 1.0, .03, WOOD2, .95, .82, 0, pc); rbox(.68, .38, .03, .015, WOOD, .95, .82, .51, pc); ball(.035, mat('#e0b25a', .35, .7), .95, .84, .55, pc);
+rbox(1.86, 1.12, .09, .05, SHELL, -.1, 2.0, -.25, pc); ball(.009, '#7fd08a', .74, 1.475, -.2, pc);
+rbox(.14, .34, .06, .02, SHELL, -.1, 1.33, -.3, pc); cyl(.3, .32, .03, SHELL, -.1, 1.196, -.25, pc, 48).scale.z = .62;
 const shots = ['app-taskhand', 'app-dungilog', 'app-gongbang'].map(tex);
 const screen = put(new T.PlaneGeometry(1.74, .98), flat(shots[0]), -.1, 2.0, -.2, pc); screen.castShadow = false;
-rbox(1.05, .05, .34, .02, '#e8dcc2', -.15, 1.21, .32, pc);
-const keys = []; for (let r = 0; r < 3; r++) for (let c = 0; c < 11; c++) keys.push(box(.072, .035, .075, (r + c * 3) % 13 ? '#fbf4e4' : '#d9734a', -.6 + c * .09, 1.25, .23 + r * .095, pc));
-const mouse = ball(.085, '#fbf4e4', .62, 1.21, .34, pc); mouse.scale.set(.8, .5, 1.2);
+const mats = [rbox(1.9, .62, .012, .05, '#3f5a54', .06, 1.187, .3, pc)]; mats[0].rotation.x = -Math.PI / 2;                    // 책상 깔개
+rbox(1.05, .05, .34, .02, '#e8dcc2', -.15, 1.215, .32, pc);
+const keys = []; for (let r = 0; r < 3; r++) for (let c = 0; c < 11; c++) keys.push(rbox(.076, .078, .035, .012, (r + c * 3) % 13 ? '#fbf4e4' : '#d9734a', -.6 + c * .09, 1.255, .23 + r * .095, pc));
+const mouse = ball(.085, '#fbf4e4', .62, 1.21, .34, pc); mouse.scale.set(.8, .5, 1.2); for (const k of keys) k.rotation.x = -Math.PI / 2;
+const lead = put(new T.TubeGeometry(new T.CatmullRomCurve3([[.62, 1.2, .26], [.66, 1.2, .1], [.5, 1.2, -.06], [.3, 1.2, -.2]].map(p => new T.Vector3(...p))), 24, .009, 6), '#c9bda3', 0, 0, 0, pc);
 const lamp = group(1.2, 1.18, -.2, pc);
 cyl(.17, .19, .04, '#d9734a', 0, .02, 0, lamp); cyl(.022, .022, .72, mat('#e0b25a', .35, .7), 0, .38, 0, lamp);
 const shade = put(new T.CylinderGeometry(.15, .3, .32, 40, 1, true), new T.MeshStandardMaterial({ color: '#ffcf8a', emissive: '#ff9d45', emissiveIntensity: .75, side: T.DoubleSide }), 0, .84, 0, lamp); shade.castShadow = false;
-cyl(.09, .075, .19, '#5f8f8a', -1.25, 1.28, .25, pc);
+const GLAZE = picks(mat('#5f8f8a', .28, 0), .8), CHINA = picks(mat('#f0e2c4', .32, 0), .55);
+const vase = (pts, m, x, y, z, p, n = 40) => put(new T.LatheGeometry(pts.map(([a, b]) => new T.Vector2(a, b)), n), m, x, y, z, p);
+const mug = group(-1.22, 1.18, .28, pc); vase([[0, 0], [.078, 0], [.088, .02], [.092, .2], [.084, .205], [.078, .19], [.074, .16], [0, .16]], GLAZE, 0, 0, 0, mug); cyl(.077, .077, .006, '#5a3420', 0, .165, 0, mug);
+const mh = put(new T.TorusGeometry(.055, .014, 10, 24, Math.PI), GLAZE, -.086, .105, 0, mug); mh.rotation.z = Math.PI / 2;
+const note = [rbox(.34, .46, .02, .01, '#fbf4e4', -1.18, 1.19, -.2, pc), rbox(.3, .42, .035, .01, '#a4463a', -1.2, 1.215, -.21, pc)]; note.forEach((o, i) => { o.rotation.set(-Math.PI / 2, 0, .25 - i * .12); });
+const pen = cyl(.011, .011, .32, '#e0a94a', -1.14, 1.245, -.18, pc, 8); pen.rotation.set(Math.PI / 2, 0, -.7);
 
+await breath();
 /* 선반의 책 */
 box(2.3, .07, .34, WOOD, .45, 3.35, -2.86);
-[['#d9734a', .52], ['#f0e2c4', .44], ['#6b8f7d', .48], ['#e0a94a', .4], ['#476a86', .5], ['#a4463a', .46], ['#f0e2c4', .38], ['#6b8f7d', .5]].forEach(([c, h], i) => box(.12 + i % 3 * .02, h, .26, c, -.5 + i * .155, 3.39 + h / 2, -2.86));
-cyl(.12, .09, .18, '#d9734a', 1.3, 3.48, -2.86); for (let i = 0; i < 7; i++) { const l = ball(.09, '#6f9a5f', 1.3 + Math.sin(i * 2.4) * .1, 3.66 + i % 3 * .06, -2.86 + Math.cos(i * 2.4) * .08); l.scale.set(.7, 1.3, .5); }
+const book = (c, w, h, x, y, z, tilt = 0, p = scene) => { const g = group(x, y, z, p); g.rotation.z = tilt; const cover = rbox(w, h, .28, .025, c, 0, h / 2, 0, g); box(w - .03, h - .03, .27, '#efe4cc', 0, h / 2 + .004, -.012, g); for (const k of [.16, .82]) box(w + .004, .018, .02, '#ecd9a8', 0, h * k, .134, g); return cover; };
+const spines = [['#d9734a', .52, .12], ['#f0e2c4', .44, .1], ['#6b8f7d', .48, .15], ['#e0a94a', .4, .11], ['#476a86', .5, .13], ['#a4463a', .46, .1], ['#f0e2c4', .38, .12], ['#6b8f7d', .5, .14]]; let bx = -.56;
+spines.forEach(([c, h, w], i) => { bx += w / 2 + .006; book(c, w, h, bx + (i === 7 ? .1 : 0), 3.385, -2.84, i === 7 ? .2 : 0); bx += w / 2; });
+for (const x of [-.45, 1.35]) { box(.05, .22, .26, WOOD2, x, 3.21, -2.9); }
+const leafy = (x, y, z, k, n, len, wide, c, p = scene) => {           // 휘어진 잎 화분
+  const g = group(x, y, z, p); vase([[0, 0], [.15 * k, 0], [.2 * k, .3 * k], [.215 * k, .3 * k], [.215 * k, .36 * k], [.185 * k, .36 * k], [.18 * k, .3 * k], [0, .3 * k]], '#d0734c', 0, 0, 0, g); cyl(.18 * k, .18 * k, .01, '#4a3222', 0, .315 * k, 0, g);
+  for (let i = 0; i < n; i++) {
+    const q = new T.PlaneGeometry(wide, len, 4, 12), a = q.attributes.position, up = .55 + (i * 37 % 10) / 14;
+    for (let j = 0; j < a.count; j++) { const u = a.getY(j) / len + .5, w = Math.sin(Math.PI * Math.min(1, u * .94 + .06)) ** .7, x0 = a.getX(j); a.setXYZ(j, x0 * w, Math.sin(u * 1.5) * len * up * .8 - u * u * len * .28, u * len * (1.15 - up * .55) + Math.abs(x0) * w * .35); }
+    q.computeVertexNormals(); const m = put(q, leafM[c][i % 2], 0, .3 * k, 0, g); m.rotation.y = i * 2.4;
+  } return g;
+};
+const leafM = { a: ['#5f9a5c', '#4b8453'], b: ['#7fae6a', '#6a9c5e'] }; for (const l of Object.values(leafM)) l.forEach((c, i) => { l[i] = new T.MeshStandardMaterial({ color: c, roughness: .6, side: T.DoubleSide }); });
+leafy(1.3, 3.385, -2.84, .5, 11, .34, .1, 'b');
+const palm = leafy(-3.42, 0, -1.55, 1.25, 17, 1.15, .27, 'a');
 
 /* 사진관: 카메라와 벽 사진 */
 const photo = group(2.9, 0, -1.9);
@@ -77,12 +126,13 @@ const camera = group(0, 1.68, 0, photo); camera.rotation.y = -.45;
 rbox(.62, .56, .32, .04, WOOD, 0, 0, -.14, camera);
 for (let i = 0; i < 5; i++) box(.48 - i * .02, .44 - i * .02, .035, i % 2 ? '#a4463a' : '#8a352c', 0, 0, .05 + i * .045, camera);
 box(.44, .42, .05, WOOD, 0, 0, .29, camera);
-const brass = mat('#e0b25a', .3, .8);
+const brass = picks(mat('#e0b25a', .3, .8), 1);
 for (const [r, h, z] of [[.15, .16, .38], [.17, .04, .47]]) cyl(r, r, h, brass, 0, 0, z, camera).rotation.x = Math.PI / 2;
-const lens = ball(.125, new T.MeshStandardMaterial({ color: '#17334a', roughness: .08, metalness: .5 }), 0, 0, .46, camera); lens.scale.z = .35;
+const lens = ball(.125, picks(new T.MeshStandardMaterial({ color: '#17334a', roughness: .08, metalness: .5 }), 1.4), 0, 0, .46, camera); lens.scale.z = .35;
 const pic = (u, x, y, w, h, r) => { const g = group(x, y, -3.0); g.rotation.z = r; box(w + .14, h + .24, .03, '#fbf4e4', 0, -.04, 0, g); const m = put(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ map: tex(u), roughness: .7 }), 0, .02, .02, g); m.castShadow = false; ball(.03, '#d9734a', 0, h / 2 + .11, .03, g); return g; };
 const pics = [pic('pic-hangyeoul', 2.75, 3.25, 1.3, .73, -.03), pic('pic-face', 3.55, 2.35, .5, .5, .07), pic('pic-nunmaeul', 2.2, 2.35, .72, .41, .05)];
 
+await breath();
 /* 창턱의 스노볼 */
 const globe = group(-2.35, 1.52, -2.62);
 cyl(.33, .38, .16, WOOD2, 0, .08, 0, globe); cyl(.3, .3, .03, brass, 0, .17, 0, globe);
@@ -94,30 +144,27 @@ for (const [x, z, c, k] of [[-.12, .04, '#a4463a', 1], [.11, -.03, '#e0a94a', .8
 }
 for (const [x, z] of [[-.02, -.12], [.2, .1], [-.22, -.05]]) put(new T.ConeGeometry(.055, .2, 8), '#3f7360', x, .13, z, inside);
 const gsnow = flakes(110, .44, .46, .44, .016, inside); gsnow.position.y = .03;
-const glass = ball(.4, new T.MeshPhysicalMaterial({ color: '#dff0ff', roughness: .03, transparent: true, opacity: .17, clearcoat: 1, depthWrite: false }), 0, .47, 0, globe); glass.castShadow = false;
+const glass = ball(.4, picks(new T.MeshPhysicalMaterial({ color: '#dff0ff', roughness: .03, transparent: true, opacity: .2, clearcoat: 1, depthWrite: false }), 1.6), 0, .47, 0, globe); glass.castShadow = false;
 inside.position.y = .25;
+const edge = ball(.402, new T.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, vertexShader: 'varying vec3 n,v;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}', fragmentShader: 'varying vec3 n,v;void main(){float f=1.-abs(dot(normalize(n),normalize(v)));float s=smoothstep(.93,.985,dot(normalize(n),normalize(vec3(-.55,.6,.6))));gl_FragColor=vec4(1.,1.,1.,pow(f,3.2)*.75+s*.7);}' }), 0, .47, 0, globe); edge.castShadow = edge.receiveShadow = false;
 
+await breath();
 /* 다른 세계로 가는 문 */
 const door = group(4.05, 0, -.45); door.rotation.y = -Math.PI / 2;
-const world = paint(256, 512, (g, w, h) => {
-  const s = g.createLinearGradient(0, 0, 0, h); s.addColorStop(0, '#2b1c5c'); s.addColorStop(.45, '#c2508a'); s.addColorStop(.72, '#ffb067'); s.addColorStop(1, '#ffe3a1'); g.fillStyle = s; g.fillRect(0, 0, w, h);
-  g.fillStyle = '#fff'; for (let i = 0; i < 60; i++) g.fillRect((i * 97) % w, (i * 61) % 190, 2, 2);
-  g.fillStyle = '#ffe9b8'; g.beginPath(); g.arc(150, 330, 44, 0, 7); g.fill();
-  g.fillStyle = '#5b2a63'; g.beginPath(); g.moveTo(0, 390); g.lineTo(80, 330); g.lineTo(150, 392); g.lineTo(215, 345); g.lineTo(256, 385); g.lineTo(256, 512); g.lineTo(0, 512); g.fill();
-  g.fillStyle = '#ffd98f'; g.beginPath(); g.moveTo(110, 512); g.lineTo(140, 400); g.lineTo(150, 400); g.lineTo(210, 512); g.fill();
-});
-const portal = put(new T.PlaneGeometry(1.3, 2.7), flat(world), 0, 1.35, .02, door); portal.castShadow = false;
-for (const x of [-.72, .72]) box(.16, 2.86, .2, CREAM, x, 1.43, .06, door);
-box(1.6, .16, .2, CREAM, 0, 2.82, .06, door);
+const dusk = view({ sky: ['#1e1450', '#8f3f8d', '#f08a62', '#ffd89a'], stars: 1, at: [300, 250, 34], disc: '#fff0c4', halo: '#ffd98ff0', far: '#8a4a86', mid: '#6e3a78', haze: '#f0a070', wood: '#331a4c', snow: '#a05a8a', ground: '#4e2a66', path: '#ffd98f', trees: [[196, 456, .9], [170, 470, 1.3], [350, 452, .8], [382, 472, 1.25]] });
+const portal = put(new T.PlaneGeometry(1.3, 2.7), deep(dusk, [2.6, 1.3, .45], 1.3, 2.7), 0, 1.35, .02, door); portal.castShadow = false;
+for (const x of [-.74, .74]) { box(.2, 2.86, .2, CREAM, x, 1.43, .06, door); box(.08, 2.86, .05, CREAM, x, 1.43, .18, door); }
+box(1.68, .2, .2, CREAM, 0, 2.86, .06, door); box(1.84, .07, .3, CREAM, 0, 2.98, .1, door);
 const leaf = group(-.64, 0, .1, door); const lf = rbox(1.28, 2.68, .08, .01, '#d9734a', .64, 1.35, 0, leaf);
-for (const y of [.75, 1.95]) rbox(.86, .85, .03, .02, '#c4623c', .64, y, .045, leaf);
+for (const y of [.75, 1.95]) for (const k of [1, -1]) { rbox(.9, .9, .02, .02, '#b95533', .64, y, .042 * k, leaf); rbox(.74, .74, .035, .03, '#e08458', .64, y, .05 * k, leaf); }
 ball(.06, brass, 1.14, 1.3, .1, leaf);
 
 /* 찻상, 카드, 고양이 */
-const rug = cyl(1.65, 1.65, .03, '#a4463a', -1.7, .02, .75, scene, 64); cyl(1.45, 1.45, .035, '#e8d3ab', -1.7, .022, .75, scene, 64); cyl(1.32, 1.32, .04, '#b5533f', -1.7, .024, .75, scene, 64);
-rug.castShadow = false;
+await breath();
+const rug = group(-1.7, 0, .75), rings = [[1.65, .03, '#a4463a'], [1.47, .034, '#ecd9b2'], [1.33, .038, '#b9553f'], [.95, .042, '#ecd9b2'], [.9, .046, '#a4463a']].map(([a, h, c]) => { const m = cyl(a, a, h, c, 0, h / 2 + .002, 0, rug, 72); m.castShadow = false; return m; });
+const tuft = new T.InstancedMesh(new T.BoxGeometry(.09, .012, .02), mat('#ecd9b2'), 130), M4 = new T.Matrix4(); for (let i = 0; i < 130; i++) { const a = i / 130 * Math.PI * 2; tuft.setMatrixAt(i, M4.makeRotationY(-a + (i * 7 % 5 - 2) * .06).setPosition(Math.cos(a) * 1.68, .012, Math.sin(a) * 1.68)); } tuft.receiveShadow = true; rug.add(tuft);
 const tea = group(-1.8, 0, .7);
-cyl(.82, .82, .08, WOOD, 0, .52, 0, tea, 56); for (let i = 0; i < 4; i++) cyl(.045, .035, .5, WOOD2, Math.cos(i * 1.57 + .8) * .55, .25, Math.sin(i * 1.57 + .8) * .55, tea, 12);
+const board = vase([[0, 0], [.76, 0], [.815, .02], [.83, .045], [.815, .07], [.79, .08], [0, .08]], WOOD, 0, .48, 0, tea, 72); cyl(.6, .6, .05, WOOD2, 0, .455, 0, tea, 48); for (let i = 0; i < 4; i++) cyl(.045, .035, .5, WOOD2, Math.cos(i * 1.57 + .8) * .55, .25, Math.sin(i * 1.57 + .8) * .55, tea, 12);
 const cardBack = tex('card-back');
 const cards = ['sun', 'star', 'moon'].map((n, i) => {
   const c = group(-.3 + i * .33, .575, .2 - Math.abs(i - 1) * .05, tea); c.rotation.y = (1 - i) * .2;
@@ -127,41 +174,90 @@ const cards = ['sun', 'star', 'moon'].map((n, i) => {
   const b = put(g, new T.MeshStandardMaterial({ map: tex(`card-${n}`), roughness: .6 }), 0, -.006, 0, spin); b.rotation.set(Math.PI / 2, 0, Math.PI);
   a.castShadow = b.castShadow = false; c.userData = { spin, open: i === 1 ? 1 : 0, now: i === 1 ? 1 : 0 }; return c;
 });
-cyl(.13, .09, .15, '#f0e2c4', .48, .64, -.25, tea); cyl(.115, .115, .01, '#7a4524', .48, .713, -.25, tea); cyl(.2, .17, .02, '#f0e2c4', .48, .57, -.25, tea);
-const pot = ball(.19, '#5f8f8a', -.35, .71, -.36, tea); pot.scale.y = .8; ball(.035, '#5f8f8a', -.35, .88, -.36, tea);
-const sp = cyl(.025, .045, .2, '#5f8f8a', -.13, .74, -.36, tea); sp.rotation.z = -.9;
+const cup = group(.48, .56, -.25, tea); vase([[0, 0], [.08, 0], [.19, .018], [.2, .028], [.09, .02], [0, .02]], CHINA, 0, 0, 0, cup); vase([[0, .02], [.06, .02], [.068, .035], [.115, .08], [.135, .155], [.128, .157], [.108, .09], [0, .05]], CHINA, 0, 0, 0, cup); cyl(.12, .12, .008, picks(mat('#8a4a22', .2, 0), .6), 0, .13, 0, cup);
+const ch = put(new T.TorusGeometry(.045, .011, 10, 24, Math.PI * 1.1), CHINA, .13, .095, 0, cup); ch.rotation.z = -Math.PI / 2;
+const pot = group(-.35, .56, -.36, tea); vase([[0, 0], [.1, 0], [.17, .05], [.205, .13], [.19, .21], [.13, .265], [.09, .275], [0, .275]], GLAZE, 0, 0, 0, pot); vase([[.105, .268], [.1, .29], [.05, .312], [.02, .315], [.03, .335], [.028, .36], [0, .368]], GLAZE, 0, 0, 0, pot);
+const spout = put(new T.TubeGeometry(new T.CatmullRomCurve3([[.15, .09, 0], [.25, .13, 0], [.28, .2, 0], [.33, .245, 0]].map(p => new T.Vector3(...p))), 20, .027, 12), GLAZE, 0, 0, 0, pot); const ph = put(new T.TorusGeometry(.085, .017, 10, 28, Math.PI * 1.15), GLAZE, -.18, .15, 0, pot); ph.rotation.z = Math.PI * .45;
+/* 바닥에 쌓은 책 */
+const pile = group(.62, 0, .55); [['#476a86', .62, .09], ['#e0a94a', .54, .07], ['#a4463a', .48, .1]].reduce((y, [c, w, h], i) => { const g = group(0, y, 0, pile); g.rotation.y = .3 - i * .34; rbox(w, h, .44, .015, c, 0, h / 2, 0, g); box(w - .02, h - .03, .43, '#efe4cc', .015, h / 2, .012, g); return y + h; }, 0);
+await breath();
 const cat = group(-.35, .04, 1.25); cat.rotation.y = .35;
-const cush = cyl(.6, .64, .16, '#e0a94a', 0, .08, 0, cat, 48);
-const FUR = '#3a3634', body = ball(.38, FUR, 0, .34, 0, cat); body.scale.set(1.15, .62, .88);
-const head = group(.32, .36, .2, cat); ball(.2, FUR, 0, 0, 0, head).scale.set(1, .85, .92);
-for (const x of [-.11, .11]) { const e = put(new T.ConeGeometry(.07, .13, 4), FUR, x, .17, 0, head); e.rotation.y = .785; }
-for (const x of [-.075, .075]) { const e = put(new T.TorusGeometry(.03, .007, 6, 12, Math.PI), '#f0e2c4', x, .0, .183, head); e.rotation.z = Math.PI; }
-ball(.022, '#d98a7a', 0, -.045, .19, head);
-const tail = put(new T.TorusGeometry(.4, .055, 12, 32, 2.6), FUR, 0, .22, .02, cat); tail.rotation.set(Math.PI / 2, 0, .5); tail.scale.set(1.1, .9, 1);
+const cush = vase([[0, .02], [.5, 0], [.62, .05], [.66, .12], [.62, .19], [.52, .215], [.42, .17], [0, .14]], '#e0a94a', 0, 0, 0, cat, 56);
+const FUR = '#4a4340', body = ball(.38, FUR, 0, .33, 0, cat); body.scale.set(1.16, .62, .9);
+const hip = ball(.24, FUR, -.22, .33, .1, cat); hip.scale.set(1, .8, .95); const chest = ball(.2, FUR, .24, .27, .12, cat); chest.scale.set(1.1, .75, 1);
+const head = group(.33, .36, .22, cat); const skull = ball(.195, FUR, 0, 0, 0, head); skull.scale.set(1.06, .86, .92);
+const furs = [body, hip, chest, skull];
+for (const x of [-.05, .05]) { const c = ball(.058, '#6a605a', x, -.055, .158, head); c.scale.set(1, .78, .7); furs.push(c); }
+for (const x of [-1, 1]) { const e = put(new T.ConeGeometry(.075, .15, 20), FUR, x * .115, .165, -.01, head); e.scale.z = .5; e.rotation.z = -x * .22; furs.push(e); const n = put(new T.ConeGeometry(.045, .1, 16), '#c98a7c', x * .113, .158, .018, head); n.scale.z = .4; n.rotation.z = -x * .22; }
+for (const x of [-.082, .082]) { const e = put(new T.TorusGeometry(.034, .0075, 8, 16, Math.PI), '#f0e2c4', x, .012, .168, head); e.rotation.set(-.08, x * 2, Math.PI); e.castShadow = false; }
+const nose = ball(.02, '#d98a7a', 0, -.028, .196, head); nose.scale.set(1.2, .8, .8);
+for (const x of [-1, 1]) for (const k of [0, 1, 2]) { const w = cyl(.0018, .0018, .2, '#cfc6b8', x * .16, -.05 - k * .018, .165, head, 4); w.rotation.set(0, x * .5, Math.PI / 2 + x * (k - 1) * .16); w.castShadow = false; }
+for (const [x, z] of [[.42, .36], [.27, .41]]) { const f = ball(.07, FUR, x, .215, z, cat); f.scale.set(1, .6, 1.35); furs.push(f); }
+const tail = put(new T.TubeGeometry(new T.CatmullRomCurve3([[-.38, .22, -.1], [-.44, .2, .2], [-.24, .2, .42], [.02, .2, .46], [.17, .215, .44]].map(p => new T.Vector3(...p))), 40, .058, 14), FUR, 0, 0, 0, cat); furs.push(tail); furs.push(ball(.058, FUR, .17, .215, .44, cat));
 
+await breath();
+/* 벽시계(진짜 시각)·전구 줄·김·먼지·햇살 */
+const clock = group(-4.05, 3.05, -.35); clock.rotation.y = Math.PI / 2; const rim = cyl(.4, .4, .07, WOOD2, 0, 0, .03, clock, 48); rim.rotation.x = Math.PI / 2;
+const dial = put(new T.CircleGeometry(.35, 48), new T.MeshStandardMaterial({ roughness: .7, map: paint(256, 256, (g) => { g.fillStyle = '#fbf4e4'; g.fillRect(0, 0, 256, 256); g.translate(128, 128); g.fillStyle = '#4a3a30'; for (let i = 0; i < 12; i++) { g.fillRect(-(i % 3 ? 2 : 4), -116, i % 3 ? 4 : 8, i % 3 ? 14 : 24); g.rotate(Math.PI / 6); } }) }), 0, 0, .07, clock); dial.castShadow = false;
+const hands = [[.17, .03], [.27, .02]].map(([l, w], i) => { const g = group(0, 0, .078 + i * .006, clock); box(w, l, .008, '#3a2c26', 0, l / 2 - .02, 0, g).castShadow = false; return g; }); ball(.025, '#a4463a', 0, 0, .09, clock);
+const wind = () => { const d = new Date(), m = d.getMinutes() + d.getSeconds() / 60; hands[0].rotation.z = -(d.getHours() % 12 + m / 60) * Math.PI / 6; hands[1].rotation.z = -m * Math.PI / 30; }; wind();
+const wire = []; for (let i = 0; i <= 60; i++) { const u = i / 60, k = u * 4 % 1; wire.push(new T.Vector3(-4 + u * 8, 4.3 - .3 * (1 - (2 * k - 1) ** 2), -2.93)); }
+put(new T.TubeGeometry(new T.CatmullRomCurve3(wire), 120, .008, 5), '#3f4a42', 0, 0, 0).castShadow = false;
+const bulbM = new T.MeshStandardMaterial({ color: '#ffe2a8', emissive: '#ffb347', emissiveIntensity: 2.4, roughness: .4 }), bulbs = new T.InstancedMesh(new T.SphereGeometry(.042, 12, 10), bulbM, 20); for (let i = 0; i < 20; i++) { const p = wire[1 + i * 3]; bulbs.setMatrixAt(i, M4.makeScale(1, 1.25, 1).setPosition(p.x, p.y - .055, p.z)); } scene.add(bulbs);
+const haloT = paint(64, 64, (g) => { const o = g.createRadialGradient(32, 32, 1, 32, 32, 31); o.addColorStop(0, '#ffcf80'); o.addColorStop(.25, '#ffb04a70'); o.addColorStop(1, '#ff9a3000'); g.fillStyle = o; g.fillRect(0, 0, 64, 64); });
+const halos = new T.Points(new T.BufferGeometry().setFromPoints(Array.from({ length: 20 }, (_, i) => wire[1 + i * 3].clone().add(new T.Vector3(0, -.05, .06)))), new T.PointsMaterial({ map: haloT, size: .5, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false })); scene.add(halos);
+const puff = paint(64, 128, (g) => { for (let i = 0; i < 26; i++) { const y = 118 - i * 4.2, x = 32 + Math.sin(i * .42) * 9, r = 6 + i * .5, o = g.createRadialGradient(x, y, 0, x, y, r); const a = Math.round(46 * Math.sin(Math.PI * (i + 1) / 27)).toString(16).padStart(2, '0'); o.addColorStop(0, '#ffffff' + a); o.addColorStop(1, '#ffffff00'); g.fillStyle = o; g.fillRect(0, 0, 64, 128); } });
+await breath();
+const steam = [[mug, .21, 0], [cup, .15, 1], [cup, .15, 2.1]].map(([p, y, o]) => { const m = put(new T.PlaneGeometry(.2, .4), new T.MeshBasicMaterial({ map: puff, transparent: true, depthWrite: false, toneMapped: false }), 0, y + .2, 0, p); m.castShadow = m.receiveShadow = false; m.userData = { y: y + .16, o }; return m; });
+const beamT = paint(256, 256, (g) => { g.filter = 'blur(7px)'; g.fillStyle = '#fff'; for (const x of [0, 1]) for (const y of [0, 1]) g.fillRect(20 + x * 112, 20 + y * 112, 104, 104); });
+const quad = (pts, map, o) => { const g = new T.PlaneGeometry(1, 1); pts.forEach((p, i) => g.attributes.position.setXYZ(i, ...p)); g.computeBoundingSphere(); const m = new T.Mesh(g, new T.MeshBasicMaterial({ map, transparent: true, opacity: o, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, toneMapped: false })); scene.add(m); return m; };
+const patch = quad([[-2.05, .052, .95], [-.15, .052, .95], [-2.7, .052, -1.15], [-.8, .052, -1.15]], beamT, .3);          // 바닥에 떨어진 창문 모양 빛
+const fade = paint(64, 128, (g) => { const l = g.createLinearGradient(0, 0, 0, 128); l.addColorStop(0, '#ffffff'); l.addColorStop(1, '#ffffff00'); g.fillStyle = l; g.fillRect(6, 0, 52, 128); });
+const shafts = [-.52, .52].map((x) => quad([[-2.35 + x - .42, 3.4, -2.93], [-2.35 + x + .42, 3.4, -2.93], [-1.2 + x - .42, .06, .3], [-1.2 + x + .42, .06, .3]], fade, .1));
+const motes = flakes(46, 2.6, 2.6, 2.2, .022, scene); motes.position.set(-1.8, .5, -1.3); motes.material.color.set('#fff2cf'); motes.material.blending = T.AdditiveBlending;
+
+await breath();
+/* 질감과 그늘 */
+for (const o of floor.children) skin(o, 'wood', 1.5);
+for (const o of walls.children) skin(o, 'wall', 1.6);
+await breath();
+skin(board, 'wood', 1.2); skin(cush, 'cloth', .5); for (const o of drapes) skin(o, 'cloth', .7); for (const o of rings) skin(o, 'cloth', .85); await breath(); for (const o of furs) { skin(o, 'fur', .42); if (o.geometry.attributes.position.count > 3000) await breath(); } for (const o of mats) skin(o, 'cloth', .4);
+scene.traverse((o) => { if (o.isMesh && !o.userData.kind && (o.material === mat(WOOD) || o.material === mat(WOOD2))) skin(o, 'wood', 1.1); });
+await breath(); scene.updateMatrixWorld(true);
+shadeBy('floor', [...floor.children, ...rings], 0, 2, -4.1, 4.1, -3.05, 3.05);
+await breath(); fuse(floor);
+shadeBy('back', [walls.children[0]], 0, 1, -4.1, 4.1, 0, 4.5);
+shadeBy('left', [walls.children[1]], 2, 1, -3.05, 3.05, 0, 4.5);
+shadeBy('desk', [pc.children[0], ...mats], 0, 2, -1.15, 1.85, -2.875, -1.625);
+shadeBy('table', [board], 0, 2, -2.63, -.97, -.13, 1.53);
+
+await breath();
 /* ---------- 빛 — 낮과 밤 ---------- */
 const hemi = new T.HemisphereLight(); scene.add(hemi);
-const key = new T.DirectionalLight(); key.position.set(-3.5, 8, 7); key.castShadow = true;
+const key = new T.DirectionalLight(); key.position.set(-5.2, 8, 4.6); key.castShadow = true;
 key.shadow.mapSize.set(innerWidth <= 760 ? 1024 : 2048, innerWidth <= 760 ? 1024 : 2048); key.shadow.radius = 5; key.shadow.bias = -.0004; key.shadow.normalBias = .02; key.shadow.autoUpdate = false;
 Object.assign(key.shadow.camera, { left: -6, right: 6, top: 6, bottom: -4, far: 24 }); scene.add(key);
 const light = (c, d, x, y, z) => { const l = new T.PointLight(c, 0, d, 2); l.position.set(x, y, z); scene.add(l); return l; };
-const lampL = light('#ff9d45', 6, 1.55, 2.1, -2.1), glow = light('#8fd0d8', 4, .25, 2, -1.5), moon = light('#7fa8e0', 5, -2.3, 2.7, -2.2), beyond = light('#ff8a5c', 5, 3.5, 1.4, -.45);
+const lampL = light('#ff9d45', 6, 1.55, 2.1, -2.1), glow = light('#8fd0d8', 4, .25, 2, -1.5), moon = light('#7fa8e0', 5, -2.3, 2.7, -2.0), beyond = light('#ff8a5c', 5, 3.5, 1.4, -.45);
 let door1 = 1, dirty = true;
 function daylight() {
   const dark = root.getAttribute('data-theme') === 'dark';
   scene.background.set(getComputedStyle(root).getPropertyValue('--bg').trim());
-  hemi.color.set(dark ? '#b9d3e6' : '#ffffff'); hemi.groundColor.set(dark ? '#5b3a26' : '#c9a27c'); hemi.intensity = dark ? 1.15 : 2.1;
-  key.color.set(dark ? '#ffe2b8' : '#fff6e6'); key.intensity = dark ? 1.9 : 3.1;
+  hemi.color.set(dark ? '#b9d3e6' : '#ffffff'); hemi.groundColor.set(dark ? '#5b3a26' : '#c9a27c'); hemi.intensity = dark ? 1.3 : 2.35;
+  key.color.set(dark ? '#ffe2b8' : '#fff6e6'); key.intensity = dark ? 1.35 : 3.0;
   lampL.intensity = dark ? 9 : 0; glow.intensity = dark ? 2.2 : 0; moon.intensity = dark ? 5 : 0; door1 = dark ? 1 : .45;
-  mat(WALL).color.set(dark ? WALL : '#b4cbb9'); mat('#456660').color.set(dark ? '#456660' : '#9fbaa8');
-  shade.material.emissiveIntensity = dark ? .75 : .08; pane.material.map = dark ? night : noon;
+  walls.children.forEach((o, i) => o.material.color.set(dark ? (i ? SIDE : WALL) : (i ? '#a9c4b1' : '#bcd3c0')));
+  bulbM.emissiveIntensity = dark ? 2.4 : .15; halos.visible = dark; patch.material.color.set(dark ? '#6f95d8' : '#ffe2a0'); patch.material.opacity = dark ? .16 : .34; shafts.forEach(m => { m.material.color.set(dark ? '#7fa4e0' : '#fff0c8'); m.material.opacity = dark ? .07 : .13; });
+  motes.material.opacity = dark ? .25 : .7; steam.forEach(m => { m.material.color.set(dark ? '#cfd8dc' : '#ffffff'); }); shade.material.color.set(dark ? '#8a5a2a' : '#ffcf8a');
+  shade.material.emissiveIntensity = dark ? .75 : .08; pane.material.set(dark ? night : noon);
   renderer.toneMappingExposure = dark ? 1.15 : 1.0; dirty = true;
 }
 daylight(); new MutationObserver(daylight).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
+await breath();
 /* ---------- 카메라가 들르는 곳: 볼 점, 바라보는 쪽, 담을 반폭·반높이 ---------- */
 const stops = [
-  [[0, 1.75, -.9], [.12, .42, 1], 4.7, 3.0],
+  [[0, 1.85, -.9], [.1, .42, 1], 5.3, 3.05],
   [[.3, 1.75, -2.3], [-.1, .16, 1], 1.5, 1.05],
   [[2.75, 2.2, -2.3], [-.3, .08, 1], 1.35, 1.75],
   [[-2.35, 1.95, -2.65], [.22, .16, 1], .72, .72],
@@ -174,16 +270,27 @@ function size() {
   renderer.setPixelRatio(Math.min(devicePixelRatio, phone ? 1.5 : 1.75, cap)); renderer.setSize(W, H, false);
   cam.aspect = W / H;
   const v = Math.tan(cam.fov * Math.PI / 360);
-  for (const s of stops) s.pos = s.t.clone().addScaledVector(s.d, Math.max(s.h / (v * (phone ? .5 : .88)), s.w / (v * cam.aspect * (phone ? .96 : .58))));
-  phone ? cam.setViewOffset(W, H, 0, H * .23, W, H) : cam.setViewOffset(W, H, -W * .2, 0, W, H);
+  for (const s of stops) s.pos = s.t.clone().addScaledVector(s.d, Math.max(s.h / (v * (phone ? .5 : .88)), s.w / (v * cam.aspect * (phone ? (s === stops[0] ? 1.04 : .96) : .58))));
+  phone ? cam.setViewOffset(W, H, 0, H * .23, W, H) : cam.setViewOffset(W, H, -W * .225, 0, W, H);
 }
-addEventListener('resize', size); size();
+const scrim = document.querySelector('.scrim'), h1 = document.querySelector('h1'); let clear = false;
+const room = () => {                                                         // 방 왼쪽 끝이 제목 오른쪽보다 오른쪽이면 막이 필요 없다
+  if (phone) { clear = true; return; } cam.position.copy(stops[0].pos); cam.lookAt(stops[0].t); cam.updateMatrixWorld();
+  const x = Math.min(...[[-4.24, 0, 3.05], [-4.24, 4.5, 3.05]].map(p => (new T.Vector3(...p).project(cam).x + 1) / 2 * W)); clear = x > h1.getBoundingClientRect().right - 6;
+};
+addEventListener('resize', () => { size(); room(); }); size(); room(); document.fonts?.ready.then(() => { room(); dirty = true; });
+const txts = [...document.querySelectorAll('main .txt')];
+const veil = (c) => {
+  scrim.style.opacity = clear ? Math.min(1, Math.max(0, (c - .15) / .5)) : 1;
+  for (const e of txts) { const y = -e.getBoundingClientRect().top; e.style.opacity = y <= 0 ? 1 : Math.max(0, 1 - Math.max(0, y - H * .03) / (H * (phone ? .13 : .26))); }
+};
 const secs = [...document.querySelectorAll('main .stop')];
 const progress = () => {
   const y = scrollY, u = secs[1].offsetTop - secs[0].offsetTop, p = Math.min(y / u, stops.length - 1), i = Math.floor(p), f = p - i;
   const k = Math.min(1, Math.max(0, (f - .2) / .7)); return i + k * k * (3 - 2 * k);   // 물건 앞에서 잠깐 머문다
 };
 
+await breath();
 /* ---------- 누르기 ---------- */
 const spots = [[pc, 1, '일하는 PC'], [photo, 2, '한겨울 사진관'], ...pics.map(p => [p, 2, '한겨울 사진관']), [globe, 3, '눈마을'], [win, 3, '눈마을'], [door, 4, '이름 없는 세계'], [tea, 5, '쉬어가기'], [cat, 5, '자는 고양이']];
 const ray = new T.Raycaster(), tip = document.getElementById('tip'), m2 = new T.Vector2();
@@ -213,13 +320,16 @@ const show = (i) => { app = i; screen.material.map = shots[i]; apps.forEach((a, 
 apps.forEach((a, i) => { for (const ev of ['pointerenter', 'focus']) a.addEventListener(ev, () => { held = true; show(i); }); a.addEventListener('pointerleave', () => { held = false; }); });
 setInterval(() => { if (!calm && !held && !document.hidden) show((app + 1) % 3); }, 3500);
 
+await breath();
 /* ---------- 움직임 ---------- */
-const fall = (o, dt, h, v) => { const a = o.geometry.attributes.position; for (let i = 0; i < a.count; i++) { let y = a.getY(i) - dt * v * (.6 + i % 5 * .2); if (y < 0) y = h; a.setY(i, y); } a.needsUpdate = true; };
+const look2 = new T.Vector3();
+const fall = (o, dt, h, v) => { const a = o.geometry.attributes.position; for (let i = 0; i < a.count; i++) { let y = a.getY(i) - dt * v * (.6 + i % 5 * .2); if (y < 0) y = h; else if (y > h) y = 0; a.setY(i, y); } a.needsUpdate = true; };
 const still = document.getElementById('still'); let dpr = renderer.getPixelRatio(), slow = 0, fast = 0;
 const label = () => { still.textContent = calm ? '움직이기' : '멈춤'; still.setAttribute('aria-pressed', calm); };
 still.addEventListener('click', () => { calm = !calm; try { calm ? localStorage.setItem('swbins-still', '1') : localStorage.removeItem('swbins-still'); } catch (e) {} label(); }); label(); still.hidden = false;
 for (const ev of ['scroll', 'resize', 'click', 'pointerover', 'focusin']) addEventListener(ev, () => { dirty = true; }, { passive: true });
 T.DefaultLoadingManager.onProgress = () => { dirty = true; };
+window.__bake = { T, scene, hide: [leaf, ...cards, glass, edge, patch, ...shafts, motes, halos, ...steam, outside, gsnow], floor, rings, walls, pc, mats, board };
 let shOpen = -1; const allBox = document.getElementById('all');
 let cur = progress(), last = performance.now(); const look = new T.Vector3();
 function frame(now) {
@@ -231,6 +341,7 @@ function frame(now) {
   cur += (progress() - cur) * (calm ? 1 : 1 - Math.exp(-dt * 7));
   const i = Math.min(Math.floor(cur), stops.length - 2), f = cur - i, a = stops[i], b = stops[i + 1];
   cam.position.lerpVectors(a.pos, b.pos, f); look.lerpVectors(a.t, b.t, f);
+  veil(cur);
   if (!calm) { cam.position.x += px * .35; cam.position.y -= py * .2; }
   cam.lookAt(look);
   const flip = cards.some(c => Math.abs(c.userData.open - c.userData.now) > .002);
@@ -238,15 +349,19 @@ function frame(now) {
   for (const c of cards) { const u = c.userData; u.now += (u.open - u.now) * (calm ? 1 : 1 - Math.exp(-dt * 8)); u.spin.rotation.z = u.now * Math.PI; u.spin.position.y = Math.sin(u.now * Math.PI) * .2; }
   if (!calm) {
     fall(outside, dt, 1.85, .16); fall(gsnow, dt, .46, .05 + shake * .6); shake *= Math.exp(-dt * .7);
+    fall(motes, -dt, 2.6, .03); for (const m of steam) { const u = m.userData, k = (t * .22 + u.o * .37) % 1; m.position.y = u.y + k * .12; m.material.opacity = Math.sin(k * Math.PI) * .8; m.scale.set(.75 + k * .5, 1, 1); m.lookAt(cam.position.x, m.getWorldPosition(look2).y, cam.position.z); }
+    drapes.forEach((o, i) => { o.rotation.y = Math.sin(t * .5 + i * 2) * .025; }); wind();
     globe.rotation.z = Math.sin(t * 28) * .09 * Math.max(0, shake - .45) * 2;
     body.scale.y = .62 + Math.sin(t * 1.6) * .018;
     mouse.position.x = .62 + Math.sin(t * .9) * .05; mouse.position.z = .34 + Math.sin(t * 1.7) * .04;
-    const k = Math.floor(t * 7) * 17 % keys.length; keys.forEach((o, j) => { o.position.y = j === k ? 1.235 : 1.25; });
+    const k = Math.floor(t * 7) * 17 % keys.length; keys.forEach((o, j) => { o.position.y = j === k ? 1.24 : 1.255; });
   }
   if (calm && !dirty && !flip) return; dirty = false;                          // 멈춤이면 바뀔 때만 그린다
   if (flip || Math.abs(open - shOpen) > .004) { key.shadow.needsUpdate = true; shOpen = open; }
-  frames++; renderer.render(scene, cam);
+  frames++; renderer.render(scene, cam); if (frames === 1) setTimeout(() => wake(renderer, () => { dirty = true; }), 500);
 }
-requestAnimationFrame(frame);
 let frames = 0;
+cam.position.copy(stops[0].pos); cam.lookAt(stops[0].t); renderer.shadowMap.needsUpdate = true;
+try { await Promise.race([renderer.compileAsync(scene, cam), new Promise(f => setTimeout(f, 1500))]); } catch (e) {}
+requestAnimationFrame(frame);
 window.__info = () => ({ cards: cards.map(c => c.userData.open), shake,  calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, frames, dpr });
