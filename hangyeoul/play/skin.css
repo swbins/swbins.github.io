@@ -1,5 +1,5 @@
-/* 한겨울 사진관 — 웹판 게임 안 화면 겉모습(2026-12-23). 소개 페이지·사건 목록과 같은 색·글꼴·모서리.
-   build_web.py 의 skin_play() 가 본편 열 화에 붙인다. 이야기·그림·엔진은 그대로, 앱판에는 안 붙는다.
+/* 한겨울 사진관 — 게임 안 화면 겉모습(2026-12-23). 소개 페이지·사건 목록과 같은 색·글꼴·모서리.
+   웹판은 build_web.py 의 skin_play() 가 본편 열 화에, 앱판은 skin.py 가 번외편·시즌 2 까지 붙인다. 이야기·그림·엔진은 그대로.
    엔진이 나중에 끼우는 <style>(퍼즐·설정 창)보다 세야 해서 앞에 html 을 붙였다. */
 html:root { --bg: #EEF3EA; --ink: #22302D; --sub: #4A5A54; --spine: #AD431A; --on-spine: #FFFFFF; --face: #E0E8DA; --face2: #FAFBF7; --line: #CFD9CB; --b3: #C3CFBE; --err: #A23B2A; --lift: #D3DECD; --sp: 0px; --r: 6px; }
 html:root[data-theme="dark"] { --bg: #14211F; --ink: #F6EFE0; --sub: #C3CBBD; --spine: #FFB45C; --on-spine: #23170A; --face: #20312D; --face2: #1A2A27; --line: #31443F; --b3: #3A4F49; --err: #FF9C86; --lift: #2B403A; }
