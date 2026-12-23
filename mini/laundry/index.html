@@ -2,6 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>동네 빨래방 — 이름 없는 세계</title>
+<link rel="stylesheet" href="../skin.css">
 <link rel="modulepreload" href="../vendor/three-0.160.0.module.min.js">
 <meta name="description" content="밤 11시 세탁기 멍때리기. 오늘의 동네 쪽지.">
 <link rel="canonical" href="https://swbins.github.io/mini/laundry/">
@@ -22,7 +23,7 @@
 (function () {
   var done = false, wrap = document.createElement('div');
   wrap.id = 'boot';
-  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#f4ecdc;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#EEF3EA;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
   var box = document.createElement('div');
   box.setAttribute('role', 'status');
   box.style.maxWidth = '420px';
@@ -30,7 +31,7 @@
   function text(t, big) { var p = document.createElement('p'); p.textContent = t; p.style.cssText = 'margin:0 0 10px' + (big ? ';font-size:20px;font-weight:700' : ''); box.appendChild(p); return p; }
   function link(t, href) {
     var a = document.createElement('a'); a.textContent = t; a.href = href;
-    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#f4ecdc;color:#2b2620;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
+    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#EEF3EA;color:#22302D;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
   }
   function again() { link('다시 불러오기', location.href).addEventListener('click', function (e) { e.preventDefault(); location.reload(); }); }
   function others() { link('한겨울 사진관 — 그림으로 하는 추리', '/hangyeoul/play/'); link('쉬어가기 — 운세·타로·심리테스트', '/rest/'); }
@@ -106,7 +107,7 @@ start({
     // 벽 (뒤·양옆만 — 천장 없음)
     box(24, 7, 0.5, 0xcfd8dc, 0, 3.5, -10.25); box(0.5, 7, 20, 0xc2ccd0, -12.25, 3.5, 0); box(0.5, 7, 20, 0xc2ccd0, 12.25, 3.5, 0);
     box(24, 0.5, 0.52, 0x4a7ab0, 0, 0.25, -10.0);
-    sign(['동네 빨래방', '24시 · 무인'], 6.6, 1.5, '#2f6fb0', '#fff8ec', -4.5, 5.4, -9.95, 0, [66, 30]);
+    sign(['동네 빨래방', '24시 · 무인'], 6.6, 1.5, '#2f6fb0', '#FFFFFF', -4.5, 5.4, -9.95, 0, [66, 30]);
     // 창밖 비 오는 길 (왼쪽 벽)
     for (const [w, h, y, z] of [[8.4, 0.12, 4.38, 1], [8.4, 0.12, 1.62, 1], [0.12, 2.8, 3, -3.2], [0.12, 2.8, 3, 5.2]]) box(0.1, h, w, 0xe8ecee, -11.96, y, z);
     const wp = new THREE.Mesh(new THREE.PlaneGeometry(8.2, 2.7), new THREE.MeshBasicMaterial({color: 0x1c2e4c})); wp.position.set(-11.97, 3, 1); wp.rotation.y = Math.PI / 2; scene.add(wp);
@@ -130,7 +131,7 @@ start({
     [-9, -6.5, -4, -1.5].forEach((x, i) => { box(2, 2.4, 1.6, WC[i], x, 1.2, -9); solid(x, -9, 2, 1.6);
       box(1.7, 0.32, 0.05, 0x39424d, x, 2.1, -8.18); glowBall(0.05, i === 3 ? 0xff5a4a : 0x66ff88, x + 0.65, 2.1, -8.12, 0);
       const w = win(x, 1.1, -9, CL[i]); if (i === 0) w.rate = 4; if (i === 1) w.rate = -3; if (i === 2) c.mine = w; });
-    sign(['고장'], 1, 0.55, '#f4ecdc', '#c9472f', -1.5, 1.1, -8.1, 0, [52]);
+    sign(['고장'], 1, 0.55, '#EEF3EA', '#AD431A', -1.5, 1.1, -8.1, 0, [52]);
     // 건조기 둘(이층) — 안에서 천천히 구름
     [7.25, 9.75].forEach((x, i) => { box(2, 1.2, 1.6, 0xc9ced2, x, 0.6, -9); box(2, 1.2, 1.6, 0xd6dade, x, 1.8, -9); solid(x, -9, 2, 1.6);
       win(x, 0.6, -9, [0xe0b040, 0xd65a5a, 0xf4f4f0]).rate = i ? 2.2 : 0; win(x, 1.8, -9, [0x6aa070, 0x4a7ab0, 0xf4f4f0]).rate = i ? 0 : 2.6; });
@@ -138,13 +139,13 @@ start({
     box(3.4, 2.1, 0.1, 0x8a6a4a, 3.5, 3.4, -9.95); box(3.1, 1.8, 0.04, 0xc9a878, 3.5, 3.4, -9.88);
     [[-1.1, 0.4, 0xf4ecdc], [-0.2, 0.55, 0xf0d870], [0.7, 0.35, 0xf4ecdc], [1.2, 0.1, 0xa8d8c0], [-0.7, -0.4, 0xf4b8b8], [0.2, -0.45, 0xf4ecdc], [1.15, -0.5, 0xf0d870]]
       .forEach(([dx, dy, col], i) => { const p = box(0.55, 0.65, 0.02, col, 3.5 + dx, 3.4 + dy, -9.84); p.rotation.z = (i % 3 - 1) * 0.08; });
-    sign(['게시판'], 1.6, 0.4, '#8a6a4a', '#fff8ec', 3.5, 4.7, -9.9, 0, [34]);
+    sign(['게시판'], 1.6, 0.4, '#8a6a4a', '#FFFFFF', 3.5, 4.7, -9.9, 0, [34]);
     // 자판기 (왼쪽 벽) — 앞면이 +x
     box(1.2, 3, 1.4, 0xc9472f, -11.2, 1.5, -6); solid(-11.2, -6, 1.2, 1.4);
     box(0.06, 1.7, 1.0, 0xf4f4f0, -10.57, 1.9, -6);
     [0, 1, 2].forEach(r => [0, 1, 2].forEach(k => cyl(0.08, 0.08, 0.34, [0xe0b040, 0x4a7ab0, 0xd65a5a, 0x6aa070, 0xf4f4f0][(r * 3 + k) % 5], -10.52, 2.5 - r * 0.5, -6.3 + k * 0.3, undefined, 8)));
     box(0.1, 0.3, 0.7, 0x222222, -10.55, 0.55, -6);
-    sign(['음료'], 1, 0.4, '#f4ecdc', '#c9472f', -10.54, 2.95, -6, Math.PI / 2, [34]);
+    sign(['음료'], 1, 0.4, '#EEF3EA', '#AD431A', -10.54, 2.95, -6, Math.PI / 2, [34]);
     glowBall(0.1, 0xfff4d0, -10.2, 3.2, -6, 6, 6);
     // 접는 탁자 + 빨래 바구니
     box(4, 0.1, 1.8, 0xd9d2c4, -3, 1.0, 1); for (const [dx, dz] of [[-1.8, -0.7], [1.8, -0.7], [-1.8, 0.7], [1.8, 0.7]]) box(0.1, 1, 0.1, 0x888888, -3 + dx, 0.5, 1 + dz); solid(-3, 1, 4, 1.8);
@@ -170,7 +171,7 @@ start({
     {id: 'fold', icon: '🧺', label: '개기', spot: [-3, 2.8], face: Math.PI, run(c, done) {
       const d = c.now(), ORD = shuffle(ITEMS, rng(seedOf(d))), SHOW = shuffle(ITEMS, Math.random), LIMIT = 25000;
       c.play(`<h3>빨래 개기</h3><p id="note" style="font-size:14px;margin:4px 0"></p>
-        <div style="height:8px;background:#e4d9c2;border:1.5px solid #2b2620;border-radius:4px;margin:8px 0"><div id="bar" style="height:100%;width:100%;background:#4a7ab0"></div></div>
+        <div style="height:8px;background:#E0E8DA;border:1px solid #8A9A90;border-radius:4px;margin:8px 0"><div id="bar" style="height:100%;width:100%;background:#4a7ab0"></div></div>
         <div id="grid" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0"></div><p id="msg" style="font-size:14px;min-height:22px"></p>
         <div class="row" style="justify-content:center"><button class="btn" id="giveup">그만두기</button></div>`,
         (el, close) => {
@@ -203,9 +204,9 @@ start({
       c.doAct(c.player, 'stretch'); c.count('note'); const got = new Set(c.DB.notes || []); got.add(idx); c.DB.notes = [...got]; c.save();
       setTimeout(() => { c.stamp('📌', '오늘의 쪽지');
         setTimeout(() => c.dialog('게시판 · 오늘 새로 붙은 쪽지', `${d.getMonth() + 1}월 ${d.getDate()}일 · ${c.visits()}번째 온 날`,
-          `<p style="font-size:17px;background:#fff7d0;border:1.5px solid #2b2620;padding:12px;transform:rotate(-1deg)">${NOTES[idx]}</p>` + (first ? '' : '<p style="color:#685c4c;font-size:13px">쪽지는 하루에 하나씩 바뀐다. 이건 아까 읽은 것.</p>'), [['잘 읽었다', done, 'main']]), 700); }, 900); }},
+          `<p style="font-size:17px;background:#fff7d0;border:1px solid #8A9A90;padding:12px;transform:rotate(-1deg)">${NOTES[idx]}</p>` + (first ? '' : '<p style="color:#4A5A54;font-size:13px">쪽지는 하루에 하나씩 바뀐다. 이건 아까 읽은 것.</p>'), [['잘 읽었다', done, 'main']]), 700); }, 900); }},
   ],
-  recExtra: c => `<p style="font-size:13px;color:#685c4c">읽은 쪽지 ${(c.DB.notes || []).length}/${NOTES.length}${c.DB.foldBest ? ` · 빨래 개기 최고 ${c.DB.foldBest}초` : ''}</p>`,
+  recExtra: c => `<p style="font-size:13px;color:#4A5A54">읽은 쪽지 ${(c.DB.notes || []).length}/${NOTES.length}${c.DB.foldBest ? ` · 빨래 개기 최고 ${c.DB.foldBest}초` : ''}</p>`,
   onEnter(c) { c.toast(c.visits() > 1 ? `🧺 또 왔네요. ${c.visits()}번째 — 오늘도 건조기 한 대는 비었다` : '🧺 삑— 자동문이 열린다. 빗소리, 세탁기 소리', 3200); },
 });
 </script></body></html>

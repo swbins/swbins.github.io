@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>출근 도장 — 이름 없는 세계</title>
+<link rel="stylesheet" href="../skin.css">
 <link rel="modulepreload" href="../vendor/three-0.160.0.module.min.js">
 <meta name="description" content="회사 로비에서 출근 찍고, 퇴근은 엘리베이터로.">
 <link rel="canonical" href="https://swbins.github.io/mini/office/">
@@ -20,38 +21,38 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
 <style>
-  html,body{margin:0;height:100%;overflow:hidden;background:#1a2030;font-family:"Pretendard","Malgun Gothic",sans-serif;color:#2b2620}
+  html,body{margin:0;height:100%;overflow:hidden;background:#1a2030;font-family:"Pretendard","Malgun Gothic",sans-serif;color:#22302D}
   canvas{display:block;touch-action:none}
   .hud{position:fixed;left:12px;top:12px;display:flex;gap:8px;align-items:center;z-index:5;flex-wrap:wrap;right:12px}
-  .chip{background:#f4ecdc;border:1.5px solid #2b2620;border-radius:4px;padding:6px 10px;font-size:13px;box-shadow:2px 2px 0 #2b2620}
-  .btn{background:#f4ecdc;border:1.5px solid #2b2620;border-radius:4px;padding:8px 14px;font-size:14px;cursor:pointer;box-shadow:2px 2px 0 #2b2620;font-family:inherit;color:#2b2620}
-  .btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 #2b2620}
-  .btn.main{background:#b53d27;color:#fff8ec}
+  .chip{background:#EEF3EA;border:1px solid #8A9A90;border-radius:4px;padding:6px 10px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+  .btn{background:#EEF3EA;border:1px solid #8A9A90;border-radius:4px;padding:8px 14px;font-size:14px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2);font-family:inherit;color:#22302D}
+  .btn:active{transform:translate(1px,1px);box-shadow:0 4px 14px rgba(0,0,0,.2)}
+  .btn.main{background:#AD431A;color:#FFFFFF}
   .btn:disabled{opacity:.5}
   #acts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:10px;z-index:5}
   #acts .btn{width:66px;height:62px;padding:4px 0 0;font-size:22px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center}
   #acts .btn small{font-size:11px;margin-top:3px}
-  #toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:#2b2620;color:#f4ecdc;padding:8px 14px;border-radius:4px;font-size:14px;opacity:0;transition:opacity .3s;z-index:6;pointer-events:none;max-width:86vw;text-align:center}
-  #stamp{position:fixed;left:50%;top:40%;width:170px;height:170px;margin:-85px 0 0 -85px;border:6px double #c9472f;border-radius:50%;color:#c9472f;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;z-index:7;pointer-events:none;opacity:0;transform:scale(2.2) rotate(-14deg);transition:transform .25s cubic-bezier(.2,1.6,.4,1),opacity .2s;background:rgba(244,236,220,.85)}
+  #toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:#22302D;color:#EEF3EA;padding:8px 14px;border-radius:4px;font-size:14px;opacity:0;transition:opacity .3s;z-index:6;pointer-events:none;max-width:86vw;text-align:center}
+  #stamp{position:fixed;left:50%;top:40%;width:170px;height:170px;margin:-85px 0 0 -85px;border:6px double #AD431A;border-radius:50%;color:#AD431A;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;z-index:7;pointer-events:none;opacity:0;transform:scale(2.2) rotate(-14deg);transition:transform .25s cubic-bezier(.2,1.6,.4,1),opacity .2s;background:rgba(244,236,220,.85)}
   #stamp.on{opacity:1;transform:scale(1) rotate(-14deg)}
   #stamp b{font-size:30px;letter-spacing:4px}
   #stamp span{font-size:20px;margin-top:4px}
   #stamp small{font-size:12px;margin-top:4px;font-weight:600}
   #fade{position:fixed;inset:0;background:#111;opacity:0;pointer-events:none;transition:opacity .8s;z-index:8}
   .panel{position:fixed;inset:0;background:rgba(10,14,24,.55);display:none;align-items:center;justify-content:center;z-index:10}
-  .card{background:#f4ecdc;border:2px solid #2b2620;box-shadow:4px 4px 0 #2b2620;border-radius:6px;max-width:400px;width:88vw;max-height:82vh;overflow:auto;padding:18px 18px 14px}
+  .card{background:#EEF3EA;border:2px solid #22302D;box-shadow:0 4px 14px rgba(0,0,0,.2);border-radius:6px;max-width:400px;width:88vw;max-height:82vh;overflow:auto;padding:18px 18px 14px}
   .card h3{margin:0 0 4px;font-size:18px}
-  .card .who{font-size:12px;color:#685c4c;margin-bottom:10px}
+  .card .who{font-size:12px;color:#4A5A54;margin-bottom:10px}
   .card p{line-height:1.6;margin:6px 0;font-size:15px}
   .card .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
   .stat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
-  .stat div{border:1.5px solid #2b2620;border-radius:4px;padding:8px;background:#fffaf0}
+  .stat div{border:1px solid #8A9A90;border-radius:4px;padding:8px;background:#FAFBF7}
   .stat b{display:block;font-size:22px}
-  .stat span{font-size:12px;color:#685c4c}
+  .stat span{font-size:12px;color:#4A5A54}
   .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;font-size:11px;text-align:center;margin-top:8px}
-  .cal i{font-style:normal;color:#685c4c}
-  .cal div{aspect-ratio:1;border-radius:3px;background:#e6dcc8;display:flex;align-items:center;justify-content:center}
-  .cal .in{background:#e9a48f}.cal .early{background:#c9472f;color:#fff}.cal .off{background:transparent;color:#b3a58c}
+  .cal i{font-style:normal;color:#4A5A54}
+  .cal div{aspect-ratio:1;border-radius:3px;background:#E0E8DA;display:flex;align-items:center;justify-content:center}
+  .cal .in{background:#e9a48f}.cal .early{background:#AD431A;color:#fff}.cal .off{background:transparent;color:#8A9A90}
   #intro .card{text-align:center}
 </style>
 </head>
@@ -61,7 +62,7 @@
 (function () {
   var done = false, wrap = document.createElement('div');
   wrap.id = 'boot';
-  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#f4ecdc;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#EEF3EA;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
   var box = document.createElement('div');
   box.setAttribute('role', 'status');
   box.style.maxWidth = '420px';
@@ -69,7 +70,7 @@
   function text(t, big) { var p = document.createElement('p'); p.textContent = t; p.style.cssText = 'margin:0 0 10px' + (big ? ';font-size:20px;font-weight:700' : ''); box.appendChild(p); return p; }
   function link(t, href) {
     var a = document.createElement('a'); a.textContent = t; a.href = href;
-    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#f4ecdc;color:#2b2620;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
+    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#EEF3EA;color:#22302D;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
   }
   function again() { link('다시 불러오기', location.href).addEventListener('click', function (e) { e.preventDefault(); location.reload(); }); }
   function others() { link('한겨울 사진관 — 그림으로 하는 추리', '/hangyeoul/play/'); link('쉬어가기 — 운세·타로·심리테스트', '/rest/'); }
@@ -127,7 +128,7 @@
   <h3>주식회사 오늘도 · 1층 로비</h3>
   <div class="who" id="introW"></div>
   <p>출근 찍고, 커피 한 잔, 기지개 한 번.<br>퇴근은 엘리베이터로.</p>
-  <p style="color:#685c4c;font-size:13px">바닥을 누르거나 방향키·WASD 로 걷기<br>기록은 이 기기에만 남아요 (가입 없음)</p>
+  <p style="color:#4A5A54;font-size:13px">바닥을 누르거나 방향키·WASD 로 걷기<br>기록은 이 기기에만 남아요 (가입 없음)</p>
   <div class="row" style="justify-content:center"><button class="btn main" id="start">로비로 들어가기</button></div>
 </div></div>
 
@@ -257,13 +258,13 @@ const skyTex=[0,1,2].map(i=>{const t=new THREE.CanvasTexture(skyC);t.colorSpace=
 [-9,-1.5].forEach((z,i)=>{const w=new THREE.Mesh(new THREE.PlaneGeometry(5,4.4),new THREE.MeshBasicMaterial({map:skyTex[(i+1)%3]}));w.rotation.y=-Math.PI/2;w.position.set(15.78,4,z);scene.add(w);
   box(0.2,4.8,0.2,0x4a4a4a,15.7,4,z-2.6);box(0.2,4.8,0.2,0x4a4a4a,15.7,4,z+2.6);box(0.2,0.2,5.4,0x4a4a4a,15.7,6.3,z);box(0.2,0.2,5.4,0x4a4a4a,15.7,1.7,z);});
 // 회사 이름판
-{const {t}=textTex(['주식회사 오늘도','TODAY TOO Inc.'],512,160,'#2b2620','#f4ecdc',[54,24]);
+{const {t}=textTex(['주식회사 오늘도','TODAY TOO Inc.'],512,160,'#22302D','#EEF3EA',[54,24]);
  const s=new THREE.Mesh(new THREE.PlaneGeometry(8,2.5),new THREE.MeshBasicMaterial({map:t}));s.position.set(0,6.3,-13.78);scene.add(s);}
 // 벽시계 — 진짜 시각
-const clockTex=textTex(['--:--'],256,128,'#f4ecdc','#2b2620',[70]);
+const clockTex=textTex(['--:--'],256,128,'#EEF3EA','#22302D',[70]);
 {const s=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.2),new THREE.MeshBasicMaterial({map:clockTex.t}));s.position.set(9,5.6,-13.78);scene.add(s);}
-function drawClock(t){const x=clockTex.x;x.fillStyle='#f4ecdc';x.fillRect(0,0,256,128);x.strokeStyle='#2b2620';x.lineWidth=8;x.strokeRect(4,4,248,120);
-  x.fillStyle='#c9472f';x.font='700 70px "Malgun Gothic",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,128,68);clockTex.t.needsUpdate=true;}
+function drawClock(t){const x=clockTex.x;x.fillStyle='#EEF3EA';x.fillRect(0,0,256,128);x.strokeStyle='#22302D';x.lineWidth=8;x.strokeRect(4,4,248,120);
+  x.fillStyle='#AD431A';x.font='700 70px "Malgun Gothic",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,128,68);clockTex.t.needsUpdate=true;}
 
 // 엘리베이터 두 대
 const ELEV=[];
@@ -285,13 +286,13 @@ for(const gx of [-3,0,3]){
 }
 // 안내 데스크
 box(5,1.2,1.4,0x8a6a4a,10,0.6,6);box(5.2,0.12,1.6,0xd9c29a,10,1.26,6);
-{const {t}=textTex(['안내'],128,64,'#8a6a4a','#f4ecdc',[34]);const s=new THREE.Mesh(new THREE.PlaneGeometry(1.4,0.7),new THREE.MeshBasicMaterial({map:t}));s.position.set(10,0.7,6.72);scene.add(s);}
+{const {t}=textTex(['안내'],128,64,'#8a6a4a','#EEF3EA',[34]);const s=new THREE.Mesh(new THREE.PlaneGeometry(1.4,0.7),new THREE.MeshBasicMaterial({map:t}));s.position.set(10,0.7,6.72);scene.add(s);}
 // 커피 머신
 const COFFEE={x:-12.6,z:-5};
 box(1.8,2.6,1.2,0x2b2f3a,-14.6,1.3,-5);box(1.2,0.5,0.1,0x111111,-14.6,1.9,-4.36);
 {const c=new THREE.Mesh(new THREE.CircleGeometry(0.12,12),new THREE.MeshBasicMaterial({color:0x6fe08a}));c.position.set(-14.1,2.35,-4.35);scene.add(c);}
 box(2.6,1,1.2,0x8a6a4a,-14.6,0.5,-1.8);   // 컵 놓는 장
-{const {t}=textTex(['☕ COFFEE'],256,64,'#c9472f','#fff8ec',[30]);const s=new THREE.Mesh(new THREE.PlaneGeometry(2,0.5),new THREE.MeshBasicMaterial({map:t}));s.position.set(-14.6,3.1,-4.38);scene.add(s);}
+{const {t}=textTex(['☕ COFFEE'],256,64,'#AD431A','#FFFFFF',[30]);const s=new THREE.Mesh(new THREE.PlaneGeometry(2,0.5),new THREE.MeshBasicMaterial({map:t}));s.position.set(-14.6,3.1,-4.38);scene.add(s);}
 // 화분·소파
 const LEAVES=[];
 function plant(x,z){box(0.9,0.9,0.9,0xc9a27a,x,0.45,z);const p=new THREE.Mesh(new THREE.SphereGeometry(0.9,10,8),L(0x4f7a52));p.position.set(x,1.6,z);p.scale.y=1.3;p.castShadow=true;scene.add(p);LEAVES.push(p);}
@@ -391,11 +392,11 @@ if(MONTH===12||MONTH<=2){                // 겨울 — 바깥에 눈, 12월엔 �
 const FRIDAY=Q.get('fri')==='1'||(!Q.has('fri')&&now().getDay()===5);
 const isLunch=()=>{const d=now(),h=d.getHours()+d.getMinutes()/60;return !isOff(d)&&h>=11.8&&h<13;};
 // 게이트 위 걸개 — 시간 따라 글이 바뀐다
-const banTex=textTex([''],1024,160,'#c9472f','#fff8ec',[64]);
+const banTex=textTex([''],1024,160,'#AD431A','#FFFFFF',[64]);
 const banner=new THREE.Mesh(new THREE.PlaneGeometry(9,1.4),new THREE.MeshBasicMaterial({map:banTex.t,transparent:true}));banner.position.set(0,5.6,GATE_Z);scene.add(banner);
 const banPoles=[-4.4,4.4].map(x=>box(0.06,2.4,0.06,0x2b2620,x,6.9,GATE_Z));
 function drawBanner(){
-  const d=now(),h=d.getHours()+d.getMinutes()/60;let t=null,bg='#c9472f';
+  const d=now(),h=d.getHours()+d.getMinutes()/60;let t=null,bg='#AD431A';
   const hol=holiday(d);
   if(hol?.kind==='day')t=null;
   else if(hol?.off){t='🏮 '+hol.name+' — 오늘은 회사 안 와도 돼요';bg='#2b4a8a';}
@@ -408,7 +409,7 @@ function drawBanner(){
   banner.visible=!!t;banPoles.forEach(p=>p.visible=!!t);if(!t)return;
   const x=banTex.x;x.clearRect(0,0,1024,160);x.fillStyle=bg;x.beginPath();x.roundRect(8,8,1008,144,18);x.fill();
   let fs=64;do{x.font=`800 ${fs}px "Malgun Gothic",sans-serif`;fs-=4;}while(x.measureText(t).width>940&&fs>30);   // 긴 글은 작게
-  x.fillStyle='#fff8ec';x.textAlign='center';x.textBaseline='middle';x.fillText(t,512,84);banTex.t.needsUpdate=true;
+  x.fillStyle='#FFFFFF';x.textAlign='center';x.textBaseline='middle';x.fillText(t,512,84);banTex.t.needsUpdate=true;
 }
 if(FRIDAY&&!isOff(now())){                // 금요일 — 천장에 삼각 깃발 줄, 깃발이 살랑
   const flags=[];
@@ -563,12 +564,12 @@ document.querySelectorAll('#acts .btn').forEach(b=>b.onclick=()=>{if(busy&&b.dat
 /* 퇴근 기록 카드 — 캔버스로 그려 PNG 로 저장(이 기기 안에서만, 서버로 안 보냄) */
 function saveCard(title,line,work,d){
   const c=document.createElement('canvas');c.width=720;c.height=400;const g=c.getContext('2d');
-  g.fillStyle='#f4ecdc';g.fillRect(0,0,720,400);
-  g.strokeStyle='#2b2620';g.lineWidth=4;g.strokeRect(14,14,692,372);
+  g.fillStyle='#EEF3EA';g.fillRect(0,0,720,400);
+  g.strokeStyle='#22302D';g.lineWidth=4;g.strokeRect(14,14,692,372);
   g.fillStyle='#6f6354';g.font='22px sans-serif';
   g.fillText('주식회사 오늘도 · 퇴근 기록',40,66);
   g.fillText(`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`,40,100);
-  g.fillStyle='#2b2620';g.font='bold 52px sans-serif';g.fillText(title.replace(/\s*[\u{1F300}-\u{1FAFF}]\s*/gu,' ').trim(),40,190);
+  g.fillStyle='#22302D';g.font='bold 52px sans-serif';g.fillText(title.replace(/\s*[\u{1F300}-\u{1FAFF}]\s*/gu,' ').trim(),40,190);
   g.font='26px sans-serif';
   const words=line.split(' ');let row='',y=250;
   for(const w of words){const test=row?row+' '+w:w;if(g.measureText(test).width>640&&row){g.fillText(row,40,y);row=w;y+=38;}else row=test;}
@@ -587,12 +588,12 @@ function leaveCard(tm,m,d,t){
   else{const o=m-18*60;title='오늘도 고생했어요';line=`${tm} 퇴근 · 야근 ${o/60|0}시간 ${o%60}분`;}
   if(FRIDAY&&!isOff(d)&&t.in)line+=m>18*60+30?'<br>불금인데… 주말엔 푹 쉬어요.':'<br>🎉 불금! 좋은 주말 보내요.';
   const work=t.in&&t.out?((mins(t.out)-mins(t.in))):0;
-  dialog(title,'주식회사 오늘도 · 퇴근 기록',`<p>${line}</p>`+(work>0?`<p style="color:#685c4c;font-size:13px">출근 ${t.in} → 퇴근 ${t.out} · 회사에 ${work/60|0}시간 ${work%60}분${t.coffee?' · 커피 '+t.coffee+'잔':''}</p>`:''),
+  dialog(title,'주식회사 오늘도 · 퇴근 기록',`<p>${line}</p>`+(work>0?`<p style="color:#4A5A54;font-size:13px">출근 ${t.in} → 퇴근 ${t.out} · 회사에 ${work/60|0}시간 ${work%60}분${t.coffee?' · 커피 '+t.coffee+'잔':''}</p>`:''),
     [['📒 내 기록',()=>{back();showRec();}],['로비로 돌아가기',back,'main']]);
   const sv=document.createElement('button');sv.className='btn';sv.textContent='🖼 카드 저장';sv.setAttribute('aria-label','오늘 퇴근 기록을 그림 파일로 저장');
   sv.onclick=()=>saveCard(title,line.replace(/<br>/g,' '),work>0?`출근 ${t.in} → 퇴근 ${t.out} · 회사에 ${work/60|0}시간 ${work%60}분`:'',d);
   $('dlgR').insertBefore(sv,$('dlgR').firstChild);
-  if(outCount)outCount.then(r=>{if(!r||!r.rank)return;const p=document.createElement('p');p.style.cssText='color:#685c4c;font-size:13px';
+  if(outCount)outCount.then(r=>{if(!r||!r.rank)return;const p=document.createElement('p');p.style.cssText='color:#4A5A54;font-size:13px';
     p.textContent=`🛗 오늘 전국 ${r.rank}번째 퇴근`+(r.working?` · 아직 ${r.working}명 근무 중`:' · 이제 다 퇴근했어요');$('dlgB').appendChild(p);});
 }
 
@@ -629,7 +630,7 @@ function showRec(){
   dialog('📒 내 기록',DB.nick+' · '+(d.getMonth()+1)+'월',
     `<div class="stat"><div><b>${streak()}일</b><span>연속 출근</span></div><div><b>${list.length}일</b><span>이번 달 출근</span></div>
      <div><b>${early}일</b><span>칼퇴 (18:00~18:30)</span></div><div><b>${avg?pad(avg/60|0)+':'+pad(Math.round(avg%60)):'-'}</b><span>평균 퇴근</span></div></div>
-     <div class="cal">${cal}</div><p style="font-size:12px;color:#685c4c">진한 칸 = 칼퇴한 날 · 기록은 이 기기에만 있어요</p>`,
+     <div class="cal">${cal}</div><p style="font-size:12px;color:#4A5A54">진한 칸 = 칼퇴한 날 · 기록은 이 기기에만 있어요</p>`,
     [['🖼 카드 이미지',shareCard],['기록 복사',()=>{navigator.clipboard?.writeText(`[출근 도장] ${d.getMonth()+1}월 출근 ${list.length}일 · 칼퇴 ${early}일 · 연속 ${streak()}일 — 주식회사 오늘도`);toast('복사했어요');}],['닫기',null,'main']]);
 }
 $('recBtn').onclick=showRec;
@@ -646,33 +647,33 @@ function monthStats(d){
 function drawCard(){
   const d=now(),S=monthStats(d),W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   const F=(w,s)=>`${w} ${s}px "Pretendard","Malgun Gothic",sans-serif`;
-  x.fillStyle='#f4ecdc';x.fillRect(0,0,W,H);
+  x.fillStyle='#EEF3EA';x.fillRect(0,0,W,H);
   x.strokeStyle='#e2d6bf';x.lineWidth=2;for(let y=120;y<H;y+=54){x.beginPath();x.moveTo(0,y);x.lineTo(W,y);x.stroke();}   // 노트 줄
-  x.strokeStyle='#2b2620';x.lineWidth=6;x.strokeRect(40,40,W-80,H-80);
-  x.fillStyle='#2b2620';x.font=F(800,40);x.textAlign='left';x.fillText('주식회사 오늘도 · 출근 도장',90,130);
+  x.strokeStyle='#22302D';x.lineWidth=6;x.strokeRect(40,40,W-80,H-80);
+  x.fillStyle='#22302D';x.font=F(800,40);x.textAlign='left';x.fillText('주식회사 오늘도 · 출근 도장',90,130);
   x.font=F(800,96);x.fillText(`${d.getMonth()+1}월의 나`,90,250);
-  x.font=F(600,40);x.fillStyle='#685c4c';x.fillText(DB.nick,90,315);
+  x.font=F(600,40);x.fillStyle='#4A5A54';x.fillText(DB.nick,90,315);
   // 도장
-  x.save();x.translate(W-230,230);x.rotate(-0.25);x.strokeStyle='#c9472f';x.lineWidth=10;x.beginPath();x.arc(0,0,120,0,7);x.stroke();
-  x.lineWidth=3;x.beginPath();x.arc(0,0,104,0,7);x.stroke();x.fillStyle='#c9472f';x.textAlign='center';x.font=F(800,58);x.fillText(S.early?'칼퇴':'출근',0,10);
+  x.save();x.translate(W-230,230);x.rotate(-0.25);x.strokeStyle='#AD431A';x.lineWidth=10;x.beginPath();x.arc(0,0,120,0,7);x.stroke();
+  x.lineWidth=3;x.beginPath();x.arc(0,0,104,0,7);x.stroke();x.fillStyle='#AD431A';x.textAlign='center';x.font=F(800,58);x.fillText(S.early?'칼퇴':'출근',0,10);
   x.font=F(700,30);x.fillText(S.early?S.early+'회':S.list.length+'일',0,56);x.restore();
   // 숫자 넷
   const cells=[[streak()+'일','연속 출근'],[S.list.length+'일','이번 달 출근'],[S.early+'일','칼퇴 18:00~18:30'],[S.avg?pad(S.avg/60|0)+':'+pad(Math.round(S.avg%60)):'-','평균 퇴근']];
-  cells.forEach(([v,l],i)=>{const cx=90+(i%2)*460,cy=380+(i/2|0)*200;x.fillStyle='#fffaf0';x.fillRect(cx,cy,440,170);x.strokeStyle='#2b2620';x.lineWidth=4;x.strokeRect(cx,cy,440,170);
-    x.fillStyle='#2b2620';x.textAlign='left';x.font=F(800,72);x.fillText(v,cx+30,cy+95);x.font=F(600,32);x.fillStyle='#685c4c';x.fillText(l,cx+30,cy+145);});
+  cells.forEach(([v,l],i)=>{const cx=90+(i%2)*460,cy=380+(i/2|0)*200;x.fillStyle='#FAFBF7';x.fillRect(cx,cy,440,170);x.strokeStyle='#22302D';x.lineWidth=4;x.strokeRect(cx,cy,440,170);
+    x.fillStyle='#22302D';x.textAlign='left';x.font=F(800,72);x.fillText(v,cx+30,cy+95);x.font=F(600,32);x.fillStyle='#4A5A54';x.fillText(l,cx+30,cy+145);});
   // 달력
   const first=new Date(d.getFullYear(),d.getMonth(),1),days=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),cw=128,top=820;
-  x.font=F(700,28);x.textAlign='center';'일월화수목금토'.split('').forEach((w,i)=>{x.fillStyle='#685c4c';x.fillText(w,90+i*cw+cw/2-6,top);});
+  x.font=F(700,28);x.textAlign='center';'일월화수목금토'.split('').forEach((w,i)=>{x.fillStyle='#4A5A54';x.fillText(w,90+i*cw+cw/2-6,top);});
   for(let i=1;i<=days;i++){const k=S.ym+'-'+pad(i),v=DB.days[k]||{},p=first.getDay()+i-1,cx=90+(p%7)*cw,cy=top+20+(p/7|0)*72;
-    x.fillStyle=S.isEarly(v)?'#c9472f':v.in?'#e9a48f':((p%7===0||p%7===6)?'rgba(0,0,0,0)':'#e6dcc8');x.fillRect(cx,cy,cw-12,62);
-    x.fillStyle=S.isEarly(v)?'#fff':'#2b2620';x.font=F(600,26);x.fillText(i,cx+(cw-12)/2,cy+41);}
-  x.fillStyle='#2b2620';x.textAlign='left';x.font=F(600,32);
-  x.fillText(`☕ 커피 ${S.coffee}잔`,90,H-90);x.textAlign='right';x.fillStyle='#685c4c';x.fillText('swbins.github.io/mini/office',W-90,H-90);
+    x.fillStyle=S.isEarly(v)?'#AD431A':v.in?'#e9a48f':((p%7===0||p%7===6)?'rgba(0,0,0,0)':'#E0E8DA');x.fillRect(cx,cy,cw-12,62);
+    x.fillStyle=S.isEarly(v)?'#fff':'#22302D';x.font=F(600,26);x.fillText(i,cx+(cw-12)/2,cy+41);}
+  x.fillStyle='#22302D';x.textAlign='left';x.font=F(600,32);
+  x.fillText(`☕ 커피 ${S.coffee}잔`,90,H-90);x.textAlign='right';x.fillStyle='#4A5A54';x.fillText('swbins.github.io/mini/office',W-90,H-90);
   return c;
 }
 function shareCard(){
   const c=drawCard(),url=c.toDataURL('image/png'),name=`출근도장-${dkey(now()).slice(0,7)}.png`;
-  dialog('🖼 이번 달 카드','길게 눌러 저장하거나 아래 단추로',`<img src="${url}" alt="이번 달 출근 기록 카드" style="width:100%;border:1.5px solid #2b2620;border-radius:4px">`,
+  dialog('🖼 이번 달 카드','길게 눌러 저장하거나 아래 단추로',`<img src="${url}" alt="이번 달 출근 기록 카드" style="width:100%;border:1px solid #8A9A90;border-radius:4px">`,
     [['내려받기',()=>saveImage(c,name,'🖼 카드를').then(t=>toast(t))],
      ['공유',()=>c.toBlob(async b=>{const f=new File([b],name,{type:'image/png'});
         if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'출근 도장'});}catch(e){}}else toast('이 브라우저는 바로 공유가 안 돼요 — 내려받기로');}),'main']]);

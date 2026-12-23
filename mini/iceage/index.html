@@ -2,6 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>빙하기 들판 — 이름 없는 세계</title>
+<link rel="stylesheet" href="../skin.css">
 <link rel="modulepreload" href="../vendor/three-0.160.0.module.min.js">
 <meta name="description" content="부싯돌로 불 피우고, 매머드 무리를 보고, 동굴 벽화를 그려요.">
 <link rel="canonical" href="https://swbins.github.io/mini/iceage/">
@@ -22,7 +23,7 @@
 (function () {
   var done = false, wrap = document.createElement('div');
   wrap.id = 'boot';
-  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#f4ecdc;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#EEF3EA;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
   var box = document.createElement('div');
   box.setAttribute('role', 'status');
   box.style.maxWidth = '420px';
@@ -30,7 +31,7 @@
   function text(t, big) { var p = document.createElement('p'); p.textContent = t; p.style.cssText = 'margin:0 0 10px' + (big ? ';font-size:20px;font-weight:700' : ''); box.appendChild(p); return p; }
   function link(t, href) {
     var a = document.createElement('a'); a.textContent = t; a.href = href;
-    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#f4ecdc;color:#2b2620;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
+    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#EEF3EA;color:#22302D;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
   }
   function again() { link('다시 불러오기', location.href).addEventListener('click', function (e) { e.preventDefault(); location.reload(); }); }
   function others() { link('한겨울 사진관 — 그림으로 하는 추리', '/hangyeoul/play/'); link('쉬어가기 — 운세·타로·심리테스트', '/rest/'); }
@@ -236,9 +237,9 @@ start({
   acts: [
     {id: 'fire', icon: '🔥', label: '모닥불', spot: [-7.5, -4.3], face: Math.PI, run(c, done) {
       c.play(`<h3>부싯돌 두 번</h3>
-        <p style="font-size:13px;color:#685c4c">막대가 초록 칸 안에 있을 때 「탁!」 두 번 맞춰요. 기회는 여섯 번.</p>
-        <div style="position:relative;height:34px;background:#d8cdb8;border:1.5px solid #2b2620;border-radius:4px;overflow:hidden;margin:8px 0">
-          <div id="zn" style="position:absolute;top:0;height:100%;background:#7fae6a"></div><div id="mk" style="position:absolute;top:0;width:6px;height:100%;background:#2b2620"></div></div>
+        <p style="font-size:13px;color:#4A5A54">막대가 초록 칸 안에 있을 때 「탁!」 두 번 맞춰요. 기회는 여섯 번.</p>
+        <div style="position:relative;height:34px;background:#d8cdb8;border:1px solid #8A9A90;border-radius:4px;overflow:hidden;margin:8px 0">
+          <div id="zn" style="position:absolute;top:0;height:100%;background:#7fae6a"></div><div id="mk" style="position:absolute;top:0;width:6px;height:100%;background:#22302D"></div></div>
         <p id="msg" style="min-height:22px;font-size:14px">불꽃 0/2 · 기회 6</p>
         <div class="row" style="justify-content:center"><button class="btn main" id="hit">탁!</button><button class="btn" id="qt">그만두기</button></div>`,
         (el, close) => {
@@ -267,8 +268,8 @@ start({
     {id: 'paint', icon: '🎨', label: '벽화', spot: [-4.6, -8], face: Math.PI, run(c, done) {
       const D = daily(c.now());
       c.play(`<h3>동굴 벽화</h3>
-        <p style="font-size:13px;color:#685c4c;margin:2px 0 8px">오늘 그려 볼 것: <b>${D.topic}</b></p>
-        <canvas id="cv" width="280" height="190" style="width:100%;max-width:280px;border:1.5px solid #2b2620;border-radius:4px;touch-action:none;cursor:crosshair"></canvas>
+        <p style="font-size:13px;color:#4A5A54;margin:2px 0 8px">오늘 그려 볼 것: <b>${D.topic}</b></p>
+        <canvas id="cv" width="280" height="190" style="width:100%;max-width:280px;border:1px solid #8A9A90;border-radius:4px;touch-action:none;cursor:crosshair"></canvas>
         <div id="sw" style="display:flex;gap:8px;justify-content:center;margin:8px 0"></div>
         <div class="row" style="justify-content:center"><button class="btn" id="tl">✋ 손바닥</button><button class="btn" id="cl">지우기</button><button class="btn main" id="sv">벽에 남기기</button><button class="btn" id="qt">닫기</button></div>`,
         (el, close) => {
@@ -276,8 +277,8 @@ start({
           const bg = () => { g.fillStyle = '#6a5646'; g.fillRect(0, 0, 280, 190); g.fillStyle = '#76624f'; for (let i = 0; i < 90; i++) g.fillRect(Math.random() * 280, Math.random() * 190, 3 + Math.random() * 5, 2); drew = false; };
           bg();
           [['황토', '#c98a3a'], ['붉은 흙', '#b8372a'], ['숯', '#1e1a16'], ['흰 돌가루', '#efe6d2']].forEach(([n, cc]) => { const b = document.createElement('button');
-            b.title = n; b.style.cssText = `width:30px;height:30px;border-radius:50%;background:${cc};border:2px solid ${cc === col ? '#2b2620' : '#fff8ec'};cursor:pointer`;
-            b.onclick = () => { col = cc; stampMode = false; el.querySelector('#tl').style.background = ''; [...b.parentNode.children].forEach(x => x.style.borderColor = '#fff8ec'); b.style.borderColor = '#2b2620'; };
+            b.title = n; b.style.cssText = `width:30px;height:30px;border-radius:50%;background:${cc};border:2px solid ${cc === col ? '#22302D' : '#FFFFFF'};cursor:pointer`;
+            b.onclick = () => { col = cc; stampMode = false; el.querySelector('#tl').style.background = ''; [...b.parentNode.children].forEach(x => x.style.borderColor = '#FFFFFF'); b.style.borderColor = '#22302D'; };
             el.querySelector('#sw').appendChild(b); });
           const P = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * 280 / r.width, (e.clientY - r.top) * 190 / r.height]; };
           const hand = (x, y) => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, 15, 17, 0, 0, 7); g.fill();
@@ -301,14 +302,14 @@ start({
       const d = c.now(), D = daily(d), i = D.dn % FACT.length, first = !c.today().fact; c.beep(260, .08, 0, 'sine', .05); c.count('fact');
       const seen = new Set(c.DB.facts || []); seen.add(i); c.DB.facts = [...seen]; c.save();
       setTimeout(() => c.dialog('오늘의 빙하기 사실', `${c.hm(d)} · ${c.visits()}번째 온 날`,
-        `<p style="font-size:13px;color:#685c4c;margin:0">오늘 들판 ${D.t}°C · ${SNOWTXT[D.snow]}</p>
+        `<p style="font-size:13px;color:#4A5A54;margin:0">오늘 들판 ${D.t}°C · ${SNOWTXT[D.snow]}</p>
          <p style="font-size:16px">「${FACT[i]}」</p>
-         <p style="font-size:13px;color:#685c4c;margin:4px 0">오늘 벽에 그려 볼 것: ${D.topic}</p>` + (first ? '' : '<p style="color:#685c4c;font-size:13px">오늘의 사실은 하루에 하나. 내일 또 와요.</p>'), [['잘 읽었다', done, 'main']]), 500); }},
+         <p style="font-size:13px;color:#4A5A54;margin:4px 0">오늘 벽에 그려 볼 것: ${D.topic}</p>` + (first ? '' : '<p style="color:#4A5A54;font-size:13px">오늘의 사실은 하루에 하나. 내일 또 와요.</p>'), [['잘 읽었다', done, 'main']]), 500); }},
   ],
   recExtra: c => { const arts = (c.DB.art || []).slice().reverse();
-    return `<p style="font-size:13px;color:#685c4c">읽은 사실 ${(c.DB.facts || []).length}/${FACT.length}개 · 불 붙인 횟수 ${c.DB.fireOk || 0}번</p>`
+    return `<p style="font-size:13px;color:#4A5A54">읽은 사실 ${(c.DB.facts || []).length}/${FACT.length}개 · 불 붙인 횟수 ${c.DB.fireOk || 0}번</p>`
       + `<p style="font-size:13px;margin:8px 0 4px"><b>최근 벽화 ${arts.length}점</b></p>`
-      + (arts.length ? `<div style="display:flex;flex-wrap:wrap;gap:8px">${arts.map(a => `<div style="font-size:11px;color:#685c4c;text-align:center"><img src="${a.img}" style="width:96px;border:1.5px solid #2b2620;border-radius:3px;display:block"><span>${a.d.slice(5)} ${a.t}<br>${a.topic}</span></div>`).join('')}</div>` : '<p style="font-size:13px;color:#685c4c">아직 남긴 그림이 없어요</p>'); },
+      + (arts.length ? `<div style="display:flex;flex-wrap:wrap;gap:8px">${arts.map(a => `<div style="font-size:11px;color:#4A5A54;text-align:center"><img src="${a.img}" style="width:96px;border:1px solid #8A9A90;border-radius:3px;display:block"><span>${a.d.slice(5)} ${a.t}<br>${a.topic}</span></div>`).join('')}</div>` : '<p style="font-size:13px;color:#4A5A54">아직 남긴 그림이 없어요</p>'); },
   onEnter(c) { c.toast(c.visits() > 1 ? `🦣 ${c.visits()}번째 나들이. 오늘도 눈이 와요` : '🦣 매머드들은 오늘도 느긋해요. 불부터 쬐어 볼까요', 3000); },
 });
 </script></body></html>

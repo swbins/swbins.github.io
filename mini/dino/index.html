@@ -2,6 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>공룡 시대 — 이름 없는 세계</title>
+<link rel="stylesheet" href="../skin.css">
 <link rel="modulepreload" href="../vendor/three-0.160.0.module.min.js">
 <meta name="description" content="알을 지키고 발자국을 남겨요. 오늘의 공룡 한 종.">
 <link rel="canonical" href="https://swbins.github.io/mini/dino/">
@@ -22,7 +23,7 @@
 (function () {
   var done = false, wrap = document.createElement('div');
   wrap.id = 'boot';
-  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#f4ecdc;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#EEF3EA;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
   var box = document.createElement('div');
   box.setAttribute('role', 'status');
   box.style.maxWidth = '420px';
@@ -30,7 +31,7 @@
   function text(t, big) { var p = document.createElement('p'); p.textContent = t; p.style.cssText = 'margin:0 0 10px' + (big ? ';font-size:20px;font-weight:700' : ''); box.appendChild(p); return p; }
   function link(t, href) {
     var a = document.createElement('a'); a.textContent = t; a.href = href;
-    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#f4ecdc;color:#2b2620;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
+    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#EEF3EA;color:#22302D;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
   }
   function again() { link('다시 불러오기', location.href).addEventListener('click', function (e) { e.preventDefault(); location.reload(); }); }
   function others() { link('한겨울 사진관 — 그림으로 하는 추리', '/hangyeoul/play/'); link('쉬어가기 — 운세·타로·심리테스트', '/rest/'); }
@@ -146,7 +147,7 @@ start({
     // 오늘의 공룡 팻말 — 뒤쪽
     const S = DINO[dayN(c.now()) % DINO.length];
     box(0.2, 3.4, 0.2, 0x6b4a2a, -4.9, 1.7, -9.5); box(0.2, 3.4, 0.2, 0x6b4a2a, -1.1, 1.7, -9.5);
-    sign(['오늘의 공룡', S.n], 3.6, 1.4, '#3f5a30', '#f4ecdc', -3, 2.9, -9.35, 0, [34, 40]);
+    sign(['오늘의 공룡', S.n], 3.6, 1.4, '#3f5a30', '#EEF3EA', -3, 2.9, -9.35, 0, [34, 40]);
     solid(-3, -9.5, 4, 0.6);
 
     // 목긴 공룡 — 몸 공·긴 목 원통·꼬리 원뿔·기둥 다리
@@ -205,8 +206,8 @@ start({
   lamps: [],
   acts: [
     {id: 'egg', icon: '🥚', label: '알 지키기', spot: [7, 5.7], face: Math.PI, run(c, done) {
-      c.play(`<h3>알 지키기</h3><p style="font-size:13px;color:#685c4c">알이 굴러가요. 둥지 위에서 「멈춰!」 (세 번)</p>
-        <div id="trk" style="position:relative;height:96px;background:#d8c9a0;border-radius:6px;overflow:hidden;border:1.5px solid #2b2620;margin:8px 0">
+      c.play(`<h3>알 지키기</h3><p style="font-size:13px;color:#4A5A54">알이 굴러가요. 둥지 위에서 「멈춰!」 (세 번)</p>
+        <div id="trk" style="position:relative;height:96px;background:#d8c9a0;border-radius:6px;overflow:hidden;border:1px solid #8A9A90;margin:8px 0">
           <div id="zn" style="position:absolute;bottom:0;height:36px;background:#8a6a3a;border-radius:18px 18px 0 0"></div>
           <div id="eg" style="position:absolute;top:8px;font-size:30px;transform:translateX(-50%);line-height:1">🥚</div></div>
         <p id="ms" style="min-height:22px">첫 번째 알</p>
@@ -247,11 +248,11 @@ start({
       const d = c.now(), S = DINO[dayN(d) % DINO.length], seen = new Set(c.DB.seen || []), isNew = !seen.has(S.n); seen.add(S.n); c.DB.seen = [...seen]; c.count('today');
       if (isNew) c.stamp('만났다', S.n);
       setTimeout(() => c.dialog('오늘의 공룡', `${c.hm(d)} · 만난 공룡 ${seen.size}/${DINO.length}`,
-        `<p style="font-size:21px"><b>${S.n}</b></p><p style="font-size:13px;color:#685c4c">${S.era}</p><p>${S.f}</p>` +
-        (isNew ? '<p style="font-size:13px">새로 만났어요.</p>' : '<p style="color:#685c4c;font-size:13px">하루에 한 종. 내일은 다른 친구가 와요.</p>'), [['알겠어요', done, 'main']]), isNew ? 1600 : 200); }},
+        `<p style="font-size:21px"><b>${S.n}</b></p><p style="font-size:13px;color:#4A5A54">${S.era}</p><p>${S.f}</p>` +
+        (isNew ? '<p style="font-size:13px">새로 만났어요.</p>' : '<p style="color:#4A5A54;font-size:13px">하루에 한 종. 내일은 다른 친구가 와요.</p>'), [['알겠어요', done, 'main']]), isNew ? 1600 : 200); }},
   ],
-  recExtra: c => `<p style="font-size:13px;color:#685c4c">지킨 알 ${c.DB.eggs || 0}개 · 남긴 발자국 ${c.DB.total.fossil || 0}개</p>` +
-    `<p style="font-size:13px;color:#685c4c">만난 공룡 ${(c.DB.seen || []).length}/${DINO.length}: ${(c.DB.seen || []).join(' · ') || '아직 없음'}</p>`,
+  recExtra: c => `<p style="font-size:13px;color:#4A5A54">지킨 알 ${c.DB.eggs || 0}개 · 남긴 발자국 ${c.DB.total.fossil || 0}개</p>` +
+    `<p style="font-size:13px;color:#4A5A54">만난 공룡 ${(c.DB.seen || []).length}/${DINO.length}: ${(c.DB.seen || []).join(' · ') || '아직 없음'}</p>`,
   onEnter(c) { c.toast(c.visits() > 1 ? `🦕 또 왔네요. ${c.visits()}번째 날` : '🦕 쿵, 쿵. 저기 긴 목이 보여요', 3000); },
 });
 </script></body></html>

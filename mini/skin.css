@@ -1,0 +1,66 @@
+/* 눈마을 · 이름 없는 세계 — 게임 안 화면 겉모습(2026-12-23). 소개 페이지의 낮 색. 장면은 그대로, 글과 단추만.
+   skin.py 의 mini() 가 웹·앱 둘 다에 붙인다. 게임이 나중에 끼우는 <style>(mini.js·a11y.js)보다 세야 해서 앞에 html body 를 붙였다.
+   쪽마다 글 속에 직접 적힌 색(#2b2620 …)은 skin.py 의 PAL 이 같은 색으로 바꾼다 */
+@font-face { font-family: Sunflower; src: url(sunflower-medium-ks.woff2) format("woff2"); font-display: swap; }
+:root { --bg: #EEF3EA; --ink: #22302D; --sub: #4A5A54; --spine: #AD431A; --on-spine: #FFF; --face: #E0E8DA; --face2: #FAFBF7; --line: #CFD9CB; --lift: #D3DECD; --err: #A23B2A; --disp: Sunflower, "Malgun Gothic", sans-serif; }
+html body { background: #14211F; color: var(--ink); word-break: keep-all; }
+html body :focus-visible { outline: 3px solid var(--spine); outline-offset: 2px; }
+
+/* 장면 위에 뜨는 것 */
+html body .chip, html body .hud .btn { display: inline-flex; align-items: center; min-height: 38px; box-sizing: border-box; padding: 6px 12px; border: 0; border-radius: 4px; background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.2; box-shadow: 0 2px 10px rgba(0, 0, 0, .22); }
+html body .hud .btn { gap: 5px; }
+html body #acts .btn, html body #act { border: 0; background: var(--bg); color: var(--ink); box-shadow: 0 4px 14px rgba(0, 0, 0, .25); }
+html body #acts .btn { border-radius: 6px; }
+html body #acts .btn:has(small) { width: auto; min-width: 74px; height: 66px; padding: 6px 10px 5px; }
+html body #acts .btn small { font-size: 13px; line-height: 1.2; white-space: nowrap; }
+html body #act { width: max-content; max-width: calc(100vw - 32px); padding: 14px 24px; border-radius: 4px; background: var(--spine); color: var(--on-spine); font-size: 17px; }
+html body #toast { padding: 11px 18px; border-radius: 4px; background: var(--ink); color: var(--bg); font-size: 15px; line-height: 1.4; box-shadow: 0 6px 20px rgba(0, 0, 0, .25); }
+html body #stamp { border: 4px solid var(--spine); color: var(--spine); background: rgba(238, 243, 234, .94); font-weight: 400; }
+html body #stamp b { font: 400 30px/1.2 var(--disp); letter-spacing: 0; }
+html body #stamp small { font-size: 13px; font-weight: 400; }
+
+/* 창 */
+html body .panel, html body #a11y { background: rgba(12, 20, 18, .55); }
+html body .card, html body #a11y .card { box-sizing: border-box; max-width: 460px; padding: 26px 28px 24px; border: 0; border-radius: 8px; background: var(--bg); color: var(--ink); box-shadow: 0 16px 48px rgba(0, 0, 0, .3); }
+html body .card h3, html body #a11y h3 { margin: 0 0 6px; font: 400 26px/1.3 var(--disp); letter-spacing: 0; }
+html body .card .who { margin-bottom: 14px; color: var(--sub); font-size: 14px; line-height: 1.5; }
+html body .card p { font-size: 16px; line-height: 1.65; }
+html body .card p[style*="13px"] { font-size: 14px !important; }
+html body .card a { color: var(--spine); text-underline-offset: 3px; }
+html body .card .row { gap: 8px; margin-top: 20px; }
+html body .card .btn { min-height: 44px; padding: 11px 18px; border: 0; border-radius: 4px; background: var(--face); color: var(--ink); font-size: 15px; line-height: 1.3; box-shadow: none; transition: background-color .15s; }
+html body .card .btn.main { background: var(--spine); color: var(--on-spine); }
+html body .btn:active { transform: translateY(1px); }
+html body #intro .card { text-align: left; }
+html body #intro .card .row { justify-content: flex-start !important; }
+html body #intro .card #start { order: -1; padding: 14px 22px; font-size: 17px; }
+@media (hover: hover) {
+  html body .hud .btn:hover, html body #acts .btn:hover, html body .card .btn:not(.main):hover { background: var(--lift); }
+  html body .card .btn.main:hover, html body #act:hover { background: color-mix(in srgb, var(--spine) 86%, var(--ink)); }
+}
+html body .stat div, html body .mon { border: 1px solid var(--line); border-radius: 6px; background: var(--face2); }
+html body .stat div { padding: 12px 14px; }
+html body .stat b { font-size: 24px; line-height: 1.3; }
+html body .stat span { font-size: 14px; line-height: 1.4; }
+html body .mon b { font-size: 14px; } html body .mon { font-size: 13px; }
+html body .today { border-top: 1px solid var(--line); font-size: 14px; }
+html body .mon small { font-size: 13px; } html body .stars { color: #855610; }
+html body .cal { font-size: 13px; } html body .cal .off { color: var(--sub); }
+/* 눈마을 — 수첩 · 범인 찍기 · 해결 */
+html body .clue { padding: 14px 0; border-top: 1px solid var(--line); }
+html body .clue b { font-size: 16px; } html body .clue span { font-size: 15px; line-height: 1.55; color: var(--sub); }
+html body .clue img, html body .ending img { border: 0; border-radius: 4px; }
+html body .card .pick { padding: 14px 16px; border: 1px solid var(--line); border-radius: 6px; background: var(--face2); font-size: 16px; }
+html body .ending p { padding: 0; border: 0; }
+
+/* 누구나 설정 */
+html body #a11y .q { margin: 18px 0 8px; font-size: 16px; } html body #a11y .q small { font-size: 14px; color: var(--sub); }
+html body #a11y .seg { gap: 0; width: fit-content; max-width: 100%; border: 1px solid var(--sub); border-radius: 4px; overflow: hidden; }
+html body #a11y .seg button { min-height: 42px; border: 0; border-radius: 0; background: none; color: var(--sub); }
+html body #a11y .seg button[aria-pressed="true"], html body #a11y .seg button[data-mv]:hover { background: var(--ink); color: var(--bg); }
+html body #a11y .seg button:focus-visible { outline-offset: -3px; }
+html body #a11y .row button { min-height: 44px; padding: 11px 18px; border: 0; background: var(--spine); color: var(--on-spine); }
+html body #savewarn, html body #gllost { border: 0 !important; border-radius: 8px !important; }
+
+@media (max-width: 480px) { html body .card, html body #a11y .card { padding: 20px 18px 18px; } html body .hud { gap: 6px; } html body #toast { top: 108px; width: max-content; } html body #acts { gap: 6px; } html body #acts .btn:has(small) { min-width: 66px; padding: 6px 6px 5px; } }
+@media (prefers-reduced-motion: reduce) { html body .btn { transition: none; } }

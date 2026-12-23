@@ -2,6 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>새벽 수산시장 경매 — 이름 없는 세계</title>
+<link rel="stylesheet" href="../skin.css">
 <link rel="modulepreload" href="../vendor/three-0.160.0.module.min.js">
 <meta name="description" content="오늘 들어온 생선 보고 낙찰가 맞히기, 얼음 한 삽, 새벽 해장국.">
 <link rel="canonical" href="https://swbins.github.io/mini/fish-auction/">
@@ -22,7 +23,7 @@
 (function () {
   var done = false, wrap = document.createElement('div');
   wrap.id = 'boot';
-  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#f4ecdc;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#EEF3EA;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
   var box = document.createElement('div');
   box.setAttribute('role', 'status');
   box.style.maxWidth = '420px';
@@ -30,7 +31,7 @@
   function text(t, big) { var p = document.createElement('p'); p.textContent = t; p.style.cssText = 'margin:0 0 10px' + (big ? ';font-size:20px;font-weight:700' : ''); box.appendChild(p); return p; }
   function link(t, href) {
     var a = document.createElement('a'); a.textContent = t; a.href = href;
-    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#f4ecdc;color:#2b2620;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
+    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#EEF3EA;color:#22302D;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
   }
   function again() { link('다시 불러오기', location.href).addEventListener('click', function (e) { e.preventDefault(); location.reload(); }); }
   function others() { link('한겨울 사진관 — 그림으로 하는 추리', '/hangyeoul/play/'); link('쉬어가기 — 운세·타로·심리테스트', '/rest/'); }
@@ -89,7 +90,7 @@ start({
     for (const x of [-11, -4, 4, 11]) box(0.3, 7, 0.3, 0x7a8088, x, 3.5, -9);   // 앞줄 기둥은 카메라를 가려 뺌
     for (const x of [-6, 0, 6]) { const t = box(3, 0.08, 0.2, new THREE.MeshBasicMaterial({color: 0xe8f4ff}), x, 5.2, -2); t.castShadow = false; }
     box(26, 6, 0.4, 0x3a424c, 0, 3, -10.8);
-    sign(['위판장 3번 줄', '경매 04:30'], 4, 1.2, '#f4ecdc', '#2f5a4a', 0, 4.6, -10.55, 0, [60, 40]);
+    sign(['위판장 3번 줄', '경매 04:30'], 4, 1.2, '#EEF3EA', '#2f5a4a', 0, 4.6, -10.55, 0, [60, 40]);
     // 젖은 바닥 반짝이(물웅덩이)
     for (const [x, z, s] of [[-5, 4, 1.4], [6, 5, 1], [1, 2, 0.8]]) { const p = new THREE.Mesh(new THREE.CircleGeometry(s, 20), new THREE.MeshBasicMaterial({color: 0x6a8aa8, transparent: true, opacity: .35})); p.rotation.x = -Math.PI / 2; p.position.set(x, 0.015, z); scene.add(p); }
     // 스티로폼 상자 줄 + 오늘의 생선
@@ -124,7 +125,7 @@ start({
       const [name, , , , base] = todayFish(c), s = seed(c), n = (c.today().bid || 0);
       const real = base + ((s * 7 + n * 3) % 9) - 3, three = [real - 2 - (s % 2), real, real + 3 + (n % 2)], r = (s + n) % 3, opts = [...three.slice(r), ...three.slice(0, r)];
       [0, .25, .5].forEach(w => c.beep(1300, .12, w, 'triangle', .07)); c.doAct(c.boss.o, 'wave'); c.bell.rotation.z = .4; setTimeout(() => c.bell.rotation.z = 0, 700);
-      c.play(`<h3>${name} 한 상자 — 얼마에 떨어질까?</h3><p style="font-size:13px;color:#685c4c">경매사: 「자, ${base - 4}부터! 올라갑니다~」<br>중매인들 손가락이 바쁘게 움직여요</p>
+      c.play(`<h3>${name} 한 상자 — 얼마에 떨어질까?</h3><p style="font-size:13px;color:#4A5A54">경매사: 「자, ${base - 4}부터! 올라갑니다~」<br>중매인들 손가락이 바쁘게 움직여요</p>
         <div class="row" style="justify-content:center;margin:14px 0" id="ops">${opts.map(v => `<button class="btn" data-v="${v}">${v}만 원</button>`).join('')}</div><p id="msg" style="min-height:24px"></p>`,
         (el, close) => {
           el.querySelectorAll('#ops button').forEach(b => b.onclick = () => {
@@ -144,7 +145,7 @@ start({
       c.doAct(c.player, 'sip'); const n = c.count('soup');
       c.toast('🍲 ' + SOUP[(seed(c) + n - 1) % SOUP.length], 3000); setTimeout(done, 2400); }},
   ],
-  recExtra: c => `<p style="font-size:13px;color:#685c4c">낙찰가 맞힌 횟수 모두 ${c.DB.total.hit || 0}번</p>`,
+  recExtra: c => `<p style="font-size:13px;color:#4A5A54">낙찰가 맞힌 횟수 모두 ${c.DB.total.hit || 0}번</p>`,
   onEnter(c) { c.toast(`🦀 「오늘은 ${todayFish(c)[0]}가 좋아요. 종 곧 울려요」`, 3200); },
 });
 </script></body></html>

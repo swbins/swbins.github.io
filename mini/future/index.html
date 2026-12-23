@@ -2,6 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>2100년 서울 — 이름 없는 세계</title>
+<link rel="stylesheet" href="../skin.css">
 <link rel="modulepreload" href="../vendor/three-0.160.0.module.min.js">
 <meta name="description" content="하늘 택시, 로봇 커피, 옛날 물건 박물관.">
 <link rel="canonical" href="https://swbins.github.io/mini/future/">
@@ -22,7 +23,7 @@
 (function () {
   var done = false, wrap = document.createElement('div');
   wrap.id = 'boot';
-  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#f4ecdc;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#EEF3EA;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
   var box = document.createElement('div');
   box.setAttribute('role', 'status');
   box.style.maxWidth = '420px';
@@ -30,7 +31,7 @@
   function text(t, big) { var p = document.createElement('p'); p.textContent = t; p.style.cssText = 'margin:0 0 10px' + (big ? ';font-size:20px;font-weight:700' : ''); box.appendChild(p); return p; }
   function link(t, href) {
     var a = document.createElement('a'); a.textContent = t; a.href = href;
-    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#f4ecdc;color:#2b2620;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
+    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#EEF3EA;color:#22302D;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
   }
   function again() { link('다시 불러오기', location.href).addEventListener('click', function (e) { e.preventDefault(); location.reload(); }); }
   function others() { link('한겨울 사진관 — 그림으로 하는 추리', '/hangyeoul/play/'); link('쉬어가기 — 운세·타로·심리테스트', '/rest/'); }
@@ -164,7 +165,7 @@ start({
     const dN = dayNum(c.now()); c.todayItem = ITEMS[dN % ITEMS.length];
     box(1.8, 1, 1.8, 0x3a4256, -7, .5, -6.5); solid(-7, -6.5, 2, 2);
     const gl = box(1.5, 1, 1.5, glass(), -7, 1.55, -6.5); gl.castShadow = false;
-    sign([c.todayItem.n], 1.5, .42, '#e8e4d8', '#2b2620', -7, .5, -5.59, 0, [52]);
+    sign([c.todayItem.n], 1.5, .42, '#e8e4d8', '#22302D', -7, .5, -5.59, 0, [52]);
     sign(['옛날 물건 박물관', '2020년대 관'], 3.4, 1, '#10203a', '#7fe9ff', -7, 3.4, -9, 0, [46, 28]);
     const IG = new THREE.Group(); IG.position.set(-7, 1.1, -6.5); scene.add(IG);
     { const i = ITEMS.indexOf(c.todayItem), S = (g, x, y, z, col, p = IG) => put(new THREE.Mesh(g, lm(col)), x, y, z, p);
@@ -238,9 +239,9 @@ start({
     {id: 'coffee', icon: '☕', label: '커피', spot: [7, -4.7], face: Math.PI, run(c, done) {
       const ING = ['원두', '물', '우유', '얼음', '시럽', '뚜껑'], pick = [...ING].sort(() => Math.random() - .5).slice(0, 4), menu = MENU[dayNum(c.now()) % MENU.length];
       c.robot.say('talk'); c.robot.wave(1.6); c.beep(700, .08, 0, 'sine');
-      c.play(`<h3>카페-7 의 주문</h3><p style="font-size:13px;color:#685c4c">오늘의 메뉴 「${menu}」 · 말한 순서대로 재료를 눌러요</p>
+      c.play(`<h3>카페-7 의 주문</h3><p style="font-size:13px;color:#4A5A54">오늘의 메뉴 「${menu}」 · 말한 순서대로 재료를 눌러요</p>
         <div id="ord" style="font-size:17px;font-weight:800;min-height:30px;margin:8px 0"></div>
-        <div style="height:6px;background:#d9ceb8;border-radius:3px;overflow:hidden"><i id="bar" style="display:block;height:100%;width:100%;background:#c9472f"></i></div>
+        <div style="height:6px;background:#d9ceb8;border-radius:3px;overflow:hidden"><i id="bar" style="display:block;height:100%;width:100%;background:#AD431A"></i></div>
         <div id="pad" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px"></div>
         <p id="msg" style="min-height:22px;font-size:14px;margin:4px 0"></p>
         <div class="row" style="justify-content:center"><button class="btn" id="again">다시 듣기</button><button class="btn" id="quit">그만두기</button></div>`,
@@ -266,14 +267,14 @@ start({
     {id: 'museum', icon: '🏛', label: '옛날 물건', spot: [-7, -4.6], face: Math.PI, run(c, done) {
       const it = c.todayItem, got = new Set(c.DB.museum || []), isNew = !got.has(it.n); got.add(it.n); c.DB.museum = [...got]; c.count('museum');
       c.dialog('오늘의 전시 · ' + it.n, `2020년대 관 · 모은 물건 ${got.size}/${ITEMS.length}`,
-        `<p style="font-size:16px">${it.d}</p><p style="font-size:13px;color:#685c4c">사실 하나 — ${it.f}</p>` + (isNew ? '<p style="font-size:13px;color:#c9472f">새로 본 물건이에요</p>' : '') + '<p style="font-size:12px;color:#685c4c">전시는 하루에 하나. 내일은 다른 물건.</p>',
+        `<p style="font-size:16px">${it.d}</p><p style="font-size:13px;color:#4A5A54">사실 하나 — ${it.f}</p>` + (isNew ? '<p style="font-size:13px;color:#AD431A">새로 본 물건이에요</p>' : '') + '<p style="font-size:12px;color:#4A5A54">전시는 하루에 하나. 내일은 다른 물건.</p>',
         [['다음에 또', done, 'main']]); }},
     {id: 'weather', icon: '🌦', label: '날씨 창', spot: [7.4, 1], face: Math.PI / 2, run(c, done) {
       const pickW = w => () => { c.setW(w); c.DB.w = w; c.DB.wd = c.dkey(c.now()); c.count('weather'); c.doAct(c.player, 'stretch'); c.toast(`🌦 ${WEATHER[w][0]} — ${WEATHER[w][1]}`, 4200); c.beep(w === 'rain' ? 300 : 700, .15, 0, 'sine'); setTimeout(done, 1500); };
       c.dialog('날씨 창', '이 정류장 하늘만 바뀌어요 · 오늘 하루', '<p>오늘 하늘은 어떻게 할까요?</p>',
         [['맑음', pickW('clear')], ['비', pickW('rain')], ['눈', pickW('snow')], ['그만두기', done]]); }},
   ],
-  recExtra: c => `<p style="font-size:13px;color:#685c4c">모은 옛날 물건: ${(c.DB.museum || []).join(' · ') || '아직 없음'} (${(c.DB.museum || []).length}/${ITEMS.length})</p>`,
+  recExtra: c => `<p style="font-size:13px;color:#4A5A54">모은 옛날 물건: ${(c.DB.museum || []).join(' · ') || '아직 없음'} (${(c.DB.museum || []).length}/${ITEMS.length})</p>`,
   onEnter(c) { c.toast(c.visits() > 1 ? `🌃 또 오셨네요. ${c.visits()}번째 정류장` : '🌃 2100년 서울, 하늘 정류장에 어서 오세요', 3200); },
 });
 </script></body></html>

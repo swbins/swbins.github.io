@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>몽글숲 — 이름 없는 세계</title>
+<link rel="stylesheet" href="../skin.css">
 <link rel="modulepreload" href="../vendor/three-0.160.0.module.min.js">
 <meta name="description" content="날마다 숨는 몽글이가 바뀌는 숲. 열매 건네고 친구 모으기 — 다른 사람도 같이 돌아다녀요.">
 <link rel="canonical" href="https://swbins.github.io/mini/mong/">
@@ -20,26 +21,26 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
 <style>
-  html,body{margin:0;height:100%;overflow:hidden;background:#1d2a1f;font-family:"Pretendard","Malgun Gothic",sans-serif;color:#2b2620}
+  html,body{margin:0;height:100%;overflow:hidden;background:#1d2a1f;font-family:"Pretendard","Malgun Gothic",sans-serif;color:#22302D}
   canvas{display:block;touch-action:none}
   .hud{position:fixed;left:12px;top:12px;right:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;z-index:5}
-  .chip{background:#f4ecdc;border:1.5px solid #2b2620;border-radius:4px;padding:6px 10px;font-size:13px;box-shadow:2px 2px 0 #2b2620}
-  .btn{background:#f4ecdc;border:1.5px solid #2b2620;border-radius:4px;padding:8px 14px;font-size:14px;cursor:pointer;box-shadow:2px 2px 0 #2b2620;font-family:inherit;color:#2b2620}
-  .btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 #2b2620}
-  .btn.main{background:#3f7a4a;color:#fff8ec}
+  .chip{background:#EEF3EA;border:1px solid #8A9A90;border-radius:4px;padding:6px 10px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+  .btn{background:#EEF3EA;border:1px solid #8A9A90;border-radius:4px;padding:8px 14px;font-size:14px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2);font-family:inherit;color:#22302D}
+  .btn:active{transform:translate(1px,1px);box-shadow:0 4px 14px rgba(0,0,0,.2)}
+  .btn.main{background:#3f7a4a;color:#FFFFFF}
   #act{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);display:none;z-index:5;font-size:16px;padding:12px 22px;white-space:nowrap}
   #acts{position:fixed;left:12px;bottom:28px;display:flex;flex-direction:column;gap:8px;z-index:5}
   #acts .btn{width:46px;height:46px;padding:0;font-size:20px;border-radius:50%}
-  #toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:#2b2620;color:#f4ecdc;padding:8px 14px;border-radius:4px;font-size:14px;opacity:0;transition:opacity .3s;z-index:6;pointer-events:none;max-width:86vw;text-align:center}
+  #toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:#22302D;color:#EEF3EA;padding:8px 14px;border-radius:4px;font-size:14px;opacity:0;transition:opacity .3s;z-index:6;pointer-events:none;max-width:86vw;text-align:center}
   .panel{position:fixed;inset:0;background:rgba(10,18,12,.55);display:none;align-items:center;justify-content:center;z-index:10}
-  .card{background:#f4ecdc;border:2px solid #2b2620;box-shadow:4px 4px 0 #2b2620;border-radius:6px;max-width:460px;width:88vw;max-height:82vh;overflow:auto;padding:18px 18px 14px;box-sizing:border-box}
+  .card{background:#EEF3EA;border:2px solid #22302D;box-shadow:0 4px 14px rgba(0,0,0,.2);border-radius:6px;max-width:460px;width:88vw;max-height:82vh;overflow:auto;padding:18px 18px 14px;box-sizing:border-box}
   .card h3{margin:0 0 4px;font-size:18px}
-  .card .who{font-size:12px;color:#685c4c;margin-bottom:10px}
+  .card .who{font-size:12px;color:#4A5A54;margin-bottom:10px}
   .card p{line-height:1.6;margin:6px 0;font-size:15px}
   .card .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
   #intro .card{text-align:center}
   .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-  .mon{border:1.5px solid #2b2620;border-radius:4px;background:#fffaf0;padding:6px 4px;text-align:center;font-size:12px;cursor:pointer}
+  .mon{border:1px solid #8A9A90;border-radius:4px;background:#FAFBF7;padding:6px 4px;text-align:center;font-size:12px;cursor:pointer}
   .mon img{width:100%;aspect-ratio:1;display:block}
   .mon b{display:block;font-size:13px}
   .mon.no{opacity:.55;cursor:default}
@@ -47,7 +48,7 @@
   .mon.pet{outline:3px solid #3f7a4a}
   .stars{color:#c9872f;letter-spacing:-1px}
   #game canvas{width:260px;height:260px;margin:4px auto;display:block;touch-action:manipulation}
-  .today{font-size:13px;color:#5a4f42;border-top:1px dashed #b3a58c;margin-top:10px;padding-top:8px}
+  .today{font-size:13px;color:#4A5A54;border-top:1px dashed #8A9A90;margin-top:10px;padding-top:8px}
 </style>
 </head>
 <body>
@@ -56,7 +57,7 @@
 (function () {
   var done = false, wrap = document.createElement('div');
   wrap.id = 'boot';
-  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#f4ecdc;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#EEF3EA;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
   var box = document.createElement('div');
   box.setAttribute('role', 'status');
   box.style.maxWidth = '420px';
@@ -64,7 +65,7 @@
   function text(t, big) { var p = document.createElement('p'); p.textContent = t; p.style.cssText = 'margin:0 0 10px' + (big ? ';font-size:20px;font-weight:700' : ''); box.appendChild(p); return p; }
   function link(t, href) {
     var a = document.createElement('a'); a.textContent = t; a.href = href;
-    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#f4ecdc;color:#2b2620;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
+    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#EEF3EA;color:#22302D;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
   }
   function again() { link('다시 불러오기', location.href).addEventListener('click', function (e) { e.preventDefault(); location.reload(); }); }
   function others() { link('한겨울 사진관 — 그림으로 하는 추리', '/hangyeoul/play/'); link('쉬어가기 — 운세·타로·심리테스트', '/rest/'); }
@@ -113,7 +114,7 @@
   <div class="who" id="introW"></div>
   <p>숲 곳곳에 몽글이들이 숨어 있어요.<br>다가가서 열매를 건네면 친구가 돼요.</p>
   <p class="today" id="introToday"></p>
-  <p style="color:#685c4c;font-size:13px">바닥을 누르거나 방향키·WASD 로 걷기<br>몽글이는 날마다 바뀌고, 모두 같은 자리에 나와요<br>밤(저녁 7시~아침 6시)에만 나오는 친구도 있어요<br>다른 사람 옆에서 🔁 교환 — 서로 친구를 소개해요(하루 3마리까지)</p>
+  <p style="color:#4A5A54;font-size:13px">바닥을 누르거나 방향키·WASD 로 걷기<br>몽글이는 날마다 바뀌고, 모두 같은 자리에 나와요<br>밤(저녁 7시~아침 6시)에만 나오는 친구도 있어요<br>다른 사람 옆에서 🔁 교환 — 서로 친구를 소개해요(하루 3마리까지)</p>
   <div class="row" style="justify-content:center"><button class="btn main" id="start">숲으로 들어가기</button></div>
 </div></div>
 
@@ -225,8 +226,8 @@ for(let i=0;i<DUST;i++){dp[i*3]=(Math.random()-.5)*90;dp[i*3+1]=0.5+Math.random(
 dustGeo.setAttribute('position',new THREE.BufferAttribute(dp,3));if(DUST)scene.add(new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xfff09a,size:3,sizeAttenuation:false})));
 
 function label(text,scale=0.45){const c=document.createElement('canvas'),g=c.getContext('2d');g.font='bold 44px Malgun Gothic, sans-serif';const w=g.measureText(text).width+40;
-  c.width=w;c.height=72;g.fillStyle='#f4ecdc';g.fillRect(0,0,w,72);g.strokeStyle='#2b2620';g.lineWidth=5;g.strokeRect(2,2,w-4,68);
-  g.fillStyle='#2b2620';g.font='bold 44px Malgun Gothic, sans-serif';g.textBaseline='middle';g.fillText(text,20,38);
+  c.width=w;c.height=72;g.fillStyle='#EEF3EA';g.fillRect(0,0,w,72);g.strokeStyle='#22302D';g.lineWidth=5;g.strokeRect(2,2,w-4,68);
+  g.fillStyle='#22302D';g.font='bold 44px Malgun Gothic, sans-serif';g.textBaseline='middle';g.fillText(text,20,38);
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(w/72*scale,scale,1);s.renderOrder=10;return s;}
 
 /* ── 몽글이 만들기 — 그림 파일 없이 도형으로 ── */
@@ -321,11 +322,11 @@ function interact(){if(!near&&nearP&&!busy){tradeStart(nearP);return;}
   const cv=$('dlgB').querySelector('canvas'),cx=cv.getContext('2d');
   const thumb=monThumb(s.id);
   function draw(){if(done)return;const T=((performance.now()-t0)/1000)%speed/speed,r=230*(1-T)+20;
-    cx.clearRect(0,0,520,520);cx.fillStyle='#fffaf0';cx.fillRect(0,0,520,520);
+    cx.clearRect(0,0,520,520);cx.fillStyle='#FAFBF7';cx.fillRect(0,0,520,520);
     if(thumb.complete)cx.drawImage(thumb,130,120,260,260);
     cx.lineWidth=26;cx.strokeStyle='rgba(63,122,74,.35)';cx.beginPath();cx.arc(260,260,118,0,Math.PI*2);cx.stroke();
-    cx.lineWidth=8;cx.strokeStyle=flash>0?(flashOk?'#3f7a4a':'#c9472f'):'#2b2620';cx.beginPath();cx.arc(260,260,r,0,Math.PI*2);cx.stroke();
-    cx.fillStyle='#2b2620';cx.font='bold 34px Malgun Gothic';cx.textAlign='center';cx.fillText('🍓'.repeat(hits)+'·'.repeat(need-hits),260,500);
+    cx.lineWidth=8;cx.strokeStyle=flash>0?(flashOk?'#3f7a4a':'#AD431A'):'#22302D';cx.beginPath();cx.arc(260,260,r,0,Math.PI*2);cx.stroke();
+    cx.fillStyle='#22302D';cx.font='bold 34px Malgun Gothic';cx.textAlign='center';cx.fillText('🍓'.repeat(hits)+'·'.repeat(need-hits),260,500);
     cx.fillText('✕'.repeat(miss),260,50);if(flash>0)flash--;requestAnimationFrame(draw);}
   draw();
   const press=e=>{if(done)return;e&&e.preventDefault&&e.preventDefault();const T=((performance.now()-t0)/1000)%speed/speed,r=230*(1-T)+20;
@@ -340,7 +341,7 @@ function interact(){if(!near&&nearP&&!busy){tradeStart(nearP);return;}
     const first=!book[s.id];book[s.id]={n:(book[s.id]?.n||0)+1,first:book[s.id]?.first||dayKey};LS.set('mong-book',book);
     s.obj.userData.hop=1.2;doAct(player,'cheer');beep(1320);beep(1760,.12,.13);liveSend({t:'a',k:'f'+s.id});refreshCnt();
     setTimeout(()=>dialog(first?'새 친구! '+m.n:jo(m.n,'과','와')+' 또 만났어요',m.k+' · 드묾 '+'★'.repeat(m.r),
-      `<img src="${monThumb(s.id).src}" style="width:160px;display:block;margin:0 auto"><p>${m.d}</p><p style="font-size:13px;color:#685c4c">만난 횟수 ${book[s.id].n}번${first?' · 몽글 수첩에 적었어요':''}</p>`,
+      `<img src="${monThumb(s.id).src}" style="width:160px;display:block;margin:0 auto"><p>${m.d}</p><p style="font-size:13px;color:#4A5A54">만난 횟수 ${book[s.id].n}번${first?' · 몽글 수첩에 적었어요':''}</p>`,
       [['같이 다니기',()=>setPet(s.id),'main'],['숲으로',null]]),700);
     s.away=60;}   // 1분 동안 이 자리엔 안 보임(다른 친구 찾으러)
 }
@@ -364,7 +365,7 @@ $('bookBtn').onclick=()=>{
     [['혼자 다니기',()=>setPet(null)],['닫기',null,'main']]);
   $('dlgB').querySelectorAll('.mon').forEach(el=>el.onclick=()=>{const i=+el.dataset.i;if(!book[i])return;
     const m=MONS[i];$('dlg').style.display='none';busy=false;
-    dialog(m.n,m.k+' · 드묾 '+'★'.repeat(m.r),`<img src="${monThumb(i).src}" style="width:160px;display:block;margin:0 auto"><p>${m.d}</p><p style="font-size:13px;color:#685c4c">처음 만난 날 ${book[i].first} · 만난 횟수 ${book[i].n}번${book[i].from?' · '+esc(book[i].from)+' 님이 소개':''}</p>`,
+    dialog(m.n,m.k+' · 드묾 '+'★'.repeat(m.r),`<img src="${monThumb(i).src}" style="width:160px;display:block;margin:0 auto"><p>${m.d}</p><p style="font-size:13px;color:#4A5A54">처음 만난 날 ${book[i].first} · 만난 횟수 ${book[i].n}번${book[i].from?' · '+esc(book[i].from)+' 님이 소개':''}</p>`,
       [['같이 다니기',()=>setPet(i),'main'],['닫기',null]]);});
 };
 

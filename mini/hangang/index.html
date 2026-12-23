@@ -2,6 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>한강 돗자리 — 이름 없는 세계</title>
+<link rel="stylesheet" href="../skin.css">
 <link rel="modulepreload" href="../vendor/three-0.160.0.module.min.js">
 <meta name="description" content="치킨 배달, 연 날리기, 노을 보기, 한강 라면.">
 <link rel="canonical" href="https://swbins.github.io/mini/hangang/">
@@ -22,7 +23,7 @@
 (function () {
   var done = false, wrap = document.createElement('div');
   wrap.id = 'boot';
-  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#f4ecdc;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#EEF3EA;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
   var box = document.createElement('div');
   box.setAttribute('role', 'status');
   box.style.maxWidth = '420px';
@@ -30,7 +31,7 @@
   function text(t, big) { var p = document.createElement('p'); p.textContent = t; p.style.cssText = 'margin:0 0 10px' + (big ? ';font-size:20px;font-weight:700' : ''); box.appendChild(p); return p; }
   function link(t, href) {
     var a = document.createElement('a'); a.textContent = t; a.href = href;
-    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#f4ecdc;color:#2b2620;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
+    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#EEF3EA;color:#22302D;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
   }
   function again() { link('다시 불러오기', location.href).addEventListener('click', function (e) { e.preventDefault(); location.reload(); }); }
   function others() { link('한겨울 사진관 — 그림으로 하는 추리', '/hangyeoul/play/'); link('쉬어가기 — 운세·타로·심리테스트', '/rest/'); }
@@ -132,7 +133,7 @@ start({
     box(7.5, 0.9, 2.1, 0xf4f4f0, 0, 0.55, 0, ship); box(7.5, 0.12, 2.14, 0x2f6fb0, 0, 0.2, 0, ship);
     box(5.6, 0.9, 1.7, 0xe8ecef, -0.4, 1.45, 0, ship); box(3, 0.7, 1.4, 0xdfe5e8, -0.8, 2.2, 0, ship);
     box(5.2, 0.3, 0.02, 0x4a6a8a, -0.4, 1.5, 0.86, ship); lit(box(5.2, 0.3, 0.03, 0xfff0b0, -0.4, 1.5, 0.87, ship));
-    const sg = sign([shipOf(d)], 3.4, 0.6, '#2f6fb0', '#fff8ec', 0, 0.6, 1.08, 0, [56]); ship.add(sg); sg.position.set(0, 0.6, 1.08);
+    const sg = sign([shipOf(d)], 3.4, 0.6, '#2f6fb0', '#FFFFFF', 0, 0.6, 1.08, 0, [56]); ship.add(sg); sg.position.set(0, 0.6, 1.08);
     fx.push(dt => { ship.position.x += 0.8 * dt; if (ship.position.x > 36) ship.position.x = -36; });
     // 산책길 + 난간 + 가로등
     box(30, 0.03, 1.6, 0xa89a88, 0, 0.02, -8.6).castShadow = false; box(30, 0.06, 0.06, 0x888888, 0, 0.7, -9.85);
@@ -147,12 +148,12 @@ start({
     for (const [x, z] of [[-3, 1.6], [3, 1.6], [-3, 5.4], [3, 5.4]]) cyl(0.12, 0.14, 0.12, 0x8a8478, x, 0.1, z, undefined, 8);
     // 편의점 + 라면 기계 둘 + 파라솔 — 오른쪽
     box(4, 3.6, 6, 0xeceff1, 12.5, 1.8, -4); box(4.3, 0.4, 6.3, 0x2f6fb0, 12.5, 3.7, -4); solid(12.5, -4, 4, 6);
-    sign(['편의점', '24시'], 5.4, 1.1, '#2f9a5a', '#fff8ec', 10.47, 3.1, -4, -Math.PI / 2, [60, 30]);
+    sign(['편의점', '24시'], 5.4, 1.1, '#2f9a5a', '#FFFFFF', 10.47, 3.1, -4, -Math.PI / 2, [60, 30]);
     box(0.05, 2.2, 1.2, 0xdff4ff, 10.47, 1.1, -6.2); box(0.05, 1.2, 1.4, 0xfff2c0, 10.47, 1.8, -1.8);
     glowBall(0.15, 0xfff4d0, 9.8, 3.4, -4, 8, 10);
     [[-3.2, 0xf4f4f0], [-4.7, 0xc9472f]].forEach(([z, col]) => { box(0.9, 2, 1.2, col, 10, 1, z); solid(10, z, 0.9, 1.2);
       box(0.05, 0.9, 0.8, 0x222222, 9.52, 1.3, z); glowBall(0.06, 0x66ff88, 9.5, 1.8, z + 0.3, 0);
-      sign(['라면'], 1, 0.4, '#c9472f', '#fff8ec', 9.5, 2.25, z, -Math.PI / 2, [34]); });
+      sign(['라면'], 1, 0.4, '#AD431A', '#FFFFFF', 9.5, 2.25, z, -Math.PI / 2, [34]); });
     cyl(0.05, 0.05, 3, 0x888888, 6.5, 1.5, -6.2, undefined, 6); cyl(0.05, 1.5, 0.7, 0x2f9a5a, 6.5, 3.0, -6.2, undefined, 12);
     cyl(0.7, 0.7, 0.08, 0xf4ecdc, 6.5, 1, -6.2); solid(6.5, -6.2, 2.2, 2.2);
     for (const a of [0, Math.PI]) cyl(0.3, 0.3, 0.5, 0x3a6ab0, 6.5 + Math.cos(a) * 1.3, 0.25, -6.2, undefined, 10);
@@ -216,12 +217,12 @@ start({
     {id: 'kite', icon: '🪁', label: '연', spot: [-1.6, 4.0], face: Math.PI, run(c, done) {
       const d = c.now(), lvl = windLevel(d), base = 0.22 + lvl * 0.1, ph = seedOf(d) % 7, k = S.kite, LIMIT = 25;
       c.play(`<h3>연 날리기</h3><p style="font-size:13px;margin:4px 0">바람 세기에 줄을 맞춰요. ${LIMIT}초 동안 연을 높이 띄워 둬요.</p>
-        <div style="position:relative;height:90px;background:#bfe0f4;border:1.5px solid #2b2620;border-radius:4px;margin:8px 0;overflow:hidden"><span id="kt" style="position:absolute;left:46%;font-size:28px">🪁</span></div>
-        <div style="font-size:12px;text-align:left">바람 <span style="color:#685c4c">(${lvl}단계 ${WIND[lvl - 1]})</span></div>
-        <div style="height:10px;background:#e4d9c2;border:1.5px solid #2b2620;border-radius:4px;margin:2px 0 6px"><div id="wd" style="height:100%;background:#4a7ab0"></div></div>
-        <div style="font-size:12px;text-align:left">줄 <span style="color:#685c4c">(초록 띠 안에 맞춰요)</span></div>
-        <div style="position:relative;height:10px;background:#e4d9c2;border:1.5px solid #2b2620;border-radius:4px;margin:2px 0 6px"><div id="bd" style="position:absolute;top:0;height:100%;background:rgba(106,160,112,.55)"></div><div id="ln" style="position:relative;height:100%;background:#c9472f"></div></div>
-        <div style="height:6px;background:#e4d9c2;border-radius:3px;margin:6px 0"><div id="tm" style="height:100%;width:100%;background:#685c4c"></div></div>
+        <div style="position:relative;height:90px;background:#bfe0f4;border:1px solid #8A9A90;border-radius:4px;margin:8px 0;overflow:hidden"><span id="kt" style="position:absolute;left:46%;font-size:28px">🪁</span></div>
+        <div style="font-size:12px;text-align:left">바람 <span style="color:#4A5A54">(${lvl}단계 ${WIND[lvl - 1]})</span></div>
+        <div style="height:10px;background:#E0E8DA;border:1px solid #8A9A90;border-radius:4px;margin:2px 0 6px"><div id="wd" style="height:100%;background:#4a7ab0"></div></div>
+        <div style="font-size:12px;text-align:left">줄 <span style="color:#4A5A54">(초록 띠 안에 맞춰요)</span></div>
+        <div style="position:relative;height:10px;background:#E0E8DA;border:1px solid #8A9A90;border-radius:4px;margin:2px 0 6px"><div id="bd" style="position:absolute;top:0;height:100%;background:rgba(106,160,112,.55)"></div><div id="ln" style="position:relative;height:100%;background:#AD431A"></div></div>
+        <div style="height:6px;background:#E0E8DA;border-radius:3px;margin:6px 0"><div id="tm" style="height:100%;width:100%;background:#4A5A54"></div></div>
         <p id="msg" style="font-size:14px;min-height:22px;margin:4px 0"></p>
         <div class="row" style="justify-content:center;user-select:none;touch-action:none"><button class="btn" id="rw" style="width:90px">감기</button><button class="btn main" id="ou" style="width:90px">풀기</button><button class="btn" id="gu">그만</button></div>`,
         (el, close) => {
@@ -263,7 +264,7 @@ start({
       setTimeout(() => c.doAct(c.player, 'sip'), 7300);
       setTimeout(() => { c.hand.remove(cup); const n = c.count('ramen'); c.stamp('후루룩', n === 1 ? '한강에선 이 맛' : `오늘 ${n}번째 라면`); done(); }, 8600); }},
   ],
-  recExtra: c => `<p style="font-size:13px;color:#685c4c">노을 본 날 ${(c.DB.sunDays || []).length}일${c.DB.kiteBest ? ` · 연 최고 ${c.DB.kiteBest}초` : ''}</p>`,
+  recExtra: c => `<p style="font-size:13px;color:#4A5A54">노을 본 날 ${(c.DB.sunDays || []).length}일${c.DB.kiteBest ? ` · 연 최고 ${c.DB.kiteBest}초` : ''}</p>`,
   onEnter(c) { const d = c.now(), l = windLevel(d), s = `바람 ${l}단계(${WIND[l - 1]}) · 강에는 「${shipOf(d)}」`;
     c.toast(c.visits() > 1 ? `🧺 또 왔네요. ${c.visits()}번째 — ${s}` : `🧺 돗자리 깔기 좋은 자리다. ${s}`, 3800); },
 });

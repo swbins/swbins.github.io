@@ -2,6 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>동네 찜질방 — 이름 없는 세계</title>
+<link rel="stylesheet" href="../skin.css">
 <link rel="modulepreload" href="../vendor/three-0.160.0.module.min.js">
 <meta name="description" content="양머리 접기, 식혜, 계란 이마로 깨기, 불가마 버티기.">
 <link rel="canonical" href="https://swbins.github.io/mini/jjim/">
@@ -22,7 +23,7 @@
 (function () {
   var done = false, wrap = document.createElement('div');
   wrap.id = 'boot';
-  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#f4ecdc;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#EEF3EA;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
   var box = document.createElement('div');
   box.setAttribute('role', 'status');
   box.style.maxWidth = '420px';
@@ -30,7 +31,7 @@
   function text(t, big) { var p = document.createElement('p'); p.textContent = t; p.style.cssText = 'margin:0 0 10px' + (big ? ';font-size:20px;font-weight:700' : ''); box.appendChild(p); return p; }
   function link(t, href) {
     var a = document.createElement('a'); a.textContent = t; a.href = href;
-    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#f4ecdc;color:#2b2620;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
+    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#EEF3EA;color:#22302D;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
   }
   function again() { link('다시 불러오기', location.href).addEventListener('click', function (e) { e.preventDefault(); location.reload(); }); }
   function others() { link('한겨울 사진관 — 그림으로 하는 추리', '/hangyeoul/play/'); link('쉬어가기 — 운세·타로·심리테스트', '/rest/'); }
@@ -114,7 +115,7 @@ start({
     fx.push(dt => steam.forEach((m, i) => { m.userData.t += dt; const k = m.userData.t % 2; m.position.set(DX + Math.sin(i * 2 + k * 2) * 0.5, 1.4 + k * 1.2, DZ + 3.2); m.material.opacity = .28 * (1 - k / 2); m.scale.setScalar(1 + k); }));
     // 매점 (뒤쪽 오른편) — 식혜 통 · 맥반석 계란 · 냉장고
     box(7, 1.1, 1.6, 0x8a5a32, 9.5, 0.55, -9.3); box(7.2, 0.1, 1.8, 0xd8c8a8, 9.5, 1.15, -9.3); solid(9.5, -9.3, 7, 1.6);
-    sign(['매점', '오늘의 메뉴 · ' + menu[0]], 5.6, 1.4, '#2f6a52', '#fff8ec', 9.5, 4.2, -11.9, 0, [60, 30]);
+    sign(['매점', '오늘의 메뉴 · ' + menu[0]], 5.6, 1.4, '#2f6a52', '#FFFFFF', 9.5, 4.2, -11.9, 0, [60, 30]);
     cyl(0.4, 0.4, 0.8, 0xd9a860, 8, 1.6, -9.3); cyl(0.43, 0.43, 0.1, 0xb8bcc2, 8, 2.05, -9.3); box(0.12, 0.12, 0.2, 0x888888, 8, 1.4, -8.45);
     box(1.2, 0.25, 0.8, 0x8a6a4a, 11.2, 1.32, -9.3);
     for (const [x, z] of [[-0.3, -0.15], [0, 0.15], [0.3, -0.1], [-0.15, 0.2], [0.15, -0.25]]) ball(0.11, 0xc9a070, 11.2 + x, 1.55, -9.3 + z);
@@ -149,7 +150,7 @@ start({
       const u = c.player.userData; if (u.sheep) { u.head.remove(u.sheep); u.sheep = null; c.toast('양머리를 풀었다. 다시 말아 본다', 1400); }
       const ORD = STEPS, SHOW = shuffle(STEPS, Math.random), LIMIT = 25000;
       c.play(`<h3>양머리 만들기</h3><p style="font-size:14px;margin:4px 0">수건 한 장. 순서대로 눌러 주세요.</p>
-        <div style="height:8px;background:#e4d9c2;border:1.5px solid #2b2620;border-radius:4px;margin:8px 0"><div id="bar" style="height:100%;width:100%;background:#c9472f"></div></div>
+        <div style="height:8px;background:#E0E8DA;border:1px solid #8A9A90;border-radius:4px;margin:8px 0"><div id="bar" style="height:100%;width:100%;background:#AD431A"></div></div>
         <p id="msg" style="font-size:14px;min-height:22px;margin:6px 0">수건이 아직 말라 있다.</p>
         <div id="grid" style="display:flex;flex-direction:column;gap:6px;align-items:center;margin:8px 0"></div>
         <div class="row" style="justify-content:center"><button class="btn" id="giveup">그만두기</button></div>`,
@@ -183,7 +184,7 @@ start({
     {id: 'kiln', icon: '🔥', label: '불가마', spot: [DX, -6.0], face: Math.PI, run(c, done) {
       const sd = seedOf(c.now()), temp = 78 + sd % 13, base = 16 - (temp - 78) / 2, limit = base * 1.15 + Math.random() * 3; c.heat = 1.8;
       c.play(`<h3>불가마</h3><p style="font-size:14px;margin:4px 0">오늘 가마 ${temp}도 · 버틴 만큼 기록. 너무 오래 있으면 쓰러진다.</p>
-        <div style="height:8px;background:#e4d9c2;border:1.5px solid #2b2620;border-radius:4px;margin:8px 0"><div id="bar" style="height:100%;width:0;background:linear-gradient(90deg,#e0a040,#c9472f)"></div></div>
+        <div style="height:8px;background:#E0E8DA;border:1px solid #8A9A90;border-radius:4px;margin:8px 0"><div id="bar" style="height:100%;width:0;background:linear-gradient(90deg,#e0a040,#AD431A)"></div></div>
         <div id="sec" style="font-size:36px;font-weight:800;margin:6px 0">0.0초</div>
         <p id="msg" style="font-size:14px;min-height:22px;margin:4px 0">문턱에서 발이 뜨겁다.</p>
         <div class="row" style="justify-content:center"><button class="btn main" id="go">들어간다</button><button class="btn" id="giveup">그만두기</button></div>`,
@@ -203,7 +204,7 @@ start({
         }); }},
   ],
   recExtra: c => { const d = c.now(), sd = seedOf(d);
-    return `<p style="font-size:13px;color:#685c4c">오늘 가마 ${78 + sd % 13}도 · 메뉴 ${MENU[sd % MENU.length][0]} · TV ${TV[(sd * 3 + 1) % TV.length]}${c.DB.kilnBest ? `<br>불가마 최고 ${c.DB.kilnBest}초` : ''}${c.DB.sheepBest ? ` · 양머리 최고 ${c.DB.sheepBest}초` : ''}</p>`; },
+    return `<p style="font-size:13px;color:#4A5A54">오늘 가마 ${78 + sd % 13}도 · 메뉴 ${MENU[sd % MENU.length][0]} · TV ${TV[(sd * 3 + 1) % TV.length]}${c.DB.kilnBest ? `<br>불가마 최고 ${c.DB.kilnBest}초` : ''}${c.DB.sheepBest ? ` · 양머리 최고 ${c.DB.sheepBest}초` : ''}</p>`; },
   onEnter(c) { c.toast(c.visits() > 1 ? `또 왔네요. ${c.visits()}번째 — 오늘도 목침은 딱딱하다` : '찜질복이 한 치수 크다. 바닥은 따뜻하다', 3200); },
 });
 </script></body></html>

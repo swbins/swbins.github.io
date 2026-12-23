@@ -2,6 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>옥상 별 캠핑 — 이름 없는 세계</title>
+<link rel="stylesheet" href="../skin.css">
 <link rel="modulepreload" href="../vendor/three-0.160.0.module.min.js">
 <meta name="description" content="날마다 바뀌는 별자리를 잇고, 소원 등불을 날려요.">
 <link rel="canonical" href="https://swbins.github.io/mini/rooftop/">
@@ -22,7 +23,7 @@
 (function () {
   var done = false, wrap = document.createElement('div');
   wrap.id = 'boot';
-  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#f4ecdc;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#EEF3EA;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
   var box = document.createElement('div');
   box.setAttribute('role', 'status');
   box.style.maxWidth = '420px';
@@ -30,7 +31,7 @@
   function text(t, big) { var p = document.createElement('p'); p.textContent = t; p.style.cssText = 'margin:0 0 10px' + (big ? ';font-size:20px;font-weight:700' : ''); box.appendChild(p); return p; }
   function link(t, href) {
     var a = document.createElement('a'); a.textContent = t; a.href = href;
-    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#f4ecdc;color:#2b2620;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
+    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#EEF3EA;color:#22302D;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
   }
   function again() { link('다시 불러오기', location.href).addEventListener('click', function (e) { e.preventDefault(); location.reload(); }); }
   function others() { link('한겨울 사진관 — 그림으로 하는 추리', '/hangyeoul/play/'); link('쉬어가기 — 운세·타로·심리테스트', '/rest/'); }
@@ -118,7 +119,7 @@ start({
   acts: [
     {id: 'stars', icon: '✨', label: '별 잇기', spot: [0, -0.5], face: Math.PI, run(c, done) {
       const d = c.now(), S = SKY[(d.getDate() + d.getMonth() * 3) % SKY.length];
-      c.play(`<h3>오늘의 별자리</h3><p style="font-size:13px;color:#685c4c">밝은 별부터 차례로 눌러 이어요 (1번이 깜빡여요)</p>
+      c.play(`<h3>오늘의 별자리</h3><p style="font-size:13px;color:#4A5A54">밝은 별부터 차례로 눌러 이어요 (1번이 깜빡여요)</p>
         <svg id="sv" viewBox="0 0 100 100" style="width:100%;max-width:320px;background:#0b1030;border-radius:6px;touch-action:none"></svg><p id="msg"></p>`,
         (el, close) => {
           const sv = el.querySelector('#sv'); let k = 0;
@@ -130,14 +131,14 @@ start({
             if (i !== k) { c.beep(220, .08); el.querySelector('#msg').textContent = '그 별 말고, 깜빡이는 별'; return; }
             k++; c.beep(600 + k * 90, .1, 0, 'sine'); draw();
             if (k === S.p.length) { const got = new Set(c.DB.sky || []); const isNew = !got.has(S.n); got.add(S.n); c.DB.sky = [...got]; c.count('stars');
-              el.querySelector('#msg').innerHTML = `<b>${S.n}</b>${isNew ? ' — 새로 찾았어요!' : ''}<br><span style="font-size:13px;color:#685c4c">모은 별자리 ${got.size}/${SKY.length} · 내일은 다른 별자리</span>`;
+              el.querySelector('#msg').innerHTML = `<b>${S.n}</b>${isNew ? ' — 새로 찾았어요!' : ''}<br><span style="font-size:13px;color:#4A5A54">모은 별자리 ${got.size}/${SKY.length} · 내일은 다른 별자리</span>`;
               setTimeout(() => { close(); c.stamp('✨', S.n); done(); }, 1800); } };
         }); }},
     {id: 'ramen', icon: '🍜', label: '라면', spot: [2.8, -1.9], face: Math.PI, run(c, done) {
       c.beep(200, .5, 0, 'sine', .04); c.toast('🔥 물 끓이는 중…', 1500);
       setTimeout(() => { c.doAct(c.player, 'sip'); const n = c.count('ramen'); c.toast(n === 1 ? '🍜 밤에 먹는 라면이 제일 맛있어요' : `🍜 ${n}그릇째… 내일 얼굴 부어요`); setTimeout(done, 2200); }, 1600); }},
     {id: 'wish', icon: '🏮', label: '소원', run(c, done) {
-      c.dialog('소원 하나', '이 기기에만 남아요 · 하늘로 올라가요', `<input id="wsh" maxlength="40" placeholder="예: 이번 주는 칼퇴" style="width:100%;box-sizing:border-box;padding:10px;font-size:16px;border:1.5px solid #2b2620;border-radius:4px;font-family:inherit">`,
+      c.dialog('소원 하나', '이 기기에만 남아요 · 하늘로 올라가요', `<input id="wsh" maxlength="40" placeholder="예: 이번 주는 칼퇴" style="width:100%;box-sizing:border-box;padding:10px;font-size:16px;border:1px solid #8A9A90;border-radius:4px;font-family:inherit">`,
         [['그만두기', done], ['날리기', () => {
           const w = (document.getElementById('wsh')?.value || '').trim() || '오늘보다 내일';
           c.DB.wishes = [...(c.DB.wishes || []), {d: c.dkey(c.now()), w}].slice(-30); c.count('wish');
@@ -149,7 +150,7 @@ start({
       c.doAct(c.player, 'crouch'); c.meteor(); const n = c.count('lie');
       setTimeout(() => c.toast(n % 3 === 1 ? '🌠 방금 별똥별! 소원 빌었어요?' : ['🌙 바람이 시원해요', '🌙 멀리 차 소리', '🌙 내일 걱정은 내일'][n % 3]), 900); setTimeout(done, 1600); }},
   ],
-  recExtra: c => `<p style="font-size:13px;color:#685c4c">모은 별자리: ${(c.DB.sky || []).join(' · ') || '아직 없음'}</p>` + ((c.DB.wishes || []).length ? `<p style="font-size:13px">최근 소원: 「${c.DB.wishes.at(-1).w}」</p>` : ''),
+  recExtra: c => `<p style="font-size:13px;color:#4A5A54">모은 별자리: ${(c.DB.sky || []).join(' · ') || '아직 없음'}</p>` + ((c.DB.wishes || []).length ? `<p style="font-size:13px">최근 소원: 「${c.DB.wishes.at(-1).w}」</p>` : ''),
   onEnter(c) { c.toast('🌙 바람 좋다. 오늘 별 잘 보여요', 3000); },
 });
 </script></body></html>

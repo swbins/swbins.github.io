@@ -2,6 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>조선 장터 — 이름 없는 세계</title>
+<link rel="stylesheet" href="../skin.css">
 <link rel="modulepreload" href="../vendor/three-0.160.0.module.min.js">
 <meta name="description" content="오일장에서 옹기 값을 깎고, 주막 국밥 한 그릇.">
 <link rel="canonical" href="https://swbins.github.io/mini/joseon/">
@@ -22,7 +23,7 @@
 (function () {
   var done = false, wrap = document.createElement('div');
   wrap.id = 'boot';
-  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#f4ecdc;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#EEF3EA;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
   var box = document.createElement('div');
   box.setAttribute('role', 'status');
   box.style.maxWidth = '420px';
@@ -30,7 +31,7 @@
   function text(t, big) { var p = document.createElement('p'); p.textContent = t; p.style.cssText = 'margin:0 0 10px' + (big ? ';font-size:20px;font-weight:700' : ''); box.appendChild(p); return p; }
   function link(t, href) {
     var a = document.createElement('a'); a.textContent = t; a.href = href;
-    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#f4ecdc;color:#2b2620;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
+    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#EEF3EA;color:#22302D;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
   }
   function again() { link('다시 불러오기', location.href).addEventListener('click', function (e) { e.preventDefault(); location.reload(); }); }
   function others() { link('한겨울 사진관 — 그림으로 하는 추리', '/hangyeoul/play/'); link('쉬어가기 — 운세·타로·심리테스트', '/rest/'); }
@@ -120,7 +121,7 @@ start({
     box(7.2, 0.12, 0.12, 0xa8843c, -7, 2.17, -6.65); box(7.2, 0.26, 0.4, 0xb8943f, -7, 3.35, -8.5);
     box(0.9, 1.6, 0.06, 0x6b4a2a, -7, 0.8, -6.78);
     for (const x of [-9.3, -4.8]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.7), new THREE.MeshBasicMaterial({color: 0xf4ecd0})); w.position.set(x, 1.3, -6.78); scene.add(w); }
-    sign(['주막'], 1.5, 0.46, '#f4ecdc', '#2b2620', -7, 1.92, -6.76, 0, [80]);
+    sign(['주막'], 1.5, 0.46, '#EEF3EA', '#22302D', -7, 1.92, -6.76, 0, [80]);
     // 가마솥 — 국밥
     for (const [dx, dz] of [[-0.4, 0.2], [0.4, 0.2], [0, -0.4]]) box(0.3, 0.3, 0.3, 0x6b6660, -9.2 + dx, 0.15, -5.7 + dz);
     cyl(0.62, 0.5, 0.55, 0x2a2622, -9.2, 0.6, -5.7); cyl(0.54, 0.54, 0.02, 0xb88a4a, -9.2, 0.88, -5.7); solid(-9.2, -5.7, 1.4, 1.4);
@@ -139,7 +140,7 @@ start({
     box(3.4, 0.05, 2.2, 0xd8c27a, -4.5, 0.03, -3); solid(-4.5, -3, 3.4, 2.2);
     for (const [x, z, h] of [[-5.7, -2.5, 0.6], [-5.0, -3, 0.75], [-4.2, -2.5, 0.55], [-3.5, -3.1, 0.7], [-4.7, -2.1, 0.4]]) { cyl(0.3, 0.22, h, 0x8a4a2a, x, 0.05 + h / 2, z); cyl(0.2, 0.3, 0.1, 0x7a3e22, x, 0.08 + h, z); }
     box(1.0, 0.1, 0.6, 0xe8e0cc, -3.1, 0.1, -2.1);
-    sign([D.w.n, D.w.p + '닢'], 2.6, 0.8, '#efe6cc', '#2b2620', -4.5, 3.1, -5.2, 0, [50, 38]);
+    sign([D.w.n, D.w.p + '닢'], 2.6, 0.8, '#efe6cc', '#22302D', -4.5, 3.1, -5.2, 0, [50, 38]);
     // 좌판 B — 갓·짚신
     box(3, 0.05, 1.8, 0xd8c27a, 0.6, 0.03, -3.8); solid(0.6, -3.8, 3, 1.8);
     for (const x of [-0.4, 0.5, 1.5]) { cyl(0.5, 0.5, 0.03, 0x15151a, x, 0.1, -4.1); cyl(0.17, 0.2, 0.34, 0x15151a, x, 0.28, -4.1); }
@@ -153,7 +154,7 @@ start({
       cyl(0.26, 0.3, 3.2, 0x7a5a38, x, 1.6, -3); ball(0.42, 0x8a6a44, x, 3.4, -3);
       for (const s of [-1, 1]) { box(0.14, 0.1, 0.05, 0xf4f0e6, x + s * 0.16, 3.5, -2.62); box(0.05, 0.05, 0.05, 0x1a1a1a, x + s * 0.16, 3.5, -2.59); }
       box(0.1, 0.14, 0.1, 0x6b4a2a, x, 3.38, -2.6); box(0.3, 0.06, 0.05, 0x8a2a1f, x, 3.22, -2.62);
-      sign(t, 0.5, 1.4, '#8a6a44', '#2b2620', x, 1.7, -2.69, 0, [130]); solid(x, -3, 0.8, 0.8); }
+      sign(t, 0.5, 1.4, '#8a6a44', '#22302D', x, 1.7, -2.69, 0, [130]); solid(x, -3, 0.8, 0.8); }
     // 보부상의 보따리
     ball(0.4, 0xb89a68, 1.4, 0.5, -0.6).scale.y = 0.8;
     // 사람들 — 흰 옷에 갓·패랭이
@@ -172,8 +173,8 @@ start({
     {id: 'haggle', icon: '🪙', label: '흥정', spot: [-4.5, -0.9], face: Math.PI, run(c, done) {
       const D = daily(c.now()), P = D.w.p, Rd = 0.28 + Math.random() * 0.12, GW = 0.08, MAX = 0.5, a = (Rd - GW) / MAX * 100, b = Rd / MAX * 100;
       c.play(`<h3>엽전 흥정</h3><p style="font-size:15px;margin:2px 0">오늘의 물건 <b>${D.w.n}</b><br>상인이 부른 값 <b>${P}닢</b></p>
-        <p style="font-size:13px;color:#685c4c">움직이는 막대가 초록 칸에 있을 때 「깎기」를 눌러요.<br>너무 깎으면 상인이 안 팔아요. (값은 놀이용)</p>
-        <div style="position:relative;height:34px;margin:10px 4px;border:1.5px solid #2b2620;border-radius:6px;overflow:hidden;background:linear-gradient(90deg,#f1e2a8 0%,#f1e2a8 ${a}%,#9ccf7a ${a}%,#9ccf7a ${b}%,#d98a7a ${b}%,#d98a7a 100%)"><div id="mk" style="position:absolute;top:0;bottom:0;width:5px;margin-left:-2px;left:0;background:#2b2620"></div></div>
+        <p style="font-size:13px;color:#4A5A54">움직이는 막대가 초록 칸에 있을 때 「깎기」를 눌러요.<br>너무 깎으면 상인이 안 팔아요. (값은 놀이용)</p>
+        <div style="position:relative;height:34px;margin:10px 4px;border:1px solid #8A9A90;border-radius:6px;overflow:hidden;background:linear-gradient(90deg,#f1e2a8 0%,#f1e2a8 ${a}%,#9ccf7a ${a}%,#9ccf7a ${b}%,#d98a7a ${b}%,#d98a7a 100%)"><div id="mk" style="position:absolute;top:0;bottom:0;width:5px;margin-left:-2px;left:0;background:#22302D"></div></div>
         <div class="row" style="justify-content:center"><button class="btn main" id="cut">깎기</button><button class="btn" id="qt">그만두기</button></div>`,
         (el, close) => {
           let dead = false, raf = 0, pos = 0; const mk = el.querySelector('#mk'), t0 = playNow() + 400;
@@ -203,10 +204,10 @@ start({
       const d = c.now(), D = daily(d), first = !c.today().rumor, got = new Set(c.DB.rumors || []); c.beep(500, .06); c.beep(700, .06, .08); c.count('rumor');
       got.add(D.dn % FACT.length); c.DB.rumors = [...got]; c.save();
       setTimeout(() => c.dialog('장돌뱅이 소문', `${c.hm(d)} · ${c.visits()}번째 온 날`,
-        `<p style="font-size:14px;margin:0">오늘 ${D.day}일은 <b>${D.lab}일</b>장이 서는 날이에요.<br><span style="font-size:12px;color:#685c4c">날짜 끝자리로 닷새마다 열리는 장이에요.</span></p>
-         <p style="font-size:16px">「${D.fact}」</p><p style="font-size:13px">오늘 장터엔 <b>${D.w.n}</b>이 나왔어요.</p>` + (first ? '' : '<p style="color:#685c4c;font-size:13px">소문은 하루에 하나. 내일 또 와요.</p>'), [['알았소', done, 'main']]), 600); }},
+        `<p style="font-size:14px;margin:0">오늘 ${D.day}일은 <b>${D.lab}일</b>장이 서는 날이에요.<br><span style="font-size:12px;color:#4A5A54">날짜 끝자리로 닷새마다 열리는 장이에요.</span></p>
+         <p style="font-size:16px">「${D.fact}」</p><p style="font-size:13px">오늘 장터엔 <b>${D.w.n}</b>이 나왔어요.</p>` + (first ? '' : '<p style="color:#4A5A54;font-size:13px">소문은 하루에 하나. 내일 또 와요.</p>'), [['알았소', done, 'main']]), 600); }},
   ],
-  recExtra: c => `<p style="font-size:13px;color:#685c4c">흥정 성공 ${c.DB.hgWin || 0}번 · 최고 ${c.DB.hgBest || 0}% 깎음 · 거절당함 ${c.DB.refused || 0}번<br>모은 소문 ${(c.DB.rumors || []).length}/${FACT.length}</p>`,
+  recExtra: c => `<p style="font-size:13px;color:#4A5A54">흥정 성공 ${c.DB.hgWin || 0}번 · 최고 ${c.DB.hgBest || 0}% 깎음 · 거절당함 ${c.DB.refused || 0}번<br>모은 소문 ${(c.DB.rumors || []).length}/${FACT.length}</p>`,
   onEnter(c) { const D = daily(c.now()); c.toast(c.visits() > 1 ? `🏮 ${c.visits()}번째 장 구경. 오늘은 ${D.lab}일장이에요` : `🏮 오늘은 ${D.lab}일장이 서는 날. 구경하고 가요`, 3200); },
 });
 </script></body></html>

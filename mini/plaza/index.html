@@ -2,6 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>이름 없는 세계 — 3D 광장과 작은 장소들</title>
+<link rel="stylesheet" href="../skin.css">
 <link rel="modulepreload" href="../vendor/three-0.160.0.module.min.js">
 <meta name="description" content="문 서른여덟 개가 둘러선 3D 광장. 포장마차·남극·우주정거장 같은 곳으로 걸어 들어가요. 가입 없이 브라우저에서 바로.">
 <link rel="canonical" href="https://swbins.github.io/mini/plaza/">
@@ -22,7 +23,7 @@
 (function () {
   var done = false, wrap = document.createElement('div');
   wrap.id = 'boot';
-  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#f4ecdc;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#EEF3EA;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
   var box = document.createElement('div');
   box.setAttribute('role', 'status');
   box.style.maxWidth = '420px';
@@ -30,7 +31,7 @@
   function text(t, big) { var p = document.createElement('p'); p.textContent = t; p.style.cssText = 'margin:0 0 10px' + (big ? ';font-size:20px;font-weight:700' : ''); box.appendChild(p); return p; }
   function link(t, href) {
     var a = document.createElement('a'); a.textContent = t; a.href = href;
-    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#f4ecdc;color:#2b2620;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
+    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#EEF3EA;color:#22302D;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
   }
   function again() { link('다시 불러오기', location.href).addEventListener('click', function (e) { e.preventDefault(); location.reload(); }); }
   function others() { link('한겨울 사진관 — 그림으로 하는 추리', '/hangyeoul/play/'); link('쉬어가기 — 운세·타로·심리테스트', '/rest/'); }
@@ -82,8 +83,8 @@ function spriteText(draw, w, h, sw, depthTest = true) {
 }
 function label(icon, name) {
   return spriteText((g, w, h) => {
-    g.fillStyle = '#f4ecdc'; g.strokeStyle = '#2b2620'; g.lineWidth = 6; g.fillRect(4, 4, w - 8, h - 8); g.strokeRect(4, 4, w - 8, h - 8);
-    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#2b2620';
+    g.fillStyle = '#EEF3EA'; g.strokeStyle = '#22302D'; g.lineWidth = 6; g.fillRect(4, 4, w - 8, h - 8);
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#22302D';
     g.font = '64px "Segoe UI Emoji","Apple Color Emoji",sans-serif'; g.fillText(icon, w / 2, 52);
     let fs = 40; do { g.font = `800 ${fs}px "Malgun Gothic",sans-serif`; fs -= 2; } while (g.measureText(name).width > w - 24 && fs > 20);
     g.fillText(name, w / 2, 122);
@@ -91,8 +92,8 @@ function label(icon, name) {
 }
 function badge(n) {
   return spriteText((g, w, h) => {
-    g.fillStyle = '#c9472f'; g.beginPath(); g.roundRect(4, 4, w - 8, h - 8, 26); g.fill();
-    g.fillStyle = '#fff8ec'; g.font = '800 40px "Malgun Gothic",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(`👥 ${n}명`, w / 2, h / 2 + 2);
+    g.fillStyle = '#AD431A'; g.beginPath(); g.roundRect(4, 4, w - 8, h - 8, 26); g.fill();
+    g.fillStyle = '#FFFFFF'; g.font = '800 40px "Malgun Gothic",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(`👥 ${n}명`, w / 2, h / 2 + 2);
   }, 200, 64, 1.6, false);
 }
 function showCounts(c) {

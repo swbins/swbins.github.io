@@ -2,6 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>깊은 동굴 — 이름 없는 세계</title>
+<link rel="stylesheet" href="../skin.css">
 <link rel="modulepreload" href="../vendor/three-0.160.0.module.min.js">
 <meta name="description" content="물방울 소리, 박쥐 세기, 헤드램프 끄고 완전한 어둠, 종유석 재기.">
 <link rel="canonical" href="https://swbins.github.io/mini/cave/">
@@ -22,7 +23,7 @@
 (function () {
   var done = false, wrap = document.createElement('div');
   wrap.id = 'boot';
-  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#f4ecdc;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#EEF3EA;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
   var box = document.createElement('div');
   box.setAttribute('role', 'status');
   box.style.maxWidth = '420px';
@@ -30,7 +31,7 @@
   function text(t, big) { var p = document.createElement('p'); p.textContent = t; p.style.cssText = 'margin:0 0 10px' + (big ? ';font-size:20px;font-weight:700' : ''); box.appendChild(p); return p; }
   function link(t, href) {
     var a = document.createElement('a'); a.textContent = t; a.href = href;
-    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#f4ecdc;color:#2b2620;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
+    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#EEF3EA;color:#22302D;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
   }
   function again() { link('다시 불러오기', location.href).addEventListener('click', function (e) { e.preventDefault(); location.reload(); }); }
   function others() { link('한겨울 사진관 — 그림으로 하는 추리', '/hangyeoul/play/'); link('쉬어가기 — 운세·타로·심리테스트', '/rest/'); }
@@ -199,8 +200,8 @@ start({
     {id: 'bats', icon: '🦇', label: '박쥐 세기', spot: [-3.5, 0], face: Math.PI, run(c, done) {
       const D = daily(c.now());
       c.play(`<style>@keyframes fl{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-7px) scaleY(.7)}}</style><h3>박쥐 몇 마리?</h3>
-        <p style="font-size:13px;color:#685c4c">동굴 입구로 날아 나가는 박쥐를 세어요. 작은 나방은 빼고!</p>
-        <div id="ln" style="position:relative;height:96px;overflow:hidden;background:linear-gradient(#e9b98c,#6e5a7c);border:1.5px solid #2b2620;border-radius:6px"></div>
+        <p style="font-size:13px;color:#4A5A54">동굴 입구로 날아 나가는 박쥐를 세어요. 작은 나방은 빼고!</p>
+        <div id="ln" style="position:relative;height:96px;overflow:hidden;background:linear-gradient(#e9b98c,#6e5a7c);border:1px solid #8A9A90;border-radius:6px"></div>
         <p id="msg" style="min-height:22px;font-size:14px"></p><div class="row" id="ro" style="justify-content:center"><button class="btn main" id="go">시작</button><button class="btn" id="qt">그만두기</button></div>`,
         (el, close) => {
           let dead = false; const ln = el.querySelector('#ln'), ro = el.querySelector('#ro'), msg = el.querySelector('#msg');
@@ -229,11 +230,11 @@ start({
       setTimeout(() => {
         const n = c.count('len'); c.DB.meas = c.DB.meas || {}; c.DB.meas[c.dkey(c.now())] = D.len; c.save(); if (n === 1) c.stamp(D.len + 'cm', '오늘 잰 종유석');
         c.dialog('종유석 재기', D.name + ' · 오늘 잰 한 개', `<p style="font-size:26px;margin:4px 0"><b>${D.len} cm</b></p>
-          <p style="font-size:13px;color:#685c4c;margin:0">1cm 자라는 데 50년쯤 걸린다고 어림하면, 이 종유석은 ${(D.len * 50).toLocaleString('ko-KR')}년쯤 걸려 자란 셈이에요.</p>
+          <p style="font-size:13px;color:#4A5A54;margin:0">1cm 자라는 데 50년쯤 걸린다고 어림하면, 이 종유석은 ${(D.len * 50).toLocaleString('ko-KR')}년쯤 걸려 자란 셈이에요.</p>
           <p style="font-size:15px">「${pick(LEN, D, 2)}」</p>`, [['줄자 감기', () => { S.tapeTo = 0; done(); }, 'main']]); }, 2800); }},
   ],
   recExtra: c => { const m = c.DB.meas || {}, ks = Object.keys(m), sum = ks.reduce((a, k) => a + m[k], 0);
-    return `<p style="font-size:13px;color:#685c4c">다녀온 갈래 ${(c.DB.br || []).length}/${BR.length}곳 · 잰 종유석 ${ks.length}개(합쳐 ${(sum / 100).toFixed(1)}m)<br>박쥐 세기 맞힌 횟수 ${c.DB.batOk || 0}번</p>`; },
+    return `<p style="font-size:13px;color:#4A5A54">다녀온 갈래 ${(c.DB.br || []).length}/${BR.length}곳 · 잰 종유석 ${ks.length}개(합쳐 ${(sum / 100).toFixed(1)}m)<br>박쥐 세기 맞힌 횟수 ${c.DB.batOk || 0}번</p>`; },
   onEnter(c) { const D = daily(c.now()); c.DB.br = [...new Set([...(c.DB.br || []), D.name])]; c.save();
     c.toast(`🔦 오늘은 「${D.name}」 — ${D.hint}`, 3600); },
 });

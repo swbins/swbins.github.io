@@ -22,15 +22,15 @@ const CSS = `
 #toast{max-width:calc(86vw / var(--ui))}
 .a11y-calm *,.a11y-calm *::before,.a11y-calm *::after{transition:none!important;animation:none!important}
 #a11y{position:fixed;inset:0;background:rgba(10,14,24,.55);display:none;align-items:center;justify-content:center;z-index:30}
-#a11y .card{font-size:16px;background:#f4ecdc;border:2px solid #2b2620;box-shadow:4px 4px 0 #2b2620;border-radius:6px;max-width:420px;width:90vw;max-height:86vh;overflow:auto;padding:18px;color:#2b2620;font-family:"Pretendard","Malgun Gothic",sans-serif}
+#a11y .card{font-size:16px;background:#EEF3EA;border:2px solid #22302D;box-shadow:0 4px 14px rgba(0,0,0,.2);border-radius:6px;max-width:420px;width:90vw;max-height:86vh;overflow:auto;padding:18px;color:#22302D;font-family:"Pretendard","Malgun Gothic",sans-serif}
 #a11y h3{margin:0 0 10px;font-size:18px}
 #a11y .q{margin:14px 0 6px;font-size:15px;font-weight:700}
-#a11y .q small{display:block;font-weight:400;font-size:13px;color:#5a4f42;margin-top:2px}
+#a11y .q small{display:block;font-weight:400;font-size:13px;color:#4A5A54;margin-top:2px}
 #a11y .seg{display:flex;gap:6px;flex-wrap:wrap}
-#a11y .seg button{min-height:40px;min-width:64px;padding:8px 12px;font:inherit;font-size:15px;background:#fffaf0;color:#2b2620;border:1.5px solid #2b2620;border-radius:4px;cursor:pointer}
-#a11y .seg button[aria-pressed="true"]{background:#2b2620;color:#fffaf0}
+#a11y .seg button{min-height:40px;min-width:64px;padding:8px 12px;font:inherit;font-size:15px;background:#FAFBF7;color:#22302D;border:1px solid #8A9A90;border-radius:4px;cursor:pointer}
+#a11y .seg button[aria-pressed="true"]{background:#22302D;color:#FAFBF7}
 #a11y .row{display:flex;justify-content:flex-end;margin-top:16px}
-#a11y .row button{min-height:40px;padding:8px 16px;font:inherit;font-size:15px;background:#c9472f;color:#fff8ec;border:1.5px solid #2b2620;border-radius:4px;cursor:pointer}
+#a11y .row button{min-height:40px;padding:8px 16px;font:inherit;font-size:15px;background:#AD431A;color:#FFFFFF;border:1px solid #8A9A90;border-radius:4px;cursor:pointer}
 `;
 
 const OPTS = [
@@ -49,7 +49,7 @@ export function mountA11y(opt = {}) {
     `<div class="q">${q}<small>${sub}</small></div><div class="seg" data-k="${k}">` +
     vals.map(([v, t]) => `<button type="button" data-v='${JSON.stringify(v)}' aria-pressed="${A[k] === v}">${t}</button>`).join('') + '</div>').join('') +
     '<div class="q">내 기록 옮기기<small>모든 놀이 기록을 파일 하나로 — 기기를 바꾸거나 지워질까 걱정될 때</small></div><div class="seg"><button type="button" data-mv="out">내보내기</button><button type="button" data-mv="in">가져오기</button></div><p id="mvMsg" role="status" style="font-size:14px;margin:6px 0 0"></p>' +
-    '<p style="font-size:13px;color:#5a4f42;margin:14px 0 0">이 기기에만 저장돼요 · 모든 장소에 같이 적용</p><div class="row"><button type="button" id="a11yX">닫기</button></div></div>';
+    '<p style="font-size:13px;color:#4A5A54;margin:14px 0 0">이 기기에만 저장돼요 · 모든 장소에 같이 적용</p><div class="row"><button type="button" id="a11yX">닫기</button></div></div>';
   document.body.appendChild(wrap);
   const close = () => { wrap.style.display = 'none'; btn.focus(); };
   wrap.addEventListener('click', e => {
@@ -94,7 +94,7 @@ export function putSave(key, value) {
 function notice(id, role, text, label, fn) {
   let el = document.getElementById(id);
   if (!el) { el = document.createElement('div'); el.id = id; el.setAttribute('role', role);
-    el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);z-index:40;box-sizing:border-box;width:min(400px,92vw);padding:12px 14px;background:#f4ecdc;color:#2b2620;border:2px solid #2b2620;border-radius:6px;box-shadow:3px 3px 0 #2b2620;font:15px/1.5 "Pretendard","Malgun Gothic",sans-serif;' + (role === 'alert' ? 'top:38%' : 'top:8px');
+    el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);z-index:40;box-sizing:border-box;width:min(400px,92vw);padding:12px 14px;background:#EEF3EA;color:#22302D;border:2px solid #22302D;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.2);font:15px/1.5 "Pretendard","Malgun Gothic",sans-serif;' + (role === 'alert' ? 'top:38%' : 'top:8px');
     const p = document.createElement('div'), b = document.createElement('button'); p.textContent = text; b.type = 'button'; b.className = 'btn'; b.textContent = label; b.style.cssText = 'margin-top:8px;min-height:40px'; b.onclick = fn;
     el.append(p, b); document.body.appendChild(el); }
   el.style.display = 'block'; return el;

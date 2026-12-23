@@ -2,6 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>우주정거장 — 이름 없는 세계</title>
+<link rel="stylesheet" href="../skin.css">
 <link rel="modulepreload" href="../vendor/three-0.160.0.module.min.js">
 <meta name="description" content="둥둥 떠서 창밖 지구를 보고, 도킹을 맞춰요.">
 <link rel="canonical" href="https://swbins.github.io/mini/station/">
@@ -22,7 +23,7 @@
 (function () {
   var done = false, wrap = document.createElement('div');
   wrap.id = 'boot';
-  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#f4ecdc;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#EEF3EA;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
   var box = document.createElement('div');
   box.setAttribute('role', 'status');
   box.style.maxWidth = '420px';
@@ -30,7 +31,7 @@
   function text(t, big) { var p = document.createElement('p'); p.textContent = t; p.style.cssText = 'margin:0 0 10px' + (big ? ';font-size:20px;font-weight:700' : ''); box.appendChild(p); return p; }
   function link(t, href) {
     var a = document.createElement('a'); a.textContent = t; a.href = href;
-    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#f4ecdc;color:#2b2620;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
+    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#EEF3EA;color:#22302D;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
   }
   function again() { link('다시 불러오기', location.href).addEventListener('click', function (e) { e.preventDefault(); location.reload(); }); }
   function others() { link('한겨울 사진관 — 그림으로 하는 추리', '/hangyeoul/play/'); link('쉬어가기 — 운세·타로·심리테스트', '/rest/'); }
@@ -220,9 +221,9 @@ start({
       const fi = dayNo(d) % FACTS.length, got = new Set(c.DB.facts || []); const isNew = !got.has(fi); got.add(fi); c.DB.facts = [...got]; c.count('earth');
       c.dialog('창밖 — 지금 지구', `${c.hm(d)} · 이 시각 기준`,
         `<p>한낮인 곳: <b>${near(noon)}</b> 근처<br>한밤중인 곳: <b>${near(noon + 180)}</b> 근처</p>
-         <p style="font-size:14px;border-top:1.5px dashed #2b2620;padding-top:8px"><b>오늘의 사실</b><br>${FACTS[fi]}</p>
-         <p style="color:#685c4c;font-size:12px">${isNew ? '새로 알게 된 사실이에요 · ' : ''}모은 사실 ${got.size}/${FACTS.length} · 내일은 다른 이야기</p>
-         <p style="color:#685c4c;font-size:12px">정거장은 90분쯤에 지구를 한 바퀴 돌아요.</p>`, [['닫기', done, 'main']]); }},
+         <p style="font-size:14px;border-top:1.5px dashed #22302D;padding-top:8px"><b>오늘의 사실</b><br>${FACTS[fi]}</p>
+         <p style="color:#4A5A54;font-size:12px">${isNew ? '새로 알게 된 사실이에요 · ' : ''}모은 사실 ${got.size}/${FACTS.length} · 내일은 다른 이야기</p>
+         <p style="color:#4A5A54;font-size:12px">정거장은 90분쯤에 지구를 한 바퀴 돌아요.</p>`, [['닫기', done, 'main']]); }},
     {id: 'meal', icon: '🥤', label: '우주식', spot: [-8.2, -3.5], face: -Math.PI / 2, run(c, done) {
       const d = c.now(), m = MENU[dayNo(d) % MENU.length], tube = new c.THREE.Group();
       c.box(0.1, 0.5, 0.1, 0xd9dde4, 0, 0.1, 0, tube); c.box(0.12, 0.14, 0.12, 0xe8732a, 0, 0.38, 0, tube); c.hand.add(tube);
@@ -234,7 +235,7 @@ start({
         const f = dt => { t += dt; w.position.y = 1.4 + t * 0.35; w.position.x += dt * 0.25; w.position.z += Math.sin(t * 1.3) * dt * 0.3; w.visible = t < 8; if (t > 8) { c.fx.splice(c.fx.indexOf(f), 1); c.scene.remove(w); } }; c.fx.push(f);
         if (n === 1) setTimeout(() => c.toast('🫧 흘린 방울은 떠다녀요. 입으로 잡아야 해요', 2800), 3800); done(); }, 3000); }},
     {id: 'dock', icon: '🛰', label: '도킹', spot: [8.2, -2], face: Math.PI / 2, run(c, done) {
-      c.play(`<h3>도킹</h3><p style="font-size:13px;color:#685c4c">움직이는 십자가가 가운데 원에 들어왔을 때 「맞추기」 (스페이스) · 3단계 · 30초</p>
+      c.play(`<h3>도킹</h3><p style="font-size:13px;color:#4A5A54">움직이는 십자가가 가운데 원에 들어왔을 때 「맞추기」 (스페이스) · 3단계 · 30초</p>
         <div id="dk" style="position:relative;width:240px;height:240px;margin:8px auto;background:radial-gradient(#16224a,#070b1c);border-radius:6px;overflow:hidden;touch-action:none">
           <div id="rg" style="position:absolute;left:50%;top:50%;border:3px solid #66e0a8;border-radius:50%;transform:translate(-50%,-50%)"></div>
           <div id="cx" style="position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;color:#ffd27a;font-size:26px;line-height:26px;font-weight:800;text-align:center">+</div></div>
@@ -260,7 +261,7 @@ start({
           raf = requestAnimationFrame(loop);
         }); }},
   ],
-  recExtra: c => `<p style="font-size:13px;color:#685c4c">오늘의 우주식: ${MENU[dayNo(c.now()) % MENU.length]}<br>모은 사실 ${(c.DB.facts || []).length}/${FACTS.length} · 도킹 성공 ${c.DB.total.dock || 0}번 (한 번에 ${c.DB.dockClean || 0}번)</p>`,
+  recExtra: c => `<p style="font-size:13px;color:#4A5A54">오늘의 우주식: ${MENU[dayNo(c.now()) % MENU.length]}<br>모은 사실 ${(c.DB.facts || []).length}/${FACTS.length} · 도킹 성공 ${c.DB.total.dock || 0}번 (한 번에 ${c.DB.dockClean || 0}번)</p>`,
   onEnter(c) { c.toast('🛰 어서 와요. 여기는 위아래가 없어요', 3000); },
 });
 </script></body></html>

@@ -29,7 +29,7 @@ export function startLive(o) {
   function tag(text) {
     const c = document.createElement('canvas'); c.width = 256; c.height = 56; const g = c.getContext('2d');
     g.font = '700 26px "Malgun Gothic",sans-serif'; const w = Math.min(252, g.measureText(text).width + 24);
-    g.fillStyle = 'rgba(244,236,220,.92)'; g.fillRect((256 - w) / 2, 8, w, 40); g.fillStyle = '#2b2620'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 128, 29);
+    g.fillStyle = 'rgba(244,236,220,.92)'; g.fillRect((256 - w) / 2, 8, w, 40); g.fillStyle = '#22302D'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 128, 29);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
     const s = new THREE.Sprite(new THREE.SpriteMaterial({map: t, transparent: true, depthTest: false})); s.scale.set(2.4, 0.52, 1); s.renderOrder = 9; scene.add(s); return s;
   }

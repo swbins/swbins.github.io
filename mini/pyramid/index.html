@@ -2,6 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>피라미드 안쪽 — 이름 없는 세계</title>
+<link rel="stylesheet" href="../skin.css">
 <link rel="modulepreload" href="../vendor/three-0.160.0.module.min.js">
 <meta name="description" content="횃불 들고 상형 기호 짝 맞추기. 오늘의 이집트 이야기.">
 <link rel="canonical" href="https://swbins.github.io/mini/pyramid/">
@@ -22,7 +23,7 @@
 (function () {
   var done = false, wrap = document.createElement('div');
   wrap.id = 'boot';
-  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#f4ecdc;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#EEF3EA;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
   var box = document.createElement('div');
   box.setAttribute('role', 'status');
   box.style.maxWidth = '420px';
@@ -30,7 +31,7 @@
   function text(t, big) { var p = document.createElement('p'); p.textContent = t; p.style.cssText = 'margin:0 0 10px' + (big ? ';font-size:20px;font-weight:700' : ''); box.appendChild(p); return p; }
   function link(t, href) {
     var a = document.createElement('a'); a.textContent = t; a.href = href;
-    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#f4ecdc;color:#2b2620;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
+    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#EEF3EA;color:#22302D;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
   }
   function again() { link('다시 불러오기', location.href).addEventListener('click', function (e) { e.preventDefault(); location.reload(); }); }
   function others() { link('한겨울 사진관 — 그림으로 하는 추리', '/hangyeoul/play/'); link('쉬어가기 — 운세·타로·심리테스트', '/rest/'); }
@@ -114,7 +115,7 @@ const S = {tt: 0, dim: 1, dimNow: 1, was: false};   // 손에 든 횃불 남은 
 start({
   key: 'pyramid', title: '피라미드 안쪽', enter: '횃불 들고 들어가기', time: 'night', nickIcon: '🧭',
   nick: [['조용히 걷는', '횃불 든', '먼지 털던', '호기심 많은', '모래 묻은', '발소리 낮춘'], ['탐험가', '횃불', '돌덩이', '벽화', '통로', '측량자']],
-  intro: '<p>모래빛 돌벽 사이로 횃불이 흔들리는 피라미드 안쪽.<br>벽의 기호를 읽고, 석관 앞에 잠깐 서 있다 가요.</p><p style="font-size:12px;color:#685c4c">그림 기호는 놀이용으로 단순하게 그렸어요</p>',
+  intro: '<p>모래빛 돌벽 사이로 횃불이 흔들리는 피라미드 안쪽.<br>벽의 기호를 읽고, 석관 앞에 잠깐 서 있다 가요.</p><p style="font-size:12px;color:#4A5A54">그림 기호는 놀이용으로 단순하게 그렸어요</p>',
   floor: {w: 26, d: 24, pattern: 'tile', c1: '#5e4e36', c2: '#675640', around: 0x0a0806},
   bg: {night: 0x050406}, startPos: [0, 9], cam: {h: 10, back: 12},
   playerLook: {coat: 0x7a6a3a, pants: 0x4a3f2a, hat: {type: 'cap', c: 0xa88a4a}, scarf: 0xe8dcc0},
@@ -200,18 +201,18 @@ start({
     {id: 'glyph', icon: '🗿', label: '기호 맞추기', spot: [0, 1.4], face: Math.PI, run(c, done) {
       const D = daily(c.now()), pool = [0, 1, 2, 3, 4, 5].filter(i => i !== D.sym).sort(() => Math.random() - .5), trio = [D.sym, pool[0], pool[1]];
       const Lq = [...trio].sort(() => Math.random() - .5), Rq = [...trio].sort(() => Math.random() - .5);
-      const left = Lq.map(i => `<div class="gl" data-i="${i}" style="border:1.5px solid #2b2620;background:#fffaf0;border-radius:4px;padding:6px 4px;margin:6px 0;cursor:pointer;height:98px;box-sizing:border-box"><img src="${symImg(i)}" width="64" height="64" style="display:block;margin:0 auto"><small style="display:block;font-size:11px;color:#685c4c">${SYM[i][2]}</small></div>`).join('');
+      const left = Lq.map(i => `<div class="gl" data-i="${i}" style="border:1px solid #8A9A90;background:#FAFBF7;border-radius:4px;padding:6px 4px;margin:6px 0;cursor:pointer;height:98px;box-sizing:border-box"><img src="${symImg(i)}" width="64" height="64" style="display:block;margin:0 auto"><small style="display:block;font-size:11px;color:#4A5A54">${SYM[i][2]}</small></div>`).join('');
       const right = Rq.map(i => `<button class="btn rr" data-i="${i}" style="display:block;width:100%;height:98px;margin:6px 0;font-size:20px">${SYM[i][1]}</button>`).join('');
-      c.play(`<h3>벽의 기호, 무슨 뜻?</h3><p style="font-size:13px;color:#685c4c">그림을 누르고, 알맞은 뜻을 눌러요. 오늘의 기호는 「${SYM[D.sym][1]}」예요. 25초 안에!</p>
+      c.play(`<h3>벽의 기호, 무슨 뜻?</h3><p style="font-size:13px;color:#4A5A54">그림을 누르고, 알맞은 뜻을 눌러요. 오늘의 기호는 「${SYM[D.sym][1]}」예요. 25초 안에!</p>
         <div style="display:flex;gap:12px"><div style="flex:1">${left}</div><div style="flex:1">${right}</div></div>
-        <div style="height:6px;background:#e0d4bc;border-radius:3px;overflow:hidden"><div id="bar" style="height:100%;width:100%;background:#c9472f"></div></div>
+        <div style="height:6px;background:#e0d4bc;border-radius:3px;overflow:hidden"><div id="bar" style="height:100%;width:100%;background:#AD431A"></div></div>
         <p id="msg" style="min-height:22px;font-size:14px">맞는 짝을 찾아봐요</p><div class="row" style="justify-content:center"><button class="btn" id="qt">그만두기</button></div>`,
         (el, close) => {
           let dead = false, sel = null, solved = 0, miss = 0; const msg = el.querySelector('#msg');
           const t0 = playNow(), timer = setInterval(() => { const left = 1 - (playNow() - t0) / 25000; el.querySelector('#bar').style.width = Math.max(0, left * 100) + '%'; if (dead || left > 0) return; dead = true; clearInterval(timer); close(); c.toast('시간이 다 됐어요. 천천히 다시 읽어 봐요'); setTimeout(done, 600); }, 100);
           el.querySelector('#qt').onclick = () => { dead = true; clearInterval(timer); close(); done(); };
           for (const g of el.querySelectorAll('.gl')) g.onclick = () => { if (dead || g.dataset.done) return; sel = g.dataset.i;
-            for (const o of el.querySelectorAll('.gl')) o.style.boxShadow = o === g ? '0 0 0 3px #c9472f' : 'none'; c.beep(700, .04, 0, 'sine', .04); };
+            for (const o of el.querySelectorAll('.gl')) o.style.boxShadow = o === g ? '0 0 0 3px #AD431A' : 'none'; c.beep(700, .04, 0, 'sine', .04); };
           for (const r of el.querySelectorAll('.rr')) r.onclick = () => { if (dead || sel == null || r.dataset.done) return;
             const g = el.querySelector(`.gl[data-i="${sel}"]`);
             if (r.dataset.i === sel) { g.dataset.done = r.dataset.done = 1; g.style.opacity = r.style.opacity = .35; g.style.boxShadow = 'none'; sel = null; solved++; c.beep(880, .08); c.beep(1200, .1, .09); msg.textContent = '맞아요';
@@ -228,9 +229,9 @@ start({
     {id: 'fact', icon: '📜', label: '이집트 사실', spot: [7, -8.3], face: Math.PI, run(c, done) {
       const d = c.now(), D = daily(d), first = !c.today().fact; c.beep(500, .06); c.beep(740, .08, .08); c.count('fact');
       setTimeout(() => c.dialog('오늘의 이집트 사실', `${c.hm(d)} · ${c.visits()}번째 온 날`,
-        `<p style="font-size:16px">「${FACT[D.fact]}」</p><p style="font-size:13px;color:#685c4c">오늘의 기호: ${SYM[D.sym][1]} — ${SYM[D.sym][2]}</p>` + (first ? '' : '<p style="color:#685c4c;font-size:13px">오늘의 사실은 하루에 하나. 내일 또 와요.</p>'), [['잘 읽었어요', done, 'main']]), 600); }},
+        `<p style="font-size:16px">「${FACT[D.fact]}」</p><p style="font-size:13px;color:#4A5A54">오늘의 기호: ${SYM[D.sym][1]} — ${SYM[D.sym][2]}</p>` + (first ? '' : '<p style="color:#4A5A54;font-size:13px">오늘의 사실은 하루에 하나. 내일 또 와요.</p>'), [['잘 읽었어요', done, 'main']]), 600); }},
   ],
-  recExtra: c => `<p style="font-size:13px;color:#685c4c">읽은 기호 ${(c.DB.syms || []).length}/${SYM.length}종: ${(c.DB.syms || []).map(i => SYM[i][1]).join(' · ') || '아직 없음'}</p>`,
+  recExtra: c => `<p style="font-size:13px;color:#4A5A54">읽은 기호 ${(c.DB.syms || []).length}/${SYM.length}종: ${(c.DB.syms || []).map(i => SYM[i][1]).join(' · ') || '아직 없음'}</p>`,
   onEnter(c) { c.toast(c.visits() > 1 ? `🧭 ${c.visits()}번째 방문. 오늘도 서늘해요` : '🧭 서늘하고 어두워요. 횃불이 길을 알려 줘요', 3000); },
 });
 </script></body></html>

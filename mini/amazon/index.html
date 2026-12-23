@@ -2,6 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>아마존 강 배 — 이름 없는 세계</title>
+<link rel="stylesheet" href="../skin.css">
 <link rel="modulepreload" href="../vendor/three-0.160.0.module.min.js">
 <meta name="description" content="노 젓고, 새소리 맞히고, 분홍 돌고래를 찾아요.">
 <link rel="canonical" href="https://swbins.github.io/mini/amazon/">
@@ -22,7 +23,7 @@
 (function () {
   var done = false, wrap = document.createElement('div');
   wrap.id = 'boot';
-  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#f4ecdc;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#EEF3EA;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
   var box = document.createElement('div');
   box.setAttribute('role', 'status');
   box.style.maxWidth = '420px';
@@ -30,7 +31,7 @@
   function text(t, big) { var p = document.createElement('p'); p.textContent = t; p.style.cssText = 'margin:0 0 10px' + (big ? ';font-size:20px;font-weight:700' : ''); box.appendChild(p); return p; }
   function link(t, href) {
     var a = document.createElement('a'); a.textContent = t; a.href = href;
-    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#f4ecdc;color:#2b2620;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
+    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#EEF3EA;color:#22302D;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
   }
   function again() { link('다시 불러오기', location.href).addEventListener('click', function (e) { e.preventDefault(); location.reload(); }); }
   function others() { link('한겨울 사진관 — 그림으로 하는 추리', '/hangyeoul/play/'); link('쉬어가기 — 운세·타로·심리테스트', '/rest/'); }
@@ -112,7 +113,7 @@ start({
 
     // 조타실(지붕 없음) — 선장
     box(6, 2.2, 0.3, 0xe8e0cc, 0, 1.1, -8.85); for (const s of [-3, 3]) box(0.3, 1.2, 2.8, 0xe8e0cc, s, 0.6, -7.6);
-    sign(['아마존 호', '마나우스 가는 길'], 5, 1.5, '#c9472f', '#fff8ec', 0, 3.0, -8.68, 0, [70, 32]);
+    sign(['아마존 호', '마나우스 가는 길'], 5, 1.5, '#AD431A', '#FFFFFF', 0, 3.0, -8.68, 0, [70, 32]);
     box(0.2, 1.2, 0.2, 0x6b4424, 0, 0.6, -6.7);
     const wheel = cyl(0.5, 0.5, 0.08, 0x8a5a2a, 0, 1.5, -6.7, undefined, 10); wheel.rotation.x = Math.PI / 2;
     for (let i = 0; i < 4; i++) { const sp = box(1.3, 0.07, 0.07, 0x8a5a2a, 0, 1.5, -6.7); sp.rotation.z = i * Math.PI / 4; wheel.add(sp); sp.position.set(0, 0, 0); sp.rotation.set(0, i * Math.PI / 4, 0); sp.rotation.x = 0; }
@@ -218,7 +219,7 @@ start({
         const q = s => el.querySelector(s); let k = 0, score = 0, dead = false, lock = false;
         const pl = i => BIRDS[i].pat.forEach(([f, l, w, t]) => c.beep(f, l, w, t, .045));
         const quit = () => { dead = true; close(); done(); };
-        const learn = () => { q('#bx').innerHTML = `<p style="font-size:13px;color:#685c4c">진짜 새소리가 아니라 흉내 낸 신호음이에요.<br>세 마리 소리를 눌러 들어 보세요.</p>`
+        const learn = () => { q('#bx').innerHTML = `<p style="font-size:13px;color:#4A5A54">진짜 새소리가 아니라 흉내 낸 신호음이에요.<br>세 마리 소리를 눌러 들어 보세요.</p>`
           + BIRDS.map((b, i) => `<button class="btn" data-l="${i}" style="margin:3px">🔈 ${b.n}</button>`).join('')
           + `<p><button class="btn main" data-go="1">시작</button> <button class="btn" data-q="1">그만두기</button></p>`;
           q('#bx').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.q) quit(); else if (b.dataset.go) round(); else pl(+b.dataset.l); }; };
@@ -227,12 +228,12 @@ start({
             + BIRDS.map((b, i) => `<button class="btn" data-a="${i}" style="margin:3px">${b.n}</button>`).join('') + `</p><p id="msg" style="min-height:44px;font-size:14px"></p>`;
           q('#bx').onclick = e => { const b = e.target.closest('button'); if (!b || lock) return; if (b.dataset.r) return pl(seq[k]);
             lock = true; const ok = +b.dataset.a === seq[k]; if (ok) { score++; c.beep(900, .1, 0, 'sine'); c.beep(1200, .12, .1, 'sine'); } else c.beep(180, .25, 0, 'sine');
-            q('#msg').innerHTML = `<b>${ok ? '맞아요' : '아쉬워요'}</b> — ${BIRDS[seq[k]].n}<br><span style="font-size:13px;color:#685c4c">${BIRDS[seq[k]].fact}</span>`;
+            q('#msg').innerHTML = `<b>${ok ? '맞아요' : '아쉬워요'}</b> — ${BIRDS[seq[k]].n}<br><span style="font-size:13px;color:#4A5A54">${BIRDS[seq[k]].fact}</span>`;
             k++; setTimeout(round, 2000); };
           setTimeout(() => !dead && pl(seq[k]), 300); };
         const finish = () => { const msg = score === 4 ? '귀가 밝아요' : score === 3 ? '꽤 잘 들어요' : '내일 또 들어 봐요';
           c.DB.bird = Math.max(c.DB.bird || 0, score); c.save(); c.count('bird');
-          q('#bx').innerHTML = `<p style="font-size:26px;margin:6px"><b>${score}/4</b></p><p>${msg}</p><p style="font-size:13px;color:#685c4c">새 순서는 날마다 달라져요</p>`;
+          q('#bx').innerHTML = `<p style="font-size:26px;margin:6px"><b>${score}/4</b></p><p>${msg}</p><p style="font-size:13px;color:#4A5A54">새 순서는 날마다 달라져요</p>`;
           setTimeout(() => { if (dead) return; close(); c.stamp(`${score}/4`, msg); done(); }, 2000); };
         learn();
       }); }},
@@ -250,8 +251,8 @@ start({
       setTimeout(() => { c.stand(p, 3.8, 2.6); c.doAct(p, 'stretch'); setTimeout(done, 1000); }, 4600); }},
   ],
   recExtra: c => { const d = c.now();
-    return `<p style="font-size:13px;color:#685c4c">오늘의 강 이야기<br><span style="color:#2b2620;font-size:14px">${STORY[dayN(d) % STORY.length]}</span></p>`
-      + `<p style="font-size:13px;color:#685c4c">새소리 최고 점수: ${c.DB.bird || 0}/4</p>`; },
+    return `<p style="font-size:13px;color:#4A5A54">오늘의 강 이야기<br><span style="color:#22302D;font-size:14px">${STORY[dayN(d) % STORY.length]}</span></p>`
+      + `<p style="font-size:13px;color:#4A5A54">새소리 최고 점수: ${c.DB.bird || 0}/4</p>`; },
   onEnter(c) { const d = c.now(); c.doAct(c.captain.o, 'wave'); c.toast(`🛶 선장: 「${STORY[dayN(d) % STORY.length]}」`, 5500); },
 });
 </script></body></html>

@@ -2,6 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>화성 기지 — 이름 없는 세계</title>
+<link rel="stylesheet" href="../skin.css">
 <link rel="modulepreload" href="../vendor/three-0.160.0.module.min.js">
 <meta name="description" content="먼지 폭풍 버티고, 로버 몰고, 온실 감자를 12일 동안 키워요.">
 <link rel="canonical" href="https://swbins.github.io/mini/mars/">
@@ -22,7 +23,7 @@
 (function () {
   var done = false, wrap = document.createElement('div');
   wrap.id = 'boot';
-  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#f4ecdc;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#EEF3EA;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
   var box = document.createElement('div');
   box.setAttribute('role', 'status');
   box.style.maxWidth = '420px';
@@ -30,7 +31,7 @@
   function text(t, big) { var p = document.createElement('p'); p.textContent = t; p.style.cssText = 'margin:0 0 10px' + (big ? ';font-size:20px;font-weight:700' : ''); box.appendChild(p); return p; }
   function link(t, href) {
     var a = document.createElement('a'); a.textContent = t; a.href = href;
-    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#f4ecdc;color:#2b2620;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
+    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#EEF3EA;color:#22302D;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
   }
   function again() { link('다시 불러오기', location.href).addEventListener('click', function (e) { e.preventDefault(); location.reload(); }); }
   function others() { link('한겨울 사진관 — 그림으로 하는 추리', '/hangyeoul/play/'); link('쉬어가기 — 운세·타로·심리테스트', '/rest/'); }
@@ -225,8 +226,8 @@ start({
       setTimeout(() => { S.to = 0; const n = c.count('storm'); c.stamp('버텼다', `오늘 ${n}번째`); c.toast('🌪 잦아들었어요. 공기가 얇아서 바람이 세 보여도 몸이 밀리진 않아요', 3400); setTimeout(done, 1200); }, 4800); }},
     {id: 'rover', icon: '🛞', label: '로버 조종', spot: [-8, 3.5], face: -Math.PI / 2, run(c, done) {
       c.play(`<h3>로버 조종</h3>
-        <p style="font-size:13px;color:#685c4c">바위를 피해 위쪽 깃발(표본 지점)까지 가요.<br>◀ ▶ 를 누르고 있거나 방향키로 옆으로 움직여요</p>
-        <canvas id="cv" width="240" height="300" style="border:1.5px solid #2b2620;border-radius:6px;touch-action:none"></canvas>
+        <p style="font-size:13px;color:#4A5A54">바위를 피해 위쪽 깃발(표본 지점)까지 가요.<br>◀ ▶ 를 누르고 있거나 방향키로 옆으로 움직여요</p>
+        <canvas id="cv" width="240" height="300" style="border:1px solid #8A9A90;border-radius:6px;touch-action:none"></canvas>
         <p id="msg" style="min-height:22px;font-size:14px;margin:6px 0"></p>
         <div class="row" id="ro" style="justify-content:center"><button class="btn main" id="go">시작</button><button class="btn" id="qt">그만두기</button></div>`,
         (el, close) => {
@@ -245,7 +246,7 @@ start({
             g.fillStyle = '#a4482a'; g.fillRect(0, 0, W, H); g.fillStyle = '#b95c36';
             for (const [sx, sy] of specks) { const y = RY - (sy - prog); if (y > -4 && y < H + 4) g.fillRect(sx, y, 3, 3); }
             const gy = RY - (L - prog);
-            if (gy > -40) { g.fillStyle = '#f4ecdc'; for (let i = 0; i < W; i += 20) g.fillRect(i, gy, 10, 4); g.fillRect(W / 2 - 1, gy - 34, 3, 34); g.fillStyle = '#e8892a'; g.beginPath(); g.moveTo(W / 2 + 2, gy - 34); g.lineTo(W / 2 + 24, gy - 27); g.lineTo(W / 2 + 2, gy - 20); g.fill(); }
+            if (gy > -40) { g.fillStyle = '#EEF3EA'; for (let i = 0; i < W; i += 20) g.fillRect(i, gy, 10, 4); g.fillRect(W / 2 - 1, gy - 34, 3, 34); g.fillStyle = '#e8892a'; g.beginPath(); g.moveTo(W / 2 + 2, gy - 34); g.lineTo(W / 2 + 24, gy - 27); g.lineTo(W / 2 + 2, gy - 20); g.fill(); }
             for (const r of rocks) { const y = RY - (r.y - prog); if (y < -30 || y > H + 30) continue; g.fillStyle = r.hit ? '#4a2216' : '#6a301c'; g.beginPath(); g.ellipse(r.x, y, r.r, r.r * 0.85, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,220,190,.18)'; g.beginPath(); g.ellipse(r.x - r.r * .25, y - r.r * .3, r.r * .4, r.r * .25, 0, 0, 7); g.fill(); }
             g.fillStyle = '#222'; for (const sx of [-16, 10]) for (let i = 0; i < 3; i++) g.fillRect(x + sx, RY - 17 + i * 13, 6, 10);
             g.fillStyle = '#e8e4dc'; g.fillRect(x - 11, RY - 20, 22, 40); g.fillStyle = '#6a6e76'; g.fillRect(x - 6, RY - 6, 12, 12); g.fillStyle = '#2b2f3a'; g.fillRect(x - 5, RY - 16, 10, 5);
@@ -290,12 +291,12 @@ start({
       const d = c.now(), D = daily(d), first = !c.today().dusk; c.beep(400, .5, 0, 'sine', .02); c.beep(300, .6, .5, 'sine', .02); S.dTo = 1; c.count('dusk'); c.toast('🌅 해가 기울어요…', 3000);
       setTimeout(() => c.dialog('화성의 노을', `${c.hm(d)} · 화성 날짜 ${D.msd}`,
         `<p style="font-size:15px;margin:4px 0"><b>오늘의 화성</b>: 낮 ${MI}${-D.hi}°C · 밤 ${MI}${-D.lo}°C · 바람 초속 ${D.w}m</p>
-         <p style="font-size:12px;color:#685c4c;margin:0">${D.sky}. 화성 노을은 해 둘레가 파랗게 보여요. 고운 먼지가 푸른빛을 해 쪽으로 더 퍼뜨려서예요. 하늘의 작은 점 둘은 포보스와 데이모스.</p>
-         <p style="font-size:16px">「${FACT[D.dn % FACT.length]}」</p>` + (first ? '' : '<p style="color:#685c4c;font-size:13px">오늘의 날씨와 한마디는 하루에 하나. 내일 또 와요.</p>'),
+         <p style="font-size:12px;color:#4A5A54;margin:0">${D.sky}. 화성 노을은 해 둘레가 파랗게 보여요. 고운 먼지가 푸른빛을 해 쪽으로 더 퍼뜨려서예요. 하늘의 작은 점 둘은 포보스와 데이모스.</p>
+         <p style="font-size:16px">「${FACT[D.dn % FACT.length]}」</p>` + (first ? '' : '<p style="color:#4A5A54;font-size:13px">오늘의 날씨와 한마디는 하루에 하나. 내일 또 와요.</p>'),
         [['잘 봤어요', () => { S.dTo = 0; done(); }, 'main']]), 3800); }},
   ],
   recExtra: c => { const P = c.DB.potato || {days: 0, harvest: 0}, b = c.DB.roverBest;
-    return `<p style="font-size:13px;color:#685c4c">감자 ${P.days}/${MAXD}일째 · 수확 ${P.harvest}번<br>로버 최고 기록 ${b ? b + '초' : '아직 없음'} · 표본 지점 도착 ${c.DB.roverOk || 0}번</p>`; },
+    return `<p style="font-size:13px;color:#4A5A54">감자 ${P.days}/${MAXD}일째 · 수확 ${P.harvest}번<br>로버 최고 기록 ${b ? b + '초' : '아직 없음'} · 표본 지점 도착 ${c.DB.roverOk || 0}번</p>`; },
   onEnter(c) { const P = c.DB.potato; c.toast(c.visits() > 1 ? `🔴 ${c.visits()}번째 근무. 감자는 ${P.days}/${MAXD}일째예요` : '🔴 하늘이 주황빛이에요. 감자 싹은 오늘도 무사해요', 3200); },
 });
 </script></body></html>

@@ -2,6 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>에베레스트 베이스캠프 — 이름 없는 세계</title>
+<link rel="stylesheet" href="../skin.css">
 <link rel="modulepreload" href="../vendor/three-0.160.0.module.min.js">
 <meta name="description" content="숨 고르기, 버터차, 오색 깃발 걸기, 오늘의 정상 날씨.">
 <link rel="canonical" href="https://swbins.github.io/mini/everest/">
@@ -22,7 +23,7 @@
 (function () {
   var done = false, wrap = document.createElement('div');
   wrap.id = 'boot';
-  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#f4ecdc;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#1a2030;color:#EEF3EA;font:16px/1.7 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-align:center;padding:20px;word-break:keep-all';
   var box = document.createElement('div');
   box.setAttribute('role', 'status');
   box.style.maxWidth = '420px';
@@ -30,7 +31,7 @@
   function text(t, big) { var p = document.createElement('p'); p.textContent = t; p.style.cssText = 'margin:0 0 10px' + (big ? ';font-size:20px;font-weight:700' : ''); box.appendChild(p); return p; }
   function link(t, href) {
     var a = document.createElement('a'); a.textContent = t; a.href = href;
-    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#f4ecdc;color:#2b2620;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
+    a.style.cssText = 'display:block;margin:10px 0 0;padding:11px 16px;background:#EEF3EA;color:#22302D;border-radius:4px;text-decoration:none;font-weight:600'; box.appendChild(a); return a;
   }
   function again() { link('다시 불러오기', location.href).addEventListener('click', function (e) { e.preventDefault(); location.reload(); }); }
   function others() { link('한겨울 사진관 — 그림으로 하는 추리', '/hangyeoul/play/'); link('쉬어가기 — 운세·타로·심리테스트', '/rest/'); }
@@ -150,7 +151,7 @@ start({
     for (const [x, z] of [[3.6, -1.6], [-2.6, -0.8]]) [[.4, .15], [.3, .38], [.2, .56]].forEach(([r, y], i) => { const m = ball(r, [0x8a857c, 0x9a948a, 0x7d786f][i], x, y, z); m.scale.y = 0.6; });
     // 이름판 — 뒤쪽
     box(0.12, 1.7, 0.12, 0x6b5a4a, -5.5, 0.85, -6.45); box(0.12, 1.7, 0.12, 0x6b5a4a, -1.5, 0.85, -6.45);
-    sign(['에베레스트 베이스캠프', '해발 약 5,300m대'], 4.4, 1, '#f4ecdc', '#2b2620', -3.5, 1.8, -6.38, 0, [36, 24]);
+    sign(['에베레스트 베이스캠프', '해발 약 5,300m대'], 4.4, 1, '#EEF3EA', '#22302D', -3.5, 1.8, -6.38, 0, [36, 24]);
 
     // 오색 기도 깃발 줄(룽타) — a,b = [x,y,z]. 줄 위에 파랑·하양·빨강·초록·노랑 순서로 매단다
     function fline(a, b, n, sag, vis = n) {
@@ -180,7 +181,7 @@ start({
     // 산소통 걸이
     box(2, 0.1, 1, 0x555b63, 8.6, 0.05, 0.5); box(1.9, 0.06, 0.08, 0x555b63, 8.6, 1.0, 0.5);
     for (let i = 0; i < 5; i++) cyl(0.17, 0.17, 1.2, i === 0 ? 0x3a6ea8 : 0xc8d0d8, 7.9 + i * 0.35, 0.7, 0.5);
-    sign(['산소'], 1.2, 0.5, '#f4ecdc', '#2b2620', 8.6, 1.95, 0.3, 0, [34]); solid(8.6, 0.5, 2.2, 1.2);
+    sign(['산소'], 1.2, 0.5, '#EEF3EA', '#22302D', 8.6, 1.95, 0.3, 0, [34]); solid(8.6, 0.5, 2.2, 1.2);
 
     // 망원경 — 정상 쪽으로
     for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3; cyl(0.03, 0.03, 1.2, 0x555b63, 6 + Math.cos(a) * 0.25, 0.6, -3.5 + Math.sin(a) * 0.25); }
@@ -222,8 +223,8 @@ start({
     {id: 'breath', icon: '🫁', label: '숨 고르기', spot: [6.6, 1.2], face: 2.0, run(c, done) {
       S.mask.visible = true; c.doAct(c.player, 'crouch');
       c.play(`<h3>숨 고르기</h3>
-        <p style="font-size:13px;color:#685c4c">동그라미가 가장 커졌을 때 「쉬이」를 눌러요. 다섯 번.</p>
-        <div style="height:150px;display:flex;align-items:center;justify-content:center"><div id="ring" style="width:120px;height:120px;border-radius:50%;background:#cfe3f1;border:3px solid #2b2620;transform:scale(.5)"></div></div>
+        <p style="font-size:13px;color:#4A5A54">동그라미가 가장 커졌을 때 「쉬이」를 눌러요. 다섯 번.</p>
+        <div style="height:150px;display:flex;align-items:center;justify-content:center"><div id="ring" style="width:120px;height:120px;border-radius:50%;background:#cfe3f1;border:3px solid #22302D;transform:scale(.5)"></div></div>
         <p id="msg" style="min-height:22px;font-size:14px"></p><div class="row" id="ro" style="justify-content:center"><button class="btn main" id="go">시작</button><button class="btn" id="qt">그만두기</button></div>`,
         (el, close) => {
           let dead = false, raf = 0; const ring = el.querySelector('#ring'), ro = el.querySelector('#ro'), msg = el.querySelector('#msg'), T = 2.4, N = 5;
@@ -244,7 +245,7 @@ start({
             ro.querySelector('#hit').onclick = () => {
               const t = (playNow() - t0) / 1000, k = Math.round((t - T / 2) / T); if (t < 0 || k < 0 || k >= N || got[k] != null) return;
               got[k] = Math.abs(t - (k * T + T / 2)); const ok = got[k] < 0.3;
-              ring.style.borderColor = ok ? '#2f9e4a' : '#c9472f'; setTimeout(() => ring.style.borderColor = '#2b2620', 250); c.beep(ok ? 660 : 220, .08, 0, 'sine', .05);
+              ring.style.borderColor = ok ? '#2f9e4a' : '#AD431A'; setTimeout(() => ring.style.borderColor = '#22302D', 250); c.beep(ok ? 660 : 220, .08, 0, 'sine', .05);
             };
             const frame = () => {
               if (dead || !el.isConnected) return; const t = (playNow() - t0) / 1000;
@@ -278,11 +279,11 @@ start({
       const d = c.now(), D = daily(d), first = !c.today().view; c.doAct(c.player, 'crouch'); c.beep(1500, .05); c.count('view');
       const verdict = D.w >= 24 ? '정상 쪽이 몹시 사나워요. 오늘은 베이스캠프에서 구경만 해요.' : D.w >= 16 ? '바람이 센 편이에요. 서두르지 말아요.' : '비교적 잔잔한 날이에요. 이런 날을 기다리는 거죠.';
       setTimeout(() => c.dialog('오늘의 정상 날씨', `${c.hm(d)} · ${c.visits()}번째 온 날`,
-        `<p style="font-size:28px;margin:4px 0"><b>${MI}${-D.t}°C</b></p><p style="font-size:13px;color:#685c4c;margin:0">바람 초속 ${D.w}m · 체감 ${MI}${-D.chill}°C</p>
+        `<p style="font-size:28px;margin:4px 0"><b>${MI}${-D.t}°C</b></p><p style="font-size:13px;color:#4A5A54;margin:0">바람 초속 ${D.w}m · 체감 ${MI}${-D.chill}°C</p>
          <p style="font-size:15px">${verdict}</p><p style="font-size:16px">「${FACT[D.dn % FACT.length]}」</p>
-         <p style="color:#685c4c;font-size:12px">실제 관측값이 아니라 이 놀이 속 오늘의 날씨예요.${first ? '' : ' 하루에 하나, 내일 또 와요.'}</p>`, [['내려오기', done, 'main']]), 1000); }},
+         <p style="color:#4A5A54;font-size:12px">실제 관측값이 아니라 이 놀이 속 오늘의 날씨예요.${first ? '' : ' 하루에 하나, 내일 또 와요.'}</p>`, [['내려오기', done, 'main']]), 1000); }},
   ],
-  recExtra: c => `<p style="font-size:13px;color:#685c4c">걸어 둔 깃발 ${c.DB.total.flag || 0}줄 · 숨 고르기 최고 ${c.DB.breathBest || 0}/5<br>오늘 정상 바람 초속 ${daily(c.now()).w}m</p>`,
+  recExtra: c => `<p style="font-size:13px;color:#4A5A54">걸어 둔 깃발 ${c.DB.total.flag || 0}줄 · 숨 고르기 최고 ${c.DB.breathBest || 0}/5<br>오늘 정상 바람 초속 ${daily(c.now()).w}m</p>`,
   onEnter(c) { c.toast(c.visits() > 1 ? `🏔 ${c.visits()}번째 날. 오늘도 공기가 얇아요` : '🏔 해발 5,300m대. 천천히 걸어요', 3000); },
 });
 </script></body></html>
