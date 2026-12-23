@@ -66,5 +66,5 @@ function mirror(renderer) {
 const idle = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 1200 }) : (f) => setTimeout(f, 200);
 export function wake(renderer, done) {
   idle(() => { const e = mirror(renderer); (function next() { const q = shiny.shift(); if (!q) return; const [m, k] = q; m.envMap = e; m.envMapIntensity = k; m.needsUpdate = true; done(); setTimeout(next, 90); })(); });
-  for (const t of waits) { const i = new Image(); i.decoding = 'async'; i.onload = () => i.decode().catch(() => 0).then(() => idle(() => { t.dispose(); t.image = i; t.anisotropy = 8; t.needsUpdate = true; done(); })); i.src = new URL(`tex/${t.userData.name}.webp`, import.meta.url).href; }
+  for (const t of waits.splice(0)) { const i = new Image(); i.decoding = 'async'; i.onload = () => i.decode().catch(() => 0).then(() => idle(() => { t.dispose(); t.image = i; t.anisotropy = 8; t.needsUpdate = true; done(); })); i.src = new URL(`tex/${t.userData.name}.webp`, import.meta.url).href; }
 }
