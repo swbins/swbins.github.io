@@ -1,7 +1,7 @@
-/* 둘러보는 산장 — 카메라·누르기·움직임. 방의 모양은 1화 studio·hall·entry·living, 2화 museum·office·square, 3화 staff·music·boiler 가 맡는다. */
+/* 둘러보는 산장 — 카메라·누르기·움직임. 방의 모양은 1화 studio·hall·entry·living, 2화 museum·office·square, 3화 staff·music·boiler, 4화 booth·txroom·lproom 이 맡는다. */
 import { T, scene as bench, still, V } from './parts3d.js';
 import { wake } from '../../home/look.js';
-const DOORS = { studio: () => import('./studio3d.js'), hall: () => import('./hall3d.js'), entry: () => import('./entry3d.js'), living: () => import('./living3d.js'), museum: () => import('./museum3d.js'), office: () => import('./office3d.js'), square: () => import('./square3d.js'), staff: () => import('./staff3d.js'), music: () => import('./music3d.js'), boiler: () => import('./boiler3d.js') };
+const DOORS = { studio: () => import('./studio3d.js'), hall: () => import('./hall3d.js'), entry: () => import('./entry3d.js'), living: () => import('./living3d.js'), museum: () => import('./museum3d.js'), office: () => import('./office3d.js'), square: () => import('./square3d.js'), staff: () => import('./staff3d.js'), music: () => import('./music3d.js'), boiler: () => import('./boiler3d.js'), booth: () => import('./booth3d.js'), txroom: () => import('./txroom3d.js'), lproom: () => import('./lproom3d.js') };
 
 export function createStage(canvas) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'low-power' });
