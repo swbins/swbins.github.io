@@ -12,7 +12,10 @@
 <meta property="og:url" content="https://swbins.github.io/taskhand/">
 <meta property="og:title" content="Taskhand — 반복 업무는 한 번 보여 주면 끝, 코드도 여기서">
 <meta property="og:description" content="한 번 해 보이면 그대로 따라 하고, 정한 시각에 돌리는 Windows 업무 자동화 프로그램. 개발자라면 시험·디버그·git·DB 를 한 창에서 하는 작업대도 있습니다. 무료 로컬 AI 가 기본이라 AI 요금이 없고, AI 없이도 기본 기능은 그대로 됩니다.">
-<meta property="og:image" content="https://swbins.github.io/taskhand/assets/poster.png">
+<meta property="og:image" content="https://swbins.github.io/taskhand/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="책상 위 PC 가 혼자 로그인하고 있고, 옆의 시계는 9시">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
@@ -20,11 +23,10 @@
 <link rel="stylesheet" href="../spine.css">
 </head>
 <body class="prod">
-<div class="spine" aria-hidden="true"><span class="v">태스크핸드</span><small>Taskhand</small></div>
 <div class="wrap">
   <header class="top">
     <span class="crumb"><a href="../">swbins</a><a class="brand" href="#">Taskhand</a></span>
-    <div class="right"><nav aria-label="이 페이지"><a href="#demo">영상</a><a href="#get">받기</a><a href="../">다른 앱</a></nav><div class="theme" role="group" aria-label="화면 밝기"><button type="button" data-theme-btn="auto">자동</button><button type="button" data-theme-btn="light">밝게</button><button type="button" data-theme-btn="dark">어둡게</button></div></div>
+    <div class="right"><nav aria-label="이 페이지"><a href="#demo">영상</a><a href="#get">받기</a><a href="../">다른 앱</a></nav><div class="theme" role="group" aria-label="화면 밝기"><button type="button" data-theme-btn="auto">자동</button><button type="button" data-theme-btn="light">낮</button><button type="button" data-theme-btn="dark">밤</button></div></div>
   </header>
 <script>
 (function(){var KEY='swbins-theme',mode='auto';try{mode=localStorage.getItem(KEY)||'auto'}catch(e){}
@@ -38,31 +40,42 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
   <main class="page">
 
   <section class="title">
+    <div>
     <p class="kicker">Windows 10/11 · 무료 · AI 요금 없음</p>
     <h1>반복 업무는 <span class="keep"><em>한 번 보여 주면</em> 끝,</span> <span class="keep">코드도 <em>여기서 바로</em></span></h1>
-    <p class="eg">예: 매일 아침 주문 사이트에 들어가 새 주문 확인하기 · 공지 게시판 첫 글 바뀌면 알림 받기 · 퇴근 전 폴더 백업 · 시험 돌려 틀린 줄 찾아 고치기</p>
+    <p class="lead">매일 아침 주문 사이트에 들어가 새 주문을 확인하는 일, 공지가 올라왔나 보는 일, 퇴근 전 폴더 백업. 평소처럼 한 번 해 보이면 정한 시각에 대신 합니다.</p>
     <div class="t-acts">
       <a class="btn main" href="#" data-release data-goatcounter-click="download-taskhand" data-goatcounter-title="taskhand 받기">무료로 받기</a>
       <a class="btn" href="#demo">52초 영상 보기</a>
     </div>
+    </div>
+    <img class="art" src="assets/hero.webp" width="1280" height="960" alt="책상 위 PC 가 혼자 로그인하고 있고, 옆의 시계는 9시" fetchpriority="high">
+  </section>
+
+  <section class="shots" aria-labelledby="shots-h">
+    <h2 id="shots-h">한 번 보여 주면, 다음부터는 혼자</h2>
+    <ul>
+      <li><img src="assets/s1.webp" width="1200" height="750" alt="로그인 화면에 아이디를 적는 모습" loading="lazy"><h3>평소처럼 한 번 해 보이면</h3><p>로그인하고 주문을 여는 순서를 그대로 기억합니다. 비밀번호는 파일에 남지 않고 이 PC 의 비밀 보관함에 들어가요.</p></li>
+      <li><img src="assets/s2.webp" width="1200" height="750" alt="「아침 새 주문 확인」 자동화를 매일 오전 9시로 예약하는 화면" loading="lazy"><h3>몇 시에 할지 정하고</h3><p>목록에서 바로 예약합니다. 매일 아침 9시처럼 정해 두면 끝.</p></li>
+      <li><img src="assets/s3.webp" width="1200" height="750" alt="자동화가 새 주문 3건 표를 연 화면" loading="lazy"><h3>다음부터는 혼자</h3><p>정한 시각에 알아서 돌립니다. 사이트가 바뀌면 알려 주고, 폴더는 정해 둔 때에 백업해요.</p></li>
+      <li><img src="assets/s4.webp" width="1200" height="750" alt="작업대에서 중단점에 멈춘 코드와 변수 값" loading="lazy"><h3>개발자라면 코드도 여기서</h3><p>시험을 돌리고, 의심되는 줄에서 멈춰 값을 보고, 고치고, DB 까지 한 창에서 엽니다.</p></li>
+    </ul>
   </section>
 
   <section class="hero">
-    <figure class="film promo" id="demo">
-      <video src="assets/promo.mp4" poster="assets/promo.jpg" controls playsinline preload="metadata" aria-label="Taskhand 소개 영상, 52초 — 아무도 안 잡은 마우스가 혼자 로그인해 새 주문을 열고, 작업대에서 틀린 코드를 찾아 고치는 모습 (소리 있음)"></video>
+    <figure class="film" id="demo">
+      <video src="assets/demo.mp4" poster="assets/poster.png" controls playsinline preload="none" aria-label="Taskhand 소개 영상, 52초 — 마우스가 혼자 로그인해 새 주문을 열고, 작업대에서 틀린 코드를 찾아 고치는 모습 (소리 있음)"></video>
       <figcaption class="cap">실제 앱 화면으로 만든 소개 영상 · 52초 · 소리 있음</figcaption>
       <details class="more">
-        <summary>큰 화면으로 보기 — 가로 영상</summary>
-        <video src="assets/demo.mp4" poster="assets/poster.png" controls playsinline preload="none" aria-label="Taskhand 소개 영상 가로판, 52초 — 같은 내용 (소리 있음)"></video>
+        <summary>세로 영상으로 보기</summary>
+        <video class="tall" src="assets/promo.mp4" poster="assets/promo.jpg" controls playsinline preload="none" aria-label="Taskhand 소개 영상, 52초 — 아무도 안 잡은 마우스가 혼자 로그인해 새 주문을 열고, 작업대에서 틀린 코드를 찾아 고치는 모습 (소리 있음)"></video>
       </details>
     </figure>
 
     <div>
+      <h2>52초 보고, 바로 받기</h2>
       <ol class="lines">
-        <li><b>한 번 해 보이면</b> 그대로 따라 하고, 목록에서 바로 예약하면 정한 시각에 알아서 돌립니다.</li>
-        <li><b>코드도 여기서</b> — 작업대에서 시험을 돌리고, 의심되는 줄에서 멈춰 값을 보고, 고치고, DB 까지 한 창에서 엽니다. <small>(개발자용)</small></li>
         <li><b>사무실에 맡기면</b> 캐릭터가 책상에 앉아 일하고, 막히면 물어봅니다. 골라만 주세요. <small>(내 Claude 구독이 있을 때)</small></li>
-        <li><b>사이트가 바뀌면 알려 주고</b>, 폴더는 정해 둔 때에 백업합니다.</li>
         <li><b>말로 부탁하면</b> 앱에 든 무료 AI 가 이 PC 안에서 자동화를 만듭니다.</li>
       </ol>
       <a class="get" id="get" href="#" data-release data-goatcounter-click="download-taskhand" data-goatcounter-title="taskhand 받기">
@@ -89,7 +102,6 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
       <div>
         <p>편집기·터미널·git 에 시험 돌리기, 디버그(파이썬·PHP), DB 열기, API 시험까지 한 창에 있습니다. PHP·JS·TS·Vue·Go·Rust·Java·C# 을 알아보고, 언어 도구는 쓰는 것만 따로 받습니다. 안 쓰면 메신저 설정의 「작업대」 에서 끕니다. 디버그는 처음 쓸 때 무료 도구(파이썬 debugpy, PHP Xdebug)가 필요합니다.</p>
         <p>옛 PHP 사이트를 새 PHP(7.4~8.6)로 올릴 때 멈추는 줄을 폴더째 찾아 보여 주고, 뜻이 안 바뀌는 것은 고쳐 줍니다(따로 내던 「옛 PHP 진단」을 여기로 합쳤습니다).</p>
-        <img src="assets/workbench.png" width="1280" height="720" alt="작업대 — 중단점에서 멈춘 코드와 오른쪽에 그때의 변수 값" loading="lazy" style="margin-top:14px;height:auto;border:1px solid var(--ink)">
       </div>
     </div>
     <div class="row">

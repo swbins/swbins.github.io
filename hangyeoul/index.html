@@ -12,7 +12,10 @@
 <meta property="og:url" content="https://swbins.github.io/hangyeoul/">
 <meta property="og:title" content="한겨울 사진관 — 사진관 탐정의 추리 게임">
 <meta property="og:description" content="사진관 탐정 한겨울과 고양이 도토리가 되어 단서를 모으고, 여덟 사람을 심문하고, 범인을 지목하는 추리 게임. 시즌 1 열 사건을 브라우저에서 바로, 무료로. 번외편 열 편과 시즌 2 는 PC 앱에서.">
-<meta property="og:image" content="https://swbins.github.io/hangyeoul/assets/poster.jpg">
+<meta property="og:image" content="https://swbins.github.io/hangyeoul/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="옛 사진기와 돋보기, 붉은 실로 이은 사진 석 장">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
@@ -20,11 +23,10 @@
 <link rel="stylesheet" href="../spine.css">
 </head>
 <body class="prod">
-<div class="spine" aria-hidden="true"><span class="v">한겨울 사진관</span><small>HanGyeoul</small></div>
 <div class="wrap">
   <header class="top">
     <span class="crumb"><a href="../">swbins</a><a class="brand" href="#">한겨울 사진관</a></span>
-    <div class="right"><nav aria-label="이 페이지"><a href="#demo">영상</a><a href="#get">바로 하기</a><a href="../">다른 앱</a></nav><div class="theme" role="group" aria-label="화면 밝기"><button type="button" data-theme-btn="auto">자동</button><button type="button" data-theme-btn="light">밝게</button><button type="button" data-theme-btn="dark">어둡게</button></div></div>
+    <div class="right"><nav aria-label="이 페이지"><a href="#demo">영상</a><a href="#get">바로 하기</a><a href="../">다른 앱</a></nav><div class="theme" role="group" aria-label="화면 밝기"><button type="button" data-theme-btn="auto">자동</button><button type="button" data-theme-btn="light">낮</button><button type="button" data-theme-btn="dark">밤</button></div></div>
   </header>
 <script>
 (function(){var KEY='swbins-theme',mode='auto';try{mode=localStorage.getItem(KEY)||'auto'}catch(e){}
@@ -38,6 +40,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
   <main class="page">
 
   <section class="title">
+    <div>
     <p class="kicker">추리 게임 · 브라우저·폰에서 바로 · 무료</p>
     <h1>사진 한 장이 <span class="keep"><em>범인을 가리킨다</em></span></h1>
     <p class="lead">눈 덮인 산장, 불꽃 축제, 잠긴 시계방. 사진관 탐정 한겨울과 고양이 도토리가 되어 단서를 모으고, 여덟 사람의 말을 맞춰 보고, 범인을 지목하세요. 한 사건에 10~20분.</p>
@@ -45,22 +48,29 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
       <a class="btn main" href="play/" data-goatcounter-click="web-open-hangyeoul" data-goatcounter-title="hangyeoul 바로 하기">바로 하기</a>
       <a class="btn" href="list/">사건 목록</a>
     </div>
+    </div>
+    <img class="art" src="assets/hero.webp" width="1280" height="960" alt="옛 사진기와 돋보기, 붉은 실로 이은 사진 석 장" fetchpriority="high">
   </section>
 
-  <section class="hero">
-    <figure class="film promo" id="demo">
-      <video src="assets/promo.mp4" poster="assets/promo.jpg" controls playsinline preload="metadata" aria-label="한겨울 사진관 홍보 영상, 34초 — 사건 목록, 장소 살피기·심문·단서판 (소리 있음)"></video>
+  <section class="shots three" aria-labelledby="shots-h">
+    <h2 id="shots-h">사건은 이렇게 풀어요</h2>
+    <ul>
+      <li><img src="assets/s1.webp" width="660" height="660" alt="사건 목록 — 마지막 기차와 사라진 역장 등" loading="lazy"><h3>사건을 고르고</h3><p>시즌 1 열 사건이 처음부터 다 열려 있어요. 하나에 10~20분.</p></li>
+      <li><img src="assets/s2.webp" width="660" height="660" alt="산장 작업실의 그림에서 단서를 찾은 화면" loading="lazy"><h3>현장에서 단서를 찾고</h3><p>장소를 돌며 금고 다이얼, 사진 속 숨은 손 같은 퍼즐을 풀어요. 막히면 도토리가 힌트를 줘요.</p></li>
+      <li><img src="assets/s3.webp" width="660" height="660" alt="안경 쓴 용의자에게 물어볼 말을 고르는 화면" loading="lazy"><h3>한 사람씩 심문해요</h3><p>여덟 사람의 말을 맞춰 보고, 어긋나는 곳에서 범인을 지목하세요.</p></li>
+    </ul>
+  </section>
+
+  <section class="hero tall">
+    <figure class="film" id="demo">
+      <video class="tall" src="assets/promo.mp4" poster="assets/promo.jpg" controls playsinline preload="none" aria-label="한겨울 사진관 홍보 영상, 34초 — 사건 목록, 장소 살피기·심문·단서판 (소리 있음)"></video>
       <figcaption class="cap">실제 앱 화면으로 만든 홍보 영상 · 소리 있음</figcaption>
-      <details class="more">
-        <summary>자세히 보기 — 앱 화면 사진</summary>
-        <img src="assets/poster.jpg" alt="제1화 「눈 내린 산장, 사라진 그림」 첫 화면 — 눈 덮인 산장 그림과 사건 시작 단추" width="1280" height="720" loading="lazy" style="height:auto;aspect-ratio:16/9;object-fit:contain;margin-top:10px">
-      </details>
     </figure>
 
     <div>
+      <h2>34초 보고, 바로 하기</h2>
       <ol class="lines">
         <li><b>시즌 1 열 사건</b>이 처음부터 다 열려 있어요. <b>번외편 열 편과 시즌 2 는 PC 앱 전용</b> — 앱에서 본편을 별 다섯 개로 풀면 번외편이 열립니다.</li>
-        <li><b>장소를 돌고, 사람을 심문하고</b>, 금고 다이얼·사진 속 숨은 손·이삿짐 목록 같은 퍼즐을 풀어요. 막히면 도토리가 힌트를 줘요.</li>
         <li><b>진행은 이 브라우저가 기억</b>해서 창을 닫아도 하던 데서 이어 합니다. 새 시즌은 다 만들면 한 번에 올려요.</li>
       </ol>
       <a class="get" id="get" href="play/" data-goatcounter-click="web-open-hangyeoul" data-goatcounter-title="hangyeoul 바로 하기">

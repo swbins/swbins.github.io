@@ -12,7 +12,10 @@
 <meta property="og:url" content="https://swbins.github.io/nunmaeul/">
 <meta property="og:title" content="눈마을 — 눈 내리는 3D 마을 추리">
 <meta property="og:description" content="눈 내리는 3D 마을을 귀여운 탐정으로 걸어 다니며 단서를 줍고, 주민과 이야기하고, 범인을 찍는 Windows 추리 게임. 사건 여섯 개, 다른 탐정들과 같이 걷기까지 무료.">
-<meta property="og:image" content="https://swbins.github.io/nunmaeul/assets/poster.jpg">
+<meta property="og:image" content="https://swbins.github.io/nunmaeul/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="눈마을이 든 스노볼과 그 옆에 앉은 고양이 도토리">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
@@ -20,11 +23,10 @@
 <link rel="stylesheet" href="../spine.css">
 </head>
 <body class="prod">
-<div class="spine" aria-hidden="true"><span class="v">눈마을</span><small>Nunmaeul</small></div>
 <div class="wrap">
   <header class="top">
     <span class="crumb"><a href="../">swbins</a><a class="brand" href="#">눈마을</a></span>
-    <div class="right"><nav aria-label="이 페이지"><a href="#demo">영상</a><a href="#get">바로 하기</a><a href="../">다른 앱</a></nav><div class="theme" role="group" aria-label="화면 밝기"><button type="button" data-theme-btn="auto">자동</button><button type="button" data-theme-btn="light">밝게</button><button type="button" data-theme-btn="dark">어둡게</button></div></div>
+    <div class="right"><nav aria-label="이 페이지"><a href="#demo">영상</a><a href="#get">바로 하기</a><a href="../">다른 앱</a></nav><div class="theme" role="group" aria-label="화면 밝기"><button type="button" data-theme-btn="auto">자동</button><button type="button" data-theme-btn="light">낮</button><button type="button" data-theme-btn="dark">밤</button></div></div>
   </header>
 <script>
 (function(){var KEY='swbins-theme',mode='auto';try{mode=localStorage.getItem(KEY)||'auto'}catch(e){}
@@ -38,6 +40,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
   <main class="page">
 
   <section class="title">
+    <div>
     <p class="kicker">3D 추리 · 다 같이 · 브라우저에서 바로 · 무료</p>
     <h1>눈 내리는 마을, <span class="keep"><em>모두 같은 현장</em></span></h1>
     <p class="lead">눈길 뺑소니, 창고 방화, 꺼진 가로등, 멈춘 리프트. 작은 눈마을을 탐정이 되어 걸어 다니며 단서를 줍고, 주민을 미행하고, 사진으로 그 순간을 잡아 범인을 찍으세요. 지금 들어와 있는 다른 탐정들도 같이 걸어요.</p>
@@ -45,24 +48,27 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
       <a class="btn main" href="../mini/village/" data-goatcounter-click="web-open-nunmaeul" data-goatcounter-title="nunmaeul 바로 하기">바로 하기</a>
       <a class="btn" href="#demo">영상 보기</a>
     </div>
+    </div>
+    <img class="art" src="assets/hero.webp" width="1280" height="960" alt="눈마을이 든 스노볼과 그 옆에 앉은 고양이 도토리" fetchpriority="high">
   </section>
 
-  <section class="hero">
-    <figure class="film promo" id="demo">
-      <video src="assets/promo.mp4" poster="assets/promo.jpg" controls playsinline preload="metadata" aria-label="눈마을 홍보 영상, 29초 — 눈 내린 마을 걷기, 단서 살펴보기·주민 얘기·같이 있는 사람 (소리 있음)"></video>
+  <section class="shots three" aria-labelledby="shots-h">
+    <h2 id="shots-h">마을에서 하는 일</h2>
+    <ul>
+      <li><img src="assets/s1.webp" width="660" height="660" alt="눈 내린 밤길을 걷는 탐정과 고양이, 뒤에 남은 발자국" loading="lazy"><h3>눈길을 걸으며</h3><p>마을 시계가 흐르고, 용의자는 제 갈 길을 다녀요. 고양이 도토리가 단서 냄새를 맡으니, 막히면 쓰다듬어 보세요.</p></li>
+      <li><img src="assets/s2.webp" width="660" height="660" alt="펜션 앞 자동차 지붕의 눈을 적은 단서 카드" loading="lazy"><h3>단서를 살펴보고</h3><p>반짝이는 데 가서 보고, 결정적 순간은 사진으로 잡아요. 사건은 여섯 개.</p></li>
+      <li><img src="assets/s3.webp" width="660" height="660" alt="마을에서 만난 두 탐정" loading="lazy"><h3>다른 탐정과 같이</h3><p>같은 사건을 보는 사람끼리 마을에서 서로 보여요. 손 흔들기·눈싸움·사진 단추.</p></li>
+    </ul>
+  </section>
+
+  <section class="hero tall">
+    <figure class="film" id="demo">
+      <video class="tall" src="assets/promo.mp4" poster="assets/promo.jpg" controls playsinline preload="none" aria-label="눈마을 홍보 영상, 29초 — 눈 내린 마을 걷기, 단서 살펴보기·주민 얘기·같이 있는 사람 (소리 있음)"></video>
       <figcaption class="cap">실제 앱 화면으로 만든 홍보 영상 · 소리 있음</figcaption>
-      <details class="more">
-        <summary>자세히 보기 — 앱 화면 사진</summary>
-        <img src="assets/poster.jpg" alt="눈마을 — 눈 내리는 밤 거리에서 탐정과 고양이 도토리, 이름표를 단 주민들" width="1280" height="720" loading="lazy" style="height:auto;aspect-ratio:16/9;object-fit:contain;margin-top:10px">
-      </details>
     </figure>
 
     <div>
-      <ol class="lines">
-        <li><b>사건 여섯 개</b> — 마을 시계가 흐르고, 용의자는 제 갈 길을 다녀요. 미행하고, 결정적 순간을 사진으로 잡아요.</li>
-        <li><b>고양이 도토리</b>가 단서 근처에서 냄새를 맡아요. 막히면 쓰다듬어 보세요.</li>
-        <li><b>다른 탐정들과 같이</b> — 같은 사건을 보는 사람끼리 마을에서 서로 보여요. 손 흔들기·눈싸움·사진 단추.</li>
-      </ol>
+      <h2>29초 보고, 바로 하기</h2>
       <a class="get" id="get" href="../mini/village/" data-goatcounter-click="web-open-nunmaeul" data-goatcounter-title="nunmaeul 바로 하기">
         <strong>바로 하기</strong>
         <span>설치 없이 브라우저에서 · 3D 라 PC 권장</span>

@@ -12,39 +12,41 @@
 <meta property="og:url" content="https://swbins.github.io/appgongbang/">
 <meta property="og:title" content="앱공방 — 업무 앱도 홈페이지도, 틀 고르면 바로">
 <meta property="og:description" content="업무 틀 17개로 우리 회사 업무 앱을, 홈페이지 틀 6개로 여러 쪽 홈페이지를 만들고 PC 프로그램(exe)·안드로이드 앱(apk)으로 뽑습니다. 무료, exe 하나, 데이터는 내 PC 에만.">
-<meta property="og:image" content="https://swbins.github.io/appgongbang/assets/poster.png">
+<meta property="og:image" content="https://swbins.github.io/appgongbang/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="업무 칸반이 뜬 모니터와 국숫집 앱이 뜬 폰, 나무 블록으로 만든 가게">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="../spine.css">
 <style>
-.gallery { margin: 56px 0 8px; }
+.gallery { margin: clamp(56px, 7vw, 88px) 0; }
 .gallery h2 { margin-bottom: 6px; }
-.gallery .note { margin: 0 0 18px; opacity: .8; }
+.gallery .note { margin: 0 0 18px; color: var(--sub); }
 .pair { display: grid; grid-template-columns: 1.6fr 1.6fr .8fr; gap: 18px; align-items: start; }
-.pair figure { margin: 0; } .pair img { width: 100%; display: block; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); }
+.pair figure { margin: 0; } .pair img { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 4px; }
 .pair figcaption { margin-top: 8px; font-size: .92em; line-height: 1.5; }
 @media (max-width: 760px) { .pair { grid-template-columns: 1fr; } .pair figure:last-child img { max-width: 240px; } }
 .tgrid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
 .tgrid li { margin: 0; }
 .tgrid a { display: block; color: inherit; text-decoration: none; }
-.tgrid img { width: 100%; aspect-ratio: 8 / 5; object-fit: cover; object-position: top; display: block; border: 1px solid currentColor; border-color: color-mix(in srgb, currentColor 25%, transparent); }
+.tgrid img { width: 100%; aspect-ratio: 8 / 5; object-fit: cover; object-position: top; display: block; border: 1px solid var(--line); border-radius: 4px; }
 .tgrid b { display: block; margin-top: 8px; }
-.tgrid span { display: block; font-size: .88em; opacity: .75; line-height: 1.45; }
-.tgrid a:hover img, .tgrid a:focus-visible img { outline: 3px solid currentColor; outline-offset: 2px; }
+.tgrid span { display: block; font-size: .9375em; color: var(--sub); line-height: 1.45; }
+.tgrid a:hover img, .tgrid a:focus-visible img { outline: 3px solid var(--spine); outline-offset: 2px; }
 dialog.big { padding: 0; border: 0; max-width: min(1280px, 96vw); background: transparent; }
 dialog.big::backdrop { background: rgba(0, 0, 0, .72); }
 dialog.big img { width: 100%; display: block; }
-dialog.big p { margin: 0; padding: 10px 14px; background: #2b3634; color: #fff; }
+dialog.big p { margin: 0; padding: 10px 14px; background: #22302D; color: #fff; }
 </style>
 </head>
 <body class="prod">
-<div class="spine" aria-hidden="true"><span class="v">앱공방</span><small>swbins</small></div>
 <div class="wrap">
   <header class="top">
     <span class="crumb"><a href="../">swbins</a><a class="brand" href="#">앱공방</a></span>
-    <div class="right"><nav aria-label="이 페이지"><a href="#demo">영상</a><a href="#site">홈페이지·앱</a><a href="#templates">업무 틀</a><a href="#get">받기</a><a href="../">다른 앱</a></nav><div class="theme" role="group" aria-label="화면 밝기"><button type="button" data-theme-btn="auto">자동</button><button type="button" data-theme-btn="light">밝게</button><button type="button" data-theme-btn="dark">어둡게</button></div></div>
+    <div class="right"><nav aria-label="이 페이지"><a href="#demo">영상</a><a href="#site">홈페이지·앱</a><a href="#templates">업무 틀</a><a href="#get">받기</a><a href="../">다른 앱</a></nav><div class="theme" role="group" aria-label="화면 밝기"><button type="button" data-theme-btn="auto">자동</button><button type="button" data-theme-btn="light">낮</button><button type="button" data-theme-btn="dark">밤</button></div></div>
   </header>
 <script>
 (function(){var KEY='swbins-theme',mode='auto';try{mode=localStorage.getItem(KEY)||'auto'}catch(e){}
@@ -58,6 +60,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
   <main class="page">
 
   <section class="title">
+    <div>
     <p class="kicker">작은 회사·가게·모임용 · Windows 10/11 · 무료</p>
     <h1>업무 앱도 홈페이지도, <span class="keep"><em>틀 고르면 바로</em></span></h1>
     <p class="lead">휴가 신청은 메신저로, 재고는 엑셀로, 예약은 수첩에 적고 계신가요? 틀 하나를 고르면 결재 칸반·입력 창·달력·폰 신청서까지 갖춘 우리 회사 업무 앱이 생겨요. 가게 홈페이지도 같은 방법으로 만들고, 둘 다 PC 프로그램과 안드로이드 앱으로 뽑아요.</p>
@@ -65,19 +68,22 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
       <a class="btn main" href="#" data-release data-goatcounter-click="download-appgongbang" data-goatcounter-title="appgongbang 받기">무료로 받기</a>
       <a class="btn" href="#templates">틀 17개 보기</a>
     </div>
+    </div>
+    <img class="art" src="assets/hero.webp" width="1280" height="960" alt="업무 칸반이 뜬 모니터와 국숫집 앱이 뜬 폰, 나무 블록으로 만든 가게" fetchpriority="high">
   </section>
 
   <section class="hero">
-    <figure class="film promo" id="demo">
-      <video src="assets/promo.mp4" poster="assets/promo.jpg" controls playsinline preload="metadata" aria-label="앱공방 소개 영상, 52초 — 시계 켜고 홈페이지를 만들어 앱으로 뽑기까지 27초 (소리 있음)"></video>
+    <figure class="film" id="demo">
+      <video src="assets/demo.mp4" poster="assets/demo.jpg" controls playsinline preload="none" aria-label="앱공방 소개 영상, 52초 — 시계 켜고 홈페이지를 만들어 앱으로 뽑기까지 27초 (소리 있음)"></video>
       <figcaption class="cap">실제 앱 화면으로 만든 소개 영상 · 소리 있음(AI 목소리)</figcaption>
       <details class="more">
-        <summary>자세히 보기 — 가로 영상</summary>
-        <video src="assets/demo.mp4" poster="assets/demo.jpg" controls playsinline preload="none" aria-label="앱공방 소개 영상 가로판, 52초"></video>
+        <summary>세로 영상으로 보기</summary>
+        <video class="tall" src="assets/promo.mp4" poster="assets/promo.jpg" controls playsinline preload="none" aria-label="앱공방 소개 영상, 52초 — 시계 켜고 홈페이지를 만들어 앱으로 뽑기까지 27초 (소리 있음)"></video>
       </details>
     </figure>
 
     <div>
+      <h2>52초 보고, 바로 받기</h2>
       <ol class="lines">
         <li><b>틀을 고르고 「만들기」</b> 한 번이면 표·입력 창·목록·칸반·달력이 생겨요. 틀 없이 처음부터, 또는 쓰시는 AI 챗봇에 말로 부탁해 만들 수도 있어요.</li>
         <li><b>결재 흐름</b> — 카드를 끌면 다음 단계로, 누가 넘길 수 있는지·서명·댓글·알림함까지.</li>
