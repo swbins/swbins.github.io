@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import {makeChibi, animateChibi, doAct} from './chibi.js';
 import * as S from './scenery.js';
 import {startLive, myScarf} from './live.js';
+import {mountAlmanac} from './almanac.js';
 import {A as A11, mountA11y, pixelRatio, shadows, loadSave, putSave, playNow} from './a11y.js';
 export {THREE, S, doAct, A11 as A, playNow};
 
@@ -15,7 +16,7 @@ canvas{display:block;touch-action:none}
 .btn{background:#EEF3EA;border:1px solid #8A9A90;border-radius:4px;padding:8px 14px;font-size:14px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2);font-family:inherit;color:#22302D}
 .btn:active{transform:translate(1px,1px);box-shadow:0 4px 14px rgba(0,0,0,.2)}
 .btn.main{background:#AD431A;color:#FFFFFF}
-#acts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:10px;z-index:5}
+#acts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100vw - 16px);gap:10px;z-index:5}
 #acts .btn{width:66px;height:62px;padding:4px 0 0;font-size:22px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center}
 #acts .btn small{font-size:12px;margin-top:3px}
 #toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:#22302D;color:#EEF3EA;padding:8px 14px;border-radius:4px;font-size:14px;opacity:0;transition:opacity .3s;z-index:6;pointer-events:none;max-width:86vw;text-align:center}
@@ -46,7 +47,7 @@ export function start(G) {
   const a11y = mountA11y(G.timer ? {timer: G.timer} : {});
   const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search);
   const pad = n => String(n).padStart(2, '0');
-  const now = () => { const d = new Date(); if (Q.has('hour')) { const h = +Q.get('hour'); d.setHours(h | 0, Math.round((h % 1) * 60)); } return d; };
+  const now = () => { const d = new Date(); if (/^\d{4}-\d\d-\d\d$/.test(Q.get('date') || '')) { const [y, m, k] = Q.get('date').split('-'); d.setFullYear(+y, m - 1, +k); } if (Q.has('hour')) { const h = +Q.get('hour'); d.setHours(h | 0, Math.round((h % 1) * 60)); } return d; };
   const hm = d => pad(d.getHours()) + ':' + pad(d.getMinutes()), dkey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 
   /* 기록 */
@@ -171,16 +172,18 @@ export function start(G) {
   for (const [x, z] of G.lamps || []) { const l = new THREE.PointLight(0xffc77a, 20, 14); l.position.set(x, 5, z); scene.add(l); night.push(l); }
 
   /* 단추 — act = {id, icon, label, spot:[x,z], face, run(ctx, done)} . run 이 끝나면 done() */
-  for (const a of G.acts) { const b = document.createElement('button'); b.className = 'btn'; b.innerHTML = `${a.icon}<small>${a.label}</small>`;
+  const addAct = a => { const b = document.createElement('button'); b.className = 'btn'; b.innerHTML = `${a.icon}<small>${a.label}</small>`;
     b.onclick = () => { if (busy) return; busy = true; const go = () => { if (a.face != null) player.rotation.y = a.face; a.run(ctx, () => busy = false); };
-      a.spot ? goTo(a.spot[0], a.spot[1], go) : (target = null, go()); }; $('acts').appendChild(b); }
+      a.spot ? goTo(a.spot[0], a.spot[1], go) : (target = null, go()); }; $('acts').appendChild(b); };
+  G.acts.forEach(addAct);
+  const alm = mountAlmanac(ctx, G.key, {S, calm: () => A11.calm, hud: document.querySelector('.hud'), addAct});   // 지역 달력 — 자료가 있는 장소만
 
   function showRec() {
     const t = today(), rows = G.acts.map(a => `<div><b>${t[a.id] || 0}</b><span>${a.icon} ${a.label} · 모두 ${DB.total[a.id] || 0}</span></div>`).join('');
     dialog('📒 오늘', DB.nick + ' · ' + visits() + '번째 날', `<div class="stat">${rows}</div>` + (G.recExtra ? G.recExtra(ctx) : ''));
   }
   $('recBtn').onclick = showRec;
-  $('start').onclick = () => { $('intro').style.display = 'none'; beep(660, .08); G.onEnter?.(ctx); };
+  $('start').onclick = () => { $('intro').style.display = 'none'; beep(660, .08); G.onEnter?.(ctx); if (alm?.top) setTimeout(alm.greet, 3400); };
   // 시험: ?do=act1,act2 (4.5초 간격) · ?shot=1 (화면 글자 숨김)
   if (Q.has('do') || Q.has('shot')) { $('intro').style.display = 'none';
     (Q.get('do') || '').split(',').filter(Boolean).forEach((id, i) => setTimeout(() => [...$('acts').children][G.acts.findIndex(a => a.id === id)]?.click(), 700 + i * 4500)); }
