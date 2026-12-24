@@ -67,7 +67,7 @@
 </script>
 <script type="importmap">{"imports":{"three":"../vendor/three-0.160.0.module.min.js"}}</script>
 <script type="module">
-import {start, playNow} from '../mini.js';
+import {start, playNow, S as SC, A} from '../mini.js';
 
 // 장돌뱅이 소문 — 날짜마다 하나씩 차례로
 const FACT = [
@@ -102,71 +102,132 @@ start({
   key: 'joseon', title: '조선 장터', enter: '장터 들어서기', time: 'day', nickIcon: '🏮',
   nick: [['장 구경 온', '흥정하는', '갓 쓴', '짚신 신은', '엿 물고 있는', '봇짐 멘'], ['장꾼', '보부상', '엿가위', '옹기', '장승', '엽전']],
   intro: '<p>닷새마다 서는 시골 장터.<br>값 깎고, 국밥 한 그릇 먹고, 소문 하나 듣고 가요.</p>',
-  floor: {w: 30, d: 24, c1: '#b59b72', c2: '#a38963', around: '#8c9c6a'},
-  bg: {day: 0xbcd6e6}, startPos: [0, 7], cam: {h: 10, back: 12},
-  playerLook: {coat: WHITE, pants: 0xd9d3c4, hat: {type: 'cap', c: 0x1a1a1f}},
+  floor: {w: 30, d: 24, c1: '#b59b72', c2: '#a38963', bare: true},
+  bg: {day: 0xbcd6e6}, startPos: [0, 7], cam: {h: 5, back: 10.5, look: 3.5}, glow: .25,
+  sky: {day: {sky: 'day', top: 0x4a92d4, mid: 0x9accea, hor: 0xf6e6cc, fog: 0xe6dcc8, hemi: [0xe2eeff, 0xa08258, 1.05], sun: [0xffe6b8, 2.5]}},
+  playerLook: {coat: WHITE, pants: 0xd9d3c4},
   build(c) {
     const {box, cyl, ball, glowBall, sign, solid, fx, THREE, scene, npc} = c;
     const grp = (x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); scene.add(g); return g; };
     const D = daily(c.now());
-    // 먼 낮은 산
-    for (const [x, z, r, h] of [[-44, -60, 16, 9], [-16, -64, 13, 6], [14, -58, 15, 10], [42, -62, 16, 8], [64, -54, 11, 6]]) {
-      const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 6), new THREE.MeshLambertMaterial({color: 0x7f9a68})); m.position.set(x, h / 2 - 1, z); scene.add(m); }
-    // 소나무
-    for (const [x, z] of [[-13.4, -5], [13.6, 7], [-13.6, 6], [13.2, -9], [-12.6, -10]]) {
-      cyl(0.18, 0.26, 3, 0x6b4a2a, x, 1.5, z); const t = ball(1.4, 0x3d6b3a, x, 3.4, z); t.scale.y = 0.6; ball(0.95, 0x477a42, x + 0.2, 4.2, z).scale.y = 0.6; solid(x, z, 0.7, 0.7); }
-    // 초가 주막 — 뒤쪽, 지붕은 낮게
-    box(6.6, 2.2, 3.4, 0xd6c4a0, -7, 1.1, -8.5); solid(-7, -8.5, 6.6, 3.4);
-    for (const s of [1, -1]) box(7.2, 0.22, 2.3, STRAW, -7, 2.75, -8.5 + s * 0.85).rotation.x = s * 0.5;
-    box(7.2, 0.12, 0.12, 0xa8843c, -7, 2.17, -6.65); box(7.2, 0.26, 0.4, 0xb8943f, -7, 3.35, -8.5);
-    box(0.9, 1.6, 0.06, 0x6b4a2a, -7, 0.8, -6.78);
-    for (const x of [-9.3, -4.8]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.7), new THREE.MeshBasicMaterial({color: 0xf4ecd0})); w.position.set(x, 1.3, -6.78); scene.add(w); }
-    sign(['주막'], 1.5, 0.46, '#EEF3EA', '#22302D', -7, 1.92, -6.76, 0, [80]);
-    // 가마솥 — 국밥
-    for (const [dx, dz] of [[-0.4, 0.2], [0.4, 0.2], [0, -0.4]]) box(0.3, 0.3, 0.3, 0x6b6660, -9.2 + dx, 0.15, -5.7 + dz);
-    cyl(0.62, 0.5, 0.55, 0x2a2622, -9.2, 0.6, -5.7); cyl(0.54, 0.54, 0.02, 0xb88a4a, -9.2, 0.88, -5.7); solid(-9.2, -5.7, 1.4, 1.4);
-    glowBall(0.1, 0xff7a2a, -9.2, 0.14, -5.1, 0);
-    const puffs = [0, 1, 2, 3].map(i => { const m = new THREE.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: 0.5}); const b = ball(0.18, m, -9.2, 1, -5.7); b.castShadow = false; return {b, m, ph: i / 4}; });
-    fx.push((dt, t) => { for (const p of puffs) { const k = (t * 0.35 + p.ph) % 1; p.b.position.set(-9.2 + Math.sin(k * 6 + p.ph * 5) * 0.15, 1 + k * 1.2, -5.7); p.b.scale.setScalar(0.6 + k); p.m.opacity = 0.5 * (1 - k); } });
-    // 평상 — 사발 둘
-    box(2.6, 0.45, 1.1, 0x9a7a4c, -5.9, 0.23, -5.7); solid(-5.9, -5.7, 2.6, 1.1);
-    for (const x of [-6.5, -5.4]) { cyl(0.16, 0.1, 0.12, 0xe8e0d0, x, 0.52, -5.7); cyl(0.14, 0.14, 0.02, 0xb88a4a, x, 0.58, -5.7); }
-    // 장독대 — 주막 왼쪽
-    for (const [x, z, h] of [[-11.3, -6.4, 0.7], [-12.1, -7.2, 0.9], [-11.4, -7.8, 0.6]]) { cyl(0.34, 0.26, h, 0x7a4a2a, x, h / 2, z); cyl(0.3, 0.3, 0.05, 0x5a3a22, x, h + 0.03, z); solid(x, z, 0.8, 0.8); }
-    // 장터 현수막 — 뒤쪽
-    for (const x of [-2.6, 2.6]) cyl(0.09, 0.09, 4.8, 0x6b4a2a, x, 2.4, -11.2);
-    sign(['조선 장터 · 오일장'], 4.8, 1.1, '#efe6cc', '#8a2a1f', 0, 4.3, -11.1, 0, [46]);
+    const VM = new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.DoubleSide, shadowSide: THREE.BackSide}), addM = (P, to = scene, mat = VM) => { const m = new THREE.Mesh(SC.merge(P), mat); m.castShadow = m.receiveShadow = true; to.add(m); return m; };
+    const BX = (w, h, d) => new THREE.BoxGeometry(w, h, d), CY = (a, b, h, n = 14) => new THREE.CylinderGeometry(a, b, h, n), SP = (n = 14) => new THREE.SphereGeometry(1, n, Math.ceil(n * .7)), LA = (pts, n = 20) => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), n);
+    // 모서리 둥근 상자
+    const RB = (w, h, d, r = .08) => { const s = new THREE.Shape(), a = w / 2 - r, b = h / 2 - r; s.absarc(a, b, r, 0, Math.PI / 2); s.absarc(-a, b, r, Math.PI / 2, Math.PI); s.absarc(-a, -b, r, Math.PI, Math.PI * 1.5); s.absarc(a, -b, r, Math.PI * 1.5, Math.PI * 2); const e = Math.min(r, d / 3) * .6, g = new THREE.ExtrudeGeometry(s, {depth: d - e * 2, bevelThickness: e, bevelSize: e, bevelOffset: -e, bevelSegments: 2, curveSegments: 4}); g.translate(0, 0, -d / 2 + e); return g; };
+    // 땅 — 다져진 흙길, 지푸라기와 잔돌. 밖은 풀밭과 누렇게 익은 논
+    const nz = SC.noise2(7), land = (x, z) => { const k = SC.outside(x, z, 31, 25, 16); return k * (nz(x * .07 + 9, z * .07 + 9) * 3.2 - .9) * (z < -24 ? .55 : 1); };
+    const dirt = SC.canvasTex(512, 512, g => { const R = SC.rng(3); g.fillStyle = '#e6e0d4'; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${R() < .5 ? '96,72,44' : '255,246,226'},${R() * .13})`; g.beginPath(); g.ellipse(R() * 512, R() * 512, 3 + R() * 22, 2 + R() * 9, R() * 3, 0, 7); g.fill(); }
+      for (let i = 0; i < 230; i++) { const x = R() * 512, y = R() * 512, a = R() * 6.3, l = 8 + R() * 16; g.strokeStyle = `rgba(232,196,104,${.4 + R() * .4})`; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); } for (let i = 0; i < 130; i++) { const x = R() * 512, y = R() * 512, r = 1.5 + R() * 3; g.fillStyle = 'rgba(70,56,40,.4)'; g.beginPath(); g.arc(x + 1, y + 1.4, r, 0, 7); g.fill(); g.fillStyle = '#c8bca8'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } }, [26, 26]);
+    const cA = new THREE.Color(), cB = new THREE.Color();
+    SC.terrain(scene, {w: 210, d: 210, seg: 140, f: land, map: dirt, col: (x, z) => { const n = nz(x * .22, z * .22), o = SC.outside(x, z, 27, 22, 6), far = z < -27 && z > -62 && Math.abs(x) < 80; cA.set(0xc09a66).lerp(cB.set(0xd6b684), n);
+      const rice = Math.abs((x * .12 + 50) % 1 - .5) > .45 || Math.abs((z * .17 + 50) % 1 - .5) > .43; cB.set(far ? rice ? 0x7a8444 : n > .5 ? 0xe4b448 : 0xd0a83e : n > .5 ? 0x94a052 : 0x76904a); return cA.lerp(cB, Math.min(1, o * 1.3)).getHex(); }});
+    // 겹겹이 물러나는 산
+    for (const [x, z, r, h, sd, fd, rc] of [[-52, -84, 44, 19, 3, .32, 0x6a8a4c], [6, -100, 56, 25, 9, .5, 0x688a5a], [58, -88, 46, 21, 5, .36, 0x7a8a48], [-96, -70, 40, 18, 13, .4, 0x6a8a4c], [104, -64, 42, 17, 21, .42, 0x748c50]]) SC.crag(scene, x, z, {r, h, seed: sd, seg: 46, rock: rc, line: 2, haze: 0xdce2e4, fade: fd});
+    const hz = SC.haze(scene, [[-30, 5, -66, 60], [34, 6, -70, 70], [0, 4, -58, 50]], 0xfff6e6, .5); fx.push((dt, t) => { if (!A.calm || t < .5) hz.tick(t); });
+    // 볏짚 지붕 — 둥글고 도톰하다
+    const straw = SC.canvasTex(256, 256, g => { const R = SC.rng(8); g.fillStyle = '#c8a45c'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 2600; i++) { const x = R() * 256, y = R() * 256; g.strokeStyle = ['rgba(238,206,126,.55)', 'rgba(140,104,48,.45)', 'rgba(210,172,92,.6)', 'rgba(255,232,170,.35)'][i & 3]; g.lineWidth = 1 + R(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + (R() - .5) * 5, y + 10 + R() * 22); g.stroke(); }
+      g.strokeStyle = 'rgba(92,64,28,.75)'; g.lineWidth = 3; for (const k of [-1, 1]) for (let i = -2; i < 4; i++) { g.beginPath(); g.moveTo(i * 128, 0); g.lineTo(i * 128 + k * 256, 256); g.stroke(); } }, [1, 1]);
+    const SM = new THREE.MeshLambertMaterial({map: straw, vertexColors: true, side: THREE.DoubleSide, shadowSide: THREE.BackSide});
+    const thatch = (w, d, h) => { const g = new THREE.PlaneGeometry(2, 2, 26, 18); g.rotateX(-Math.PI / 2); const p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) { const a = Math.sin(p.getX(i) * Math.PI / 2), b = Math.sin(p.getZ(i) * Math.PI / 2), m = Math.pow(Math.abs(a), 4) + Math.pow(Math.abs(b), 4), q = m > 1 ? Math.pow(m, -.25) : 1, k = Math.max(0, 1 - Math.pow(Math.pow(Math.abs(a * q), 4) + Math.pow(Math.abs(b * q), 2.4), 1.1));
+      p.setXYZ(i, a * q * w / 2, h * Math.pow(k, .52) + Math.sin(a * 9 + b * 7) * .03, b * q * d / 2); u.setXY(i, a * w / 3.2, b * d / 2.6); } g.computeVertexNormals(); return g; };
+    // 흙벽과 나무 기둥, 창호지 문
+    const mud = SC.canvasTex(256, 128, g => { const R = SC.rng(4); g.fillStyle = '#e2cda2'; g.fillRect(0, 0, 256, 128); for (let i = 0; i < 700; i++) { g.fillStyle = `rgba(${R() < .5 ? '130,92,50' : '255,244,214'},${R() * .16})`; g.fillRect(R() * 256, R() * 128, 4 + R() * 26, 1 + R() * 3); } }, [1, 1]), paper = SC.canvasTex(128, 192, g => { g.fillStyle = '#5a3a22'; g.fillRect(0, 0, 128, 192); g.fillStyle = '#fbf0d2'; g.fillRect(9, 9, 110, 174); g.fillStyle = '#6a4628'; for (let x = 9; x < 119; x += 15.7) g.fillRect(x, 9, 3.4, 174); for (const y of [9, 24, 39, 84, 99, 114, 152, 167]) g.fillRect(9, y, 110, 3.4); });
+    const MM = new THREE.MeshLambertMaterial({map: mud, vertexColors: true}), PM = new THREE.MeshLambertMaterial({map: paper, emissive: 0xffe2a8, emissiveMap: paper, emissiveIntensity: .22}), W0 = 0x6a4628, W1 = 0x8a6238;
+    const hut = (w, h, d) => { const P = [[BX(w + .5, .34, d + .5), 0, .17, 0, 0, 0, 0, 1, 1, 1, 0xa09684]]; for (let i = 0; i <= 3; i++) for (const e of [-1, 1]) P.push([CY(.12, .14, h, 8), (i / 3 - .5) * w, h / 2 + .3, e * d / 2, 0, 0, 0, 1, 1, 1, i & 1 ? W1 : W0]); for (const e of [-1, 1]) P.push([BX(w + .5, .18, .18), 0, h + .24, e * d / 2, 0, 0, 0, 1, 1, 1, W0], [BX(w, .1, .1), 0, 1, e * d / 2 + e * .03, 0, 0, 0, 1, 1, 1, W1]); return P; };
+    // 주막
+    { const g = grp(-7, 0, -8.5); addM(hut(6.6, 2.3, 3.4), g); addM([[BX(6.6, 2.3, 3.36), 0, 1.45, 0]], g, MM); const r = addM([[thatch(8.6, 5.6, 1.75)], [thatch(8.3, 5.3, .5), 0, -.1, 0, 0, 0, 0, 1, -.35, 1, 0x9a7a44]], g, SM); r.position.y = 2.42; addM([[SC.limb([[-2.7, 1.72, 0, .16], [-1, 1.8, 0, .22], [1, 1.8, 0, .22], [2.7, 1.72, 0, .16]], {n: 8, ref: [0, 1, .01]}), 0, 2.45, 0, 0, 0, 0, 1, 1, 1, 0xb08c48]], g);
+      for (const [x, w, h, y] of [[-2.2, .95, 1, 1.75], [-.45, .85, 1.75, 1.28], [.45, .85, 1.75, 1.28], [2.2, .95, 1, 1.75]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), PM); m.position.set(x, y, 1.74); g.add(m); }
+      addM([[BX(6.4, .14, 1), 0, .42, 2.1, 0, 0, 0, 1, 1, 1, 0xa87c48], ...[-3, -1, 1, 3].map(x => [CY(.07, .08, .4, 6), x, .2, 2.45, 0, 0, 0, 1, 1, 1, W0])], g);
+      // 마늘·메주·고추가 처마에 걸렸다
+      const P = []; for (const x of [-3, 3]) for (let i = 0; i < 5; i++) P.push([SP(7), x + (i % 2 ? .06 : -.06), 2.2 - i * .13, 1.95, 0, 0, 0, .08, .08, .08, 0xf2ead8]); for (const x of [-1.35, 1.35]) for (let i = 0; i < 9; i++) P.push([new THREE.ConeGeometry(.035, .24, 5), x + Math.sin(i * 2.4) * .08, 2.15 - i * .07, 1.95 + Math.cos(i * 2.4) * .06, Math.PI, 0, Math.sin(i * 2.4) * .5, 1, 1, 1, 0xc4281c]); addM(P, g); }
+    solid(-7, -8.5, 6.6, 3.4);
+    sign(['주막'], 1.3, 0.62, '#EEF3EA', '#22302D', -10.7, 2.5, -4.4, 0, [170]); cyl(.05, .06, 2.9, 0x6a4628, -10.7, 1.45, -4.46);
+    // 뒷담 너머 마을 — 초가 몇 채와 관아 문루
+    { const V = [[thatch(6.2, 4.4, 1.6), 0, 2, 0, 0, 0, 0, 1, 1, 1, 0xf2dcae], [BX(4.6, 2, 2.9), 0, 1, 0, 0, 0, 0, 1, 1, 1, 0xf0dcb8], [BX(.8, 1.4, .06), -.4, .8, 1.48, 0, 0, 0, 1, 1, 1, 0x7a5230], [BX(.7, .6, .06), 1.2, 1.2, 1.48, 0, 0, 0, 1, 1, 1, 0xfff4d4]]; const m = SC.instances(scene, SC.merge(V), [[-19, -17, 1, .5], [-27, -22, 1.05, .8], [-15, -23, .95, -.1], [-7, -26, 1, .3], [-22, -31, 1, .2], [22, -14, 1.05, -.6], [29, -20, 1, -.8], [23, -29, 1, -.2], [-12, -35, .95, .1], [32, -33, 1, -.4]].map(a => [...a, land(a[0], a[1]) - .1])); m.material.map = straw; m.material.flatShading = false; }
+    { const x = 7.5, z = -21, P = [], RF = [], g = grp(x, 0, z); P.push([BX(11, 3.2, 5), 0, 1.6, 0, 0, 0, 0, 1, 1, 1, 0xb0a696], [CY(1.35, 1.35, 5.1, 20), 0, 1.5, 0, Math.PI / 2, 0, 0, 1, 1, 1, 0x4a3428], [BX(2.7, 1.5, 5.1), 0, .75, 0, 0, 0, 0, 1, 1, 1, 0x4a3428]); for (let r = 0; r < 4; r++) for (let i = 0; i < 8; i++) { if (r < 3 && Math.abs(i - 3.5 + (r % 2 ? .25 : -.25)) < 1.4) continue; P.push([BX(1.24, .7, .1), (i - 3.5) * 1.36 + (r % 2 ? .2 : -.2), .42 + r * .78, 2.52, 0, 0, 0, 1, 1, 1, [0xc4baa8, 0xb4a896, 0xa89e8c][(i * 3 + r) % 3]]); }
+      P.push([BX(10.2, .22, 5.4), 0, 3.3, 0, 0, 0, 0, 1, 1, 1, 0x6a3a28]); for (let i = 0; i < 6; i++) for (const e of [-1, 1]) P.push([CY(.19, .21, 2.5, 10), (i - 2.5) * 1.7, 4.6, e * 1.9, 0, 0, 0, 1, 1, 1, 0xa83828]); for (const e of [-1, 1]) P.push([BX(9, .1, .1), 0, 4.1, e * 2.3, 0, 0, 0, 1, 1, 1, 0x2a7a68], [BX(9, .1, .1), 0, 3.7, e * 2.3, 0, 0, 0, 1, 1, 1, 0x2a7a68]);
+      const q = SC.giwa(12.6, 7.4, 2.5, {lift: 1}); RF.push([q.geo, 0, 6.35, 0]); q.ridge.forEach(a => { const b = a.slice(); b[2] += 6.35; P.push(b); }); addM(P, g); addM(RF, g, new THREE.MeshPhongMaterial({map: SC.giwaTex(), color: 0x66747a, specular: 0x3a4448, shininess: 20, side: THREE.DoubleSide, shadowSide: THREE.BackSide})); const dt = SC.dancheong(); dt.repeat.set(4, 1); const DM = new THREE.MeshLambertMaterial({map: dt}); for (const [w, h, d, y] of [[9.4, .62, 4.3, 6.05], [10.6, .3, 5.4, 6.45]]) { const m = new THREE.Mesh(BX(w, h, d), DM); m.position.y = y; g.add(m); } }
+    // 소나무 — 굽은 줄기, 납작한 솔잎 층
+    { const T = []; for (const [x, z, s] of [[-13.4, -4.4, 1], [13.8, 7, .9], [-14, 6.4, .95], [14, -9, 1.1], [-13.8, -11, 1.15], [-17, 0, 1.1], [18, -2, 1.1]]) { const y = land(x, z), k = x > 0 ? -1 : 1; T.push([SC.limb([[0, -.2, 0, .32], [.25 * k, 1.2, .1, .24], [-.25 * k, 2.4, 0, .2], [.35 * k, 3.6, -.1, .15], [.2 * k, 4.5, 0, .07]], {n: 8, ref: [0, .2, 1], col: (t, q, r) => t < .35 ? r < .4 ? 0x6a4a36 : 0x7c5840 : r < .4 ? 0xa86040 : 0xb87048}), x, y, z, 0, 0, 0, s, s, s]);
+        [[1.1 * k, 3, .2, 1.25], [-1 * k, 3.5, -.2, 1.15], [.3 * k, 4.2, .1, 1.5], [.1 * k, 4.8, 0, 1]].forEach(([a, b, d, r], i) => T.push([SC.canopy(i + 3, [0x3c6a3c, 0x4c7c44, 0x2e5a36, 0x5c8a48]), x + a * s, y + b * s, z + d * s, 0, i, 0, r * s, r * .62 * s, r * s], [CY(.05, .08, 1.1, 5), x + a * .5 * s, y + (b - .1) * s, z + d * .5 * s, 0, 0, -Math.sign(a) * 1.2, s, s, s, 0xa86040])); if (Math.abs(x) < 15) solid(x, z, .7, .7); } addM(T); }
+    // 단풍 든 나무와 은행나무
+    SC.roundTrees(scene, [[-20, -11, 1.3], [-25, -15, 1.1], [16, -15, 1.3], [-3.5, -19, 1.1], [27, -9, 1.2], [-30, -5, 1.4], [15, -27, 1.4]].map(([x, z, s]) => [x, z, s, x, land(x, z) - .1]), [0xd8702c, 0xe89838, 0xc24a26, 0xeab04a]);
+    SC.roundTrees(scene, [[-23, -7, 1.2], [19, -10, 1.2], [1, -24, 1.4], [23, -22, 1.4], [-10, -18, 1.2], [30, -15, 1.3]].map(([x, z, s]) => [x, z, s, x, land(x, z) - .1]), [0xf0c03c, 0xe6b030, 0xf6d058, 0xd8a83a]);
+    SC.roundTrees(scene, [[-34, -26, 1.4], [-17, -40, 1.3], [38, -24, 1.4], [12, -44, 1.3], [-40, -42, 1.6], [34, -46, 1.5], [-2, -46, 1.3], [46, -36, 1.6]].map(([x, z, s]) => [x, z, s, x, land(x, z) - .1]), [0x7a8a42, 0xc88a3a, 0x8a9448, 0xd8a040]);
+    // 아궁이와 가마솥 — 국밥
+    { const P = [[LA([[.001, 0], [.98, 0], [.94, .5], [.8, .72], [.6, .74]], 18), 0, 0, 0, 0, 0, 0, 1, 1, 1, 0xb08a5c], [BX(.62, .42, .3), 0, .22, .84, 0, 0, 0, 1, 1, 1, 0x2a1a12], [LA([[.001, .5], [.4, .55], [.66, .74], [.7, .92], [.66, .94], [.6, .86]], 22), 0, 0, 0, 0, 0, 0, 1, 1, 1, 0x2c2a2a], [CY(.63, .6, .03, 22), 0, .87, 0, 0, 0, 0, 1, 1, 1, 0xd89a50], [CY(.05, .06, .8, 6), -.05, .1, 1.25, Math.PI / 2, .3, 0, 1, 1, 1, 0x7a5434], [CY(.05, .06, .8, 6), .12, .1, 1.3, Math.PI / 2, -.2, 0, 1, 1, 1, 0x8a6240]]; for (let i = 0; i < 9; i++) P.push([CY(.09, .09, .03, 8), Math.cos(i * 2.4) * .06 * i, .9, Math.sin(i * 2.4) * .055 * i, 0, 0, 0, 1, 1, 1, [0x7aa04a, 0xf0e2b8, 0x9a5230][i % 3]]); for (let i = 0; i < 10; i++) P.push([CY(.08, .08, .9, 7), -1.35 + (i % 4) * .17 + (i > 3 ? .08 : 0) + (i > 6 ? .08 : 0), .09 + (i > 3 ? .15 : 0) + (i > 6 ? .15 : 0), -.5, Math.PI / 2, 0, 0, 1, 1, 1, i % 2 ? 0x8a6240 : 0x7a5434]); addM(P, grp(-9.2, 0, -5.7)); solid(-9.2, -5.7, 1.6, 1.6); }
+    const fr = SC.fire(scene, -9.2, -4.8, {y: .08, h: .7, r: .22, n: 40}); fx.push((dt, t) => { if (!A.calm || t < .5) fr.tick(t); });
+    const puffs = [0, 1, 2, 3, 4, 5, 6].map(i => { const m = new THREE.Sprite(new THREE.SpriteMaterial({map: SC.puffTex, transparent: true, opacity: 0, depthWrite: false})); m.position.set(-9.2, 1, -5.7); scene.add(m); return {m, ph: i / 7}; });
+    fx.push((dt, t) => { if (A.calm && t > .5) return; for (const p of puffs) { const k = (t * .22 + p.ph) % 1; p.m.position.set(-9.2 + Math.sin(k * 5 + p.ph * 5) * .2 + k * .5, 1 + k * 2.6, -5.7); p.m.scale.setScalar(.6 + k * 1.7); p.m.material.opacity = .6 * Math.min(1, k * 6) * (1 - k); } });
+    // 평상 — 소반에 국밥 두 그릇
+    { const P = [[BX(2.7, .1, 1.3), 0, .45, 0, 0, 0, 0, 1, 1, 1, 0xb08450]]; for (let i = 0; i < 9; i++) P.push([BX(.27, .04, 1.3), -1.2 + i * .3, .52, 0, 0, 0, 0, 1, 1, 1, i % 2 ? 0xc09460 : 0xaa7e4c]); for (const a of [-1.2, 1.2]) for (const b of [-.5, .5]) P.push([CY(.06, .07, .42, 6), a, .21, b, 0, 0, 0, 1, 1, 1, W0]); for (const a of [-.6, .55]) { P.push([CY(.38, .38, .05, 12), a, .78, 0, 0, 0, 0, 1, 1, 1, 0x7a3a20], [CY(.2, .3, .2, 8), a, .65, 0, 0, 0, 0, 1, 1, 1, 0x6a3018], [LA([[.001, 0], [.08, 0], [.16, .12], [.14, .12]]), a - .1, .8, .05, 0, 0, 0, 1, 1, 1, 0xf0e8d8], [CY(.14, .14, .01), a - .1, .9, .05, 0, 0, 0, 1, 1, 1, 0xd08a48], [CY(.08, .06, .06), a + .18, .83, -.1, 0, 0, 0, 1, 1, 1, 0xf0e8d8], [CY(.065, .065, .02), a + .18, .86, -.1, 0, 0, 0, 1, 1, 1, 0xc83a20], [LA([[.001, 0], [.1, .02], [.13, .14], [.05, .24], [.07, .3]]), a + .15, .8, .18, 0, 0, 0, 1, 1, 1, 0xdfe4de]); } addM(P, grp(-5.9, 0, -5.5)); solid(-5.9, -5.5, 2.6, 1.3); }
+    // 옹기 — 반들거리는 갈색 유약
+    const OM = new THREE.MeshPhongMaterial({vertexColors: true, shininess: 70, specular: 0x8a6a50, side: THREE.DoubleSide, shadowSide: THREE.BackSide}), jar = LA([[.001, 0], [.2, 0], [.3, .2], [.37, .48], [.35, .72], [.25, .9], [.24, .94], [.29, .99], [.27, 1], [.2, .95]], 24), lid = LA([[.31, 0], [.3, .06], [.16, .12], [.06, .13], [.06, .19], [.001, .2]], 24), BR = [0x7a3e20, 0x8e4a26, 0x643218, 0x9a5830];
+    const pot = (P, x, z, s, i, y = 0, l = true) => { P.push([jar, x, y, z, 0, 0, 0, s, s, s, BR[i % 4]], [CY(.372, .368, .03, 24), x, y + .56 * s, z, 0, 0, 0, s, s, s, 0x54280f]); if (l) P.push([lid, x, y + .97 * s, z, 0, 0, 0, s, s, s, BR[(i + 1) % 4]]); };
+    { const P = []; [[-11.5, -5, .8], [-12.3, -5.5, 1.05], [-11.6, -5.9, .9], [-12.6, -6.5, 1.25], [-11.8, -6.8, 1.1]].forEach(([x, z, s], i) => pot(P, x, z, s, i, .16)); addM(P, scene, OM); addM([[BX(2.3, .18, 2.9), -12.1, .09, -5.9, 0, 0, 0, 1, 1, 1, 0xa39884]]); solid(-12.1, -5.9, 2.2, 2.8); }
+    // 장터 현수막과 청사초롱 줄
+    addM([[CY(.1, .13, 5.6, 8), -3.2, 2.8, -11.2, 0, 0, 0, 1, 1, 1, W1], [CY(.1, .13, 5.6, 8), 3.2, 2.8, -11.2, 0, 0, 0, 1, 1, 1, W1], [CY(.06, .06, 7, 6), 0, 5.35, -11.2, 0, 0, Math.PI / 2, 1, 1, 1, W0], [SP(8), -3.2, 5.65, -11.2, 0, 0, 0, .17, .17, .17, 0xc23a28], [SP(8), 3.2, 5.65, -11.2, 0, 0, 0, .17, .17, .17, 0xc23a28]]);
+    sign(['조선 장터 · 오일장'], 5.6, 1.15, '#f4ead0', '#8a2a1f', 0, 4.72, -11.1, 0, [52]);
+    { const LG = SC.merge([[LA([[.001, -.34], [.17, -.34], [.23, -.17], [.24, 0]], 12), 0, 0, 0, 0, 0, 0, 1, 1, 1, 0x2a52a8], [LA([[.24, 0], [.23, .17], [.17, .34], [.001, .34]], 12), 0, 0, 0, 0, 0, 0, 1, 1, 1, 0xd03426], [CY(.18, .18, .05, 12), 0, .35, 0, 0, 0, 0, 1, 1, 1, 0x2a2018], [CY(.18, .18, .05, 12), 0, -.35, 0, 0, 0, 0, 1, 1, 1, 0x2a2018], [CY(.03, .05, .3, 6), 0, -.52, 0, 0, 0, 0, 1, 1, 1, 0xf0c040]]), LM = new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.DoubleSide, emissive: 0x6a2a14, emissiveIntensity: .5}), R = [], L = [];
+      for (const [a, b, n] of [[[-3.2, 5.2, -11.2], [-12.6, 4.4, -7.4], 5], [[3.2, 5.2, -11.2], [11.6, 4.5, -6.6], 5]]) { const at = t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - Math.sin(t * Math.PI) * .7, a[2] + (b[2] - a[2]) * t]; R.push([SC.limb([0, .2, .4, .6, .8, 1].map(t => [...at(t), .025]), {n: 5, ref: [0, 1, .01]}), 0, 0, 0, 0, 0, 0, 1, 1, 1, 0x5a4a34]); for (let i = 0; i < n; i++) { const p = at((i + .6) / (n + .2)), g = grp(p[0], p[1], p[2]), m = new THREE.Mesh(LG, LM); m.position.y = -.48; m.castShadow = true; g.add(m); L.push(g); } }
+      R.push([CY(.08, .1, 4.6, 7), -12.6, 2.3, -7.4, 0, 0, 0, 1, 1, 1, W1], [CY(.08, .1, 4.7, 7), 11.6, 2.35, -6.6, 0, 0, 0, 1, 1, 1, W1]); addM(R); fx.push((dt, t) => { if (!A.calm || t < .5) L.forEach((g, i) => { g.rotation.z = Math.sin(t * 1.1 + i * .9) * .12; g.rotation.x = Math.sin(t * .8 + i) * .07; }); }); }
+    // 차양 — 늘어진 무명천
+    const awning = (x, z, w, d, c1, c2, h = 2.9) => { const tx = SC.canvasTex(256, 64, g => { g.fillStyle = c1; g.fillRect(0, 0, 256, 64); g.fillStyle = c2; for (let i = 0; i < 4; i++) g.fillRect(i * 64, 0, 32, 64); g.fillStyle = 'rgba(80,50,20,.12)'; for (let y = 0; y < 64; y += 4) g.fillRect(0, y, 256, 1); }), g = new THREE.PlaneGeometry(w, d, 16, 8); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i) / w * 2, v = p.getZ(i) / d * 2; p.setY(i, -v * .42 - (1 - u * u) * .14 + Math.sin(u * 9) * .02); } g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({map: tx, side: THREE.DoubleSide, shadowSide: THREE.BackSide})); m.position.set(x, h, z); m.castShadow = m.receiveShadow = true; scene.add(m); addM([-1, 1].flatMap(a => [-1, 1].map(b => [CY(.05, .065, h - b * .42 + .1, 6), x + a * w / 2, (h - b * .42 + .1) / 2, z + b * d / 2, 0, 0, 0, 1, 1, 1, W1]))); };
+    const mat = SC.canvasTex(128, 128, g => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { g.fillStyle = (x + y) % 2 ? '#dcc27c' : '#c4a660'; g.fillRect(x * 8, y * 8, 7.4, 7.4); } }, [3, 2]), MT = new THREE.MeshLambertMaterial({map: mat}), rug = (x, z, w, d) => { const m = new THREE.Mesh(BX(w, .05, d), MT); m.position.set(x, .04, z); m.receiveShadow = true; scene.add(m); };
     // 좌판 A — 옹기·잡화 (오늘의 물건 간판)
-    box(3.4, 0.05, 2.2, 0xd8c27a, -4.5, 0.03, -3); solid(-4.5, -3, 3.4, 2.2);
-    for (const [x, z, h] of [[-5.7, -2.5, 0.6], [-5.0, -3, 0.75], [-4.2, -2.5, 0.55], [-3.5, -3.1, 0.7], [-4.7, -2.1, 0.4]]) { cyl(0.3, 0.22, h, 0x8a4a2a, x, 0.05 + h / 2, z); cyl(0.2, 0.3, 0.1, 0x7a3e22, x, 0.08 + h, z); }
-    box(1.0, 0.1, 0.6, 0xe8e0cc, -3.1, 0.1, -2.1);
-    sign([D.w.n, D.w.p + '닢'], 2.6, 0.8, '#efe6cc', '#22302D', -4.5, 3.1, -5.2, 0, [50, 38]);
+    rug(-4.5, -2.9, 3.6, 2.3); solid(-4.5, -3, 3.4, 2.2); awning(-4.5, -3.8, 4.2, 2.7, '#f0e4c8', '#4a6a9a');
+    { const P = []; [[-5.8, -2.4, .62], [-5.2, -3.1, .85], [-4.5, -2.5, .55], [-3.7, -3.2, .8], [-5, -2.1, .4], [-4.4, -3.4, .7]].forEach(([x, z, s], i) => pot(P, x, z, s, i, .07, i % 2 === 0)); for (let i = 0; i < 4; i++) P.push([LA([[.001, 0], [.12, 0], [.24, .1], [.22, .1], [.1, .03]]), -3.3, .07 + i * .06, -2.2, 0, 0, 0, 1, 1, 1, i % 2 ? 0x9a5830 : 0xb06a3a]); P.push([LA([[.001, 0], [.13, 0], [.2, .13], [.18, .13]]), -3.8, .07, -2, 0, 0, 0, 1, 1, 1, 0xe0b050], [LA([[.001, 0], [.13, 0], [.2, .13], [.18, .13]]), -4.1, .07, -1.95, 0, 0, 0, .8, .8, .8, 0xe0b050]); addM(P, scene, OM); }
+    sign([D.w.n, D.w.p + '닢'], 2.5, 0.92, '#f4ead0', '#22302D', -4.5, 4.05, -5.2, 0, [66, 52]); addM([-1, 1].map(e => [CY(.05, .06, 4.5, 6), -4.5 + e * 1.2, 2.25, -5.26, 0, 0, 0, 1, 1, 1, W1]));
+    // 갓 — 넓은 챙과 높은 대우, 끈
+    const gat = (r = 1) => [[LA([[.19 * r, 0], [.4 * r, -.03], [.56 * r, -.075], [.56 * r, -.06], [.4 * r, -.015], [.18 * r, .02]], 26), 0, 0, 0, 0, 0, 0, 1, 1, 1, 0x1c1a1e], [CY(.155 * r, .19 * r, .32, 20), 0, .16, 0, 0, 0, 0, 1, 1, 1, 0x141216], [CY(.192 * r, .195 * r, .035, 20), 0, .03, 0, 0, 0, 0, 1, 1, 1, 0x4a3a30]];
     // 좌판 B — 갓·짚신
-    box(3, 0.05, 1.8, 0xd8c27a, 0.6, 0.03, -3.8); solid(0.6, -3.8, 3, 1.8);
-    for (const x of [-0.4, 0.5, 1.5]) { cyl(0.5, 0.5, 0.03, 0x15151a, x, 0.1, -4.1); cyl(0.17, 0.2, 0.34, 0x15151a, x, 0.28, -4.1); }
-    for (let i = 0; i < 6; i++) { box(0.14, 0.06, 0.4, 0xcbb272, -0.4 + i * 0.4, 0.09, -3.2).rotation.y = 0.15 * (i % 2 ? 1 : -1); }
-    // 엿판
-    for (const [dx, dz] of [[-0.6, -0.4], [0.6, -0.4], [-0.6, 0.4], [0.6, 0.4]]) cyl(0.05, 0.05, 0.9, 0x6b4a2a, 5 + dx, 0.45, -2.2 + dz);
-    box(1.5, 0.1, 1.0, 0x8a6a44, 5, 0.92, -2.2); solid(5, -2.2, 1.6, 1.1);
-    for (let i = 0; i < 4; i++) box(0.3, 0.12, 0.7, 0xe8c277, 4.5 + i * 0.33, 1.03, -2.2);
-    // 장승 한 쌍
-    for (const [x, t] of [[11, ['천', '하', '대', '장', '군']], [12.4, ['지', '하', '여', '장', '군']]]) {
-      cyl(0.26, 0.3, 3.2, 0x7a5a38, x, 1.6, -3); ball(0.42, 0x8a6a44, x, 3.4, -3);
-      for (const s of [-1, 1]) { box(0.14, 0.1, 0.05, 0xf4f0e6, x + s * 0.16, 3.5, -2.62); box(0.05, 0.05, 0.05, 0x1a1a1a, x + s * 0.16, 3.5, -2.59); }
-      box(0.1, 0.14, 0.1, 0x6b4a2a, x, 3.38, -2.6); box(0.3, 0.06, 0.05, 0x8a2a1f, x, 3.22, -2.62);
-      sign(t, 0.5, 1.4, '#8a6a44', '#22302D', x, 1.7, -2.69, 0, [130]); solid(x, -3, 0.8, 0.8); }
-    // 보부상의 보따리
-    ball(0.4, 0xb89a68, 1.4, 0.5, -0.6).scale.y = 0.8;
+    rug(.6, -3.8, 3.2, 1.9); solid(.6, -3.8, 3, 1.8); awning(.6, -4.6, 3.7, 2.2, '#e8d6a8', '#b8563a', 2.8);
+    { const P = []; for (const x of [-.5, .55, 1.6]) { P.push([CY(.06, .07, .42, 8), x, .27, -4.3, 0, 0, 0, 1, 1, 1, W1]); gat(.95).forEach(a => { a[1] += x; a[2] += .5; a[3] -= 4.3; P.push(a); }); }
+      const shoe = [[SC.limb([[0, .05, -.2, .05], [0, .05, 0, .085], [0, .05, .18, .06]], {n: 8, e: 1.1}), 0, 0, 0, 0, 0, 0, 1, .6, 1, 0xd8b868], [new THREE.TorusGeometry(.07, .018, 5, 12, Math.PI), 0, .06, .08, .3, 0, 0, 1, 1, 1, 0xb8944a], [new THREE.TorusGeometry(.065, .018, 5, 12, Math.PI), 0, .06, -.14, -.3, 0, 0, 1, 1, 1, 0xb8944a]]; for (let i = 0; i < 6; i++) for (const e of [-.09, .09]) shoe.forEach(a => { const b = a.slice(); b[1] += -.55 + i * .46 + e; b[2] += .08; b[3] += -3.2 - (i % 2) * .06; P.push(b); }); addM(P); }
+    // 엿판과 가위
+    { const P = [[RB(1.7, .12, 1.15, .05), 5, .9, -2.2, 0, 0, 0, 1, 1, 1, 0xa87848], [BX(1.7, .14, .06), 5, 1.02, -1.62, 0, 0, 0, 1, 1, 1, W0], [BX(1.7, .14, .06), 5, 1.02, -2.78, 0, 0, 0, 1, 1, 1, W0]]; for (const a of [-.7, .7]) for (const b of [-.45, .45]) P.push([CY(.05, .06, .9, 6), 5 + a, .43, -2.2 + b, 0, 0, 0, 1, 1, 1, W0]); for (let i = 0; i < 7; i++) P.push([CY(.055, .055, .72, 8), 4.42 + i * .13, 1.02, -2.2, Math.PI / 2, 0, 0, 1, 1, 1, i % 2 ? 0xfff0cc : 0xf2d490]); P.push([RB(.5, .1, .7, .04), 5.55, 1.02, -2.2, 0, 0, 0, 1, 1, 1, 0xe0a850]); for (let i = 0; i < 9; i++) P.push([SP(6), 5.4 + (i % 3) * .15, 1.08, -2.4 + (i / 3 | 0) * .2, 0, 0, 0, .025, .015, .025, 0xfff4d0]); addM(P); solid(5, -2.2, 1.7, 1.2); awning(5, -3.3, 2.8, 2, '#f4ead4', '#c8923a', 3.35); }
+    // 포목전 — 두루마리와 과일 광주리
+    rug(8.6, -5.9, 3.8, 2); solid(8.6, -5.9, 3.8, 1.9); awning(8.6, -6.6, 4.3, 2.4, '#e4ecd8', '#5a8a5a', 2.9);
+    { const P = [[BX(2.2, .5, .8), 7.9, .28, -6.2, 0, 0, 0, 1, 1, 1, 0xa87c48]], C = [0xc8384a, 0x2f5aa0, 0xf0c848, 0x4a9a6a, 0xf0a0a8, 0xf6f0e2, 0x7a4a9a]; for (let i = 0; i < 9; i++) { const y = i < 5 ? .65 : .87, x = 7.08 + (i < 5 ? i * .4 : (i - 5) * .4 + .2); P.push([CY(.13, .13, .9, 12), x, y, -6.15, Math.PI / 2, 0, 0, 1, 1, 1, C[i % 7]], [CY(.05, .05, .92, 8), x, y, -6.15, Math.PI / 2, 0, 0, 1, 1, 1, 0xfff6e4]); }
+      for (const [x, col] of [[9.4, 0xf07a28], [10.1, 0xd83a2a]]) { P.push([LA([[.001, 0], [.26, 0], [.36, .24], [.33, .24], [.24, .06]], 16), x, .07, -5.4, 0, 0, 0, 1, 1, 1, 0xb8904e]); for (let i = 0; i < 13; i++) P.push([SP(8), x + Math.cos(i * 2.4) * .075 * Math.sqrt(i), .3 + (13 - i) * .016, -5.4 + Math.sin(i * 2.4) * .075 * Math.sqrt(i), 0, 0, 0, .09, .08, .09, col]); } addM(P); }
+    // 장승 한 쌍 — 부리부리한 눈, 주먹코
+    for (const [x, tx, hat] of [[11, ['천', '하', '대', '장', '군'], 1], [12.4, ['지', '하', '여', '장', '군'], 0]]) { const g = grp(x, 0, -3), c0 = hat ? 0x9a6a3c : 0xa87a4a, P = [[SC.limb([[0, -.1, 0, .36], [.03, 1.2, 0, .3], [0, 2.3, 0, .31], [0, 3, .03, .44], [0, 3.6, .02, .4], [0, 4, 0, .2]], {n: 14, ref: [1, 0, .01], col: (t, q, r) => r < .3 ? 0x7c5430 : c0}), 0, 0, 0]];
+      for (const e of [-1, 1]) P.push([SP(12), e * .17, 3.42, .36, 0, 0, 0, .13, .14, .1, 0xfff6e2], [SP(10), e * .16, 3.41, .44, 0, 0, 0, .06, .07, .05, 0x1a1410], [SC.limb([[e * .04, 3.55, .42, .03], [e * .18, 3.68, .38, .05], [e * .36, 3.6, .24, .025]], {n: 6, ref: [0, 0, 1]}), 0, 0, 0, 0, 0, 0, 1, 1, 1, 0x2a1c14], [SP(8), e * .42, 3.3, 0, 0, 0, 0, .08, .2, .1, c0]); P.push([SP(12), 0, 3.24, .46, 0, 0, 0, .12, .15, .13, hat ? 0xb07a48 : 0xb88a58], [RB(.44, .2, .1, .05), 0, 2.97, .42, 0, 0, 0, 1, 1, 1, 0xa82a1e]); for (let i = 0; i < 5; i++) P.push([BX(.07, .09, .05), -.16 + i * .08, 3.01, .47, 0, 0, 0, 1, 1, 1, 0xfff6e2]);
+      if (hat) P.push([CY(.36, .42, .35, 14), 0, 4, 0, 0, 0, 0, 1, 1, 1, 0x241c1a], [BX(.5, .4, .3), 0, 4.3, -.06, 0, 0, 0, 1, 1, 1, 0x241c1a], [BX(.55, .12, .04), .6, 4.12, -.1, 0, 0, .15, 1, 1, 1, 0x241c1a], [BX(.55, .12, .04), -.6, 4.12, -.1, 0, 0, -.15, 1, 1, 1, 0x241c1a]); else P.push([CY(.05, .05, 1, 7), 0, 4, 0, 0, 0, Math.PI / 2, 1, 1, 1, 0xd8a030], [SP(10), 0, 4.02, -.05, 0, 0, 0, .3, .22, .28, 0x241c1a], [SP(6), -.26, 3.2, .33, 0, 0, 0, .06, .05, .04, 0xd84a3a], [SP(6), .26, 3.2, .33, 0, 0, 0, .06, .05, .04, 0xd84a3a]);
+      for (let i = 0; i < 5; i++) P.push([new THREE.DodecahedronGeometry(.22), Math.cos(i * 1.26) * .45, .1, Math.sin(i * 1.26) * .45, i, i, 0, 1, .8, 1, 0xa8a090]); addM(P, g); sign(tx, .5, 1.7, '#e8d2a4', '#22302D', x, 1.62, -2.58, 0, [250, 250, 250, 250, 250]); solid(x, -3, .8, .8); }
+    // 보부상의 보따리와 지게
+    addM([[SP(16), 1.4, .36, -.6, 0, 0, 0, .46, .36, .42, 0x5a7aa8], [SP(10), 1.4, .72, -.6, 0, 0, 0, .12, .1, .12, 0x4a6894], [new THREE.ConeGeometry(.1, .34, 7), 1.24, .8, -.6, 0, 0, 1.1, 1, 1, 1, 0x5a7aa8], [new THREE.ConeGeometry(.1, .34, 7), 1.56, .8, -.6, 0, 0, -1.1, 1, 1, 1, 0x5a7aa8], [SP(12), .75, .24, -.75, 0, 0, 0, .3, .24, .28, 0xd8a050]]);
+    { const P = []; for (const e of [-1, 1]) P.push([CY(.045, .055, 2.3, 7), e * .26, 1.1, 0, -.16, 0, e * .1, 1, 1, 1, W1], [CY(.035, .045, .8, 6), e * .26, .85, .38, 1.1, 0, 0, 1, 1, 1, W1]); for (const y of [.5, 1, 1.5]) P.push([BX(.6, .06, .06), 0, y, -.12 + y * -.02, 0, 0, 0, 1, 1, 1, W0]); for (let i = 0; i < 16; i++) P.push([CY(.05, .06, 1.35, 6), 0, 1.02 + (i / 4 | 0) * .12, .1 + (i % 4) * .13, 0, i * .05, Math.PI / 2, 1, 1, 1, [0x8a6240, 0x7a5434, 0x9a7048][i % 3]]); addM(P, grp(12.6, 0, 1.6)).rotation.y = -.5; solid(12.6, 1.6, 1.2, 1); }
+    // 황소와 볏섬 실은 달구지 — 꼬리를 친다
+    { const g = grp(-11.6, 0, 1.8), CO = 0xc07a3a, CD = 0xa4622c; g.rotation.y = -.25; addM([[SC.limb([[-1.15, 1.1, 0, .2], [-.9, 1.12, 0, .48], [-.2, 1.08, 0, .54], [.55, 1.14, 0, .54], [.95, 1.3, 0, .36], [1.3, 1.5, 0, .26]], {n: 14, ref: [0, 0, 1], e: .85, col: (t, q) => q < -.6 ? 0xd89a5a : CO}), 0, 0, 0], ...[[-.8, -.24], [-.8, .24], [.65, -.24], [.65, .24]].flatMap(([a, b]) => [[CY(.14, .09, .8, 8), a, .5, b, 0, 0, 0, 1, 1, 1, CD], [CY(.1, .11, .14, 8), a, .07, b, 0, 0, 0, 1, 1, 1, 0x3a2a20]])], g);
+      const h = grp(1.35, 1.55, 0); scene.remove(h); g.add(h); addM([[SC.limb([[-.1, .02, 0, .22], [.12, .02, 0, .25], [.4, -.14, 0, .17], [.58, -.22, 0, .15], [.66, -.25, 0, .04]], {n: 12, ref: [0, 0, 1], col: t => t > .72 ? 0xe8c49a : CO}), 0, 0, 0], ...[-1, 1].flatMap(e => [[SC.limb([[.05, .18, e * .16, .055], [.06, .3, e * .34, .045], [.16, .46, e * .4, .012]], {n: 7, ref: [1, 0, .1]}), 0, 0, 0, 0, 0, 0, 1, 1, 1, 0xe8dcc0], [SP(8), -.02, .06, e * .34, 0, e * .3, 0, .06, .08, .17, CD], [SP(8), .24, .06, e * .2, 0, 0, 0, .04, .05, .03, 0x1a1210]])], h);
+      const tl = grp(-1.2, 1.35, 0); scene.remove(tl); g.add(tl); addM([[SC.limb([[0, 0, 0, .05], [-.16, -.3, 0, .035], [-.14, -.75, 0, .03], [-.14, -.95, 0, .08], [-.14, -1.1, 0, .01]], {n: 6, ref: [0, 0, 1]}), 0, 0, 0, 0, 0, 0, 1, 1, 1, 0x8a5226]], tl); fx.push((dt, t) => { if (A.calm && t > .5) return; tl.rotation.x = Math.sin(t * 1.9) * .4 * (Math.sin(t * .5) > 0 ? 1 : .2); h.rotation.z = Math.sin(t * .6) * .1 - .05; h.rotation.y = Math.sin(t * .35) * .2; });
+      const P = [[BX(2.3, .14, 1.4), -2.9, .85, 0, 0, 0, 0, 1, 1, 1, 0x9a6e40]]; for (const e of [-1, 1]) { P.push([new THREE.TorusGeometry(.6, .07, 7, 24), -2.9, .62, e * .82, 0, 0, 0, 1, 1, 1, W0], [CY(.12, .12, .16, 10), -2.9, .62, e * .82, Math.PI / 2, 0, 0, 1, 1, 1, W1], [BX(3.4, .08, .08), -.6, .95, e * .62, 0, 0, .06, 1, 1, 1, W1]); for (let i = 0; i < 4; i++) P.push([BX(1.16, .07, .05), -2.9, .62, e * .82, 0, 0, i * .785, 1, 1, 1, W1]); } for (const [x, y, z] of [[-3.4, 1.18, 0], [-2.6, 1.18, 0], [-3, 1.68, 0]]) P.push([CY(.33, .33, 1.2, 14), x, y, z, Math.PI / 2, 0, 0, 1, 1, 1, 0xe0c070], ...[-.35, 0, .35].map(q => [new THREE.TorusGeometry(.335, .02, 5, 18), x, y, z + q, 0, 0, 0, 1, 1, 1, 0x9a7a3c])); addM(P, g); solid(-12, 1.6, 4, 1.8); }
+    // 볏가리와 감나무
+    { const P = [[thatch(3, 3, 1.4), -14.4, 1.5, -1.6, 0, 0, 0, 1, 1.1, 1], [CY(1, 1.25, 1.6, 16), -14.4, .8, -1.6, 0, 0, 0, 1, 1, 1, 0xf2dca0]]; addM(P, scene, SM); solid(-14.2, -1.6, 1.6, 2);
+      const T = [[SC.limb([[0, -.1, 0, .3], [.1, 1.2, 0, .22], [-.05, 2.4, .1, .17], [.1, 3.6, 0, .06]], {n: 8, ref: [0, .1, 1]}), 0, 0, 0, 0, 0, 0, 1, 1, 1, 0x5c4636]], R = SC.rng(12); for (let i = 0; i < 11; i++) { const a = i * 2.4, y = 1.8 + i * .16, l = 1.7 - i * .06, bx = Math.cos(a) * l, bz = Math.sin(a) * l; T.push([SC.limb([[0, y, 0, .09], [bx * .5, y + .35, bz * .5, .05], [bx, y + .45, bz, .015]], {n: 5, seg: 6, ref: [.1, 1, .1]}), 0, 0, 0, 0, 0, 0, 1, 1, 1, 0x64503e]); for (let k = 0; k < 4; k++) { const f = .4 + R() * .6; T.push([SP(9), bx * f + (R() - .5) * .3, y + .15 + R() * .2, bz * f + (R() - .5) * .3, 0, 0, 0, .13, .115, .13, k % 2 ? 0xf0702a : 0xe85a20]); } for (let k = 0; k < 3; k++) T.push([SP(5), bx * (.6 + R() * .5), y + .5 + R() * .3, bz * (.6 + R() * .5), R() * 3, R() * 3, 0, .2, .04, .12, R() < .5 ? 0xc8602a : 0xd89038]); } addM(T, grp(13.2, 0, -6)); solid(13.2, -6, .7, .7); }
+    // 싸리 울타리 — 장터 둘레
+    { const P = [], W = [[-16, -13], [-9, -13]], R = SC.rng(4); for (const [x0, x1, z] of [[-16, -5, -12.6], [12, 17, -12]]) for (let x = x0; x < x1; x += .16) P.push([CY(.03, .035, 1.2 + R() * .35, 4), x, .62, z + Math.sin(x * 5) * .05, 0, 0, (R() - .5) * .16, 1, 1, 1, [0x8a6a44, 0x9a7a50, 0x7a5c3a][R() * 3 | 0]]); for (const [x, w, z] of [[-10.5, 11, -12.6], [14.5, 5, -12]]) for (const y of [.45, 1]) P.push([BX(w, .07, .1), x, y, z, 0, 0, 0, 1, 1, 1, W0]); addM(P); }
+    // 풀포기·코스모스
+    { const R = SC.rng(6), P = []; for (let i = 0; i < 5; i++) P.push([new THREE.ConeGeometry(.035, .5, 4), Math.cos(i * 1.3) * .08, .24, Math.sin(i * 1.3) * .08, Math.sin(i) * .35, 0, Math.cos(i) * .35, 1, 1, 1, i % 2 ? 0x8a9a48 : 0xb0a454]); const S1 = [], S2 = [[], [], []]; for (let i = 0; i < 420; i++) { const x = (R() - .5) * 60, z = -34 + R() * 48; if (SC.outside(x, z, 29.5, 24, 5) < .03) continue; (R() < .55 ? S1 : S2[R() * 3 | 0]).push([x, z, .7 + R() * .8, R() * 6, land(x, z)]); } SC.instances(scene, SC.merge(P), S1);
+      [0xf48ab0, 0xfff0f4, 0xd84a86].forEach((c0, k) => { const F = [[CY(.012, .016, .75, 4), 0, .37, 0, 0, 0, 0, 1, 1, 1, 0x7a9a4a], [SP(6), 0, .76, .02, 0, 0, 0, .035, .035, .035, 0xf0c030]]; for (let i = 0; i < 7; i++) F.push([SP(5), Math.cos(i * .898) * .09, .76 + Math.sin(i * .898) * .09, 0, 0, 0, i * .898, .07, .035, .012, c0]); SC.instances(scene, SC.merge(F), S2[k]); }); }
+    // 닭 세 마리 — 모이를 쫀다
+    { const HN = [[2.6, 5.2, 0xc8703a], [3.4, 5.8, 0xf4ecdc], [-9.6, -2.6, 0xb85a2a]].map(([x, z, col], i) => { const g = grp(x, 0, z); g.rotation.y = i * 2.1; addM([[SC.limb([[-.3, .5, 0, .02], [-.2, .4, 0, .1], [0, .3, 0, .17], [.14, .36, 0, .12], [.2, .46, 0, .06]], {n: 9, ref: [0, 0, 1]}), 0, 0, 0, 0, 0, 0, 1, 1, 1, col], [CY(.012, .012, .2, 4), 0, .08, .06, 0, 0, 0, 1, 1, 1, 0xe0a030], [CY(.012, .012, .2, 4), 0, .08, -.06, 0, 0, 0, 1, 1, 1, 0xe0a030], [SC.limb([[-.24, .4, 0, .06], [-.38, .56, 0, .05], [-.46, .46, 0, .01]], {n: 5, ref: [0, 0, 1]}), 0, 0, 0, 0, 0, 0, 1, 1, .5, 0x2a3a34]], g); const h = new THREE.Group(); h.position.set(.18, .44, 0); g.add(h); addM([[SC.limb([[0, -.04, 0, .06], [.05, .1, 0, .05], [.08, .16, 0, .055], [.1, .2, 0, .01]], {n: 7, ref: [0, 0, 1]}), 0, 0, 0, 0, 0, 0, 1, 1, 1, col], [new THREE.ConeGeometry(.025, .09, 5), .16, .14, 0, 0, 0, -1.57, 1, 1, 1, 0xf0a830], [SP(6), .08, .23, 0, 0, 0, 0, .05, .04, .012, 0xd82a20], [SP(5), .12, .16, .045, 0, 0, 0, .012, .012, .01, 0x111111], [SP(5), .12, .16, -.045, 0, 0, 0, .012, .012, .01, 0x111111]], h); return {g, h, x, z}; }); fx.push((dt, t) => { if (A.calm && t > .5) return; HN.forEach((q, i) => { const k = (t * .5 + i * .37) % 1; q.h.rotation.z = k < .6 ? -Math.max(0, Math.sin(k * 31)) * 1.5 : 0; q.g.position.x = q.x + Math.sin(t * .2 + i * 2) * .7; q.g.position.z = q.z + Math.cos(t * .17 + i) * .5; q.g.rotation.y = Math.sin(t * .23 + i * 3) * 2.4; }); }); }
+    // 흩날리는 단풍잎
+    const lf = SC.motes(scene, 46, {color: 0xf0a03c, size: .2, area: 17, top: 8, glow: false, fall: .5}); fx.push((dt, t) => { if (!A.calm || t < .5) lf.tick(t); });
     // 사람들 — 흰 옷에 갓·패랭이
+    const wear = (o, r = 1.15, col) => { const g = gat(r); if (col) g.forEach(a => { a[10] = col; }); const m = addM(g, o.userData.head); m.position.y = .24; return m; };
+    wear(c.player);
     const white = {coat: WHITE, pants: 0xd9d3c4};
-    c.vendor = npc({...white, hat: {type: 'cap', c: STRAW}}, [[-4.5, -4.5]], {face: 0, idle: ['wave', 'stretch']}).o;
-    c.jumo = npc({...white, hairStyle: 'bun', apron: 0xb8a07a}, [[-6.3, -4.3]], {face: 0, idle: ['wave', 'stretch']}).o;
-    c.yeot = npc({...white, hat: {type: 'cap', c: 0x6b4a2a}, sash: 0xc9472f}, [[5, -3.3]], {face: 0, idle: ['wave', 'cheer']}).o;
-    npc({...white, hat: {type: 'cap', c: STRAW}, sash: 0x8a4a2a}, [[1.4, 0.2]], {face: 0, idle: ['stretch']});
-    npc({...white, hat: {type: 'cap', c: 0x1a1a1f}}, [[-1.8, -0.6], [-1.8, 3.6], [3.2, 3.6], [3.2, -0.6]], {speed: 1.4});
-    npc({...white, hairStyle: 'bun', coat: 0xf0e4d8}, [[8, 1], [8, 6], [-7.5, 6], [-7.5, 2.5]], {speed: 1.7});
-    npc({...white, sash: 0xc9472f}, [[7, 2], [2, 2.6], [7, 5]], {scale: 0.9, speed: 2.2});
-    npc({...white, hat: {type: 'cap', c: 0x1a1a1f}}, [[9.6, -1.4]], {face: Math.PI / 2, idle: ['stretch', 'wave']});
+    c.vendor = npc({...white}, [[-4.5, -4.5]], {face: 0, idle: ['wave', 'stretch']}).o; wear(c.vendor, 1.1, 0xd0ac5c);
+    c.jumo = npc({...white, coat: 0xe8c8b8, pants: 0x3a5a8a, hairStyle: 'bun', apron: 0xf4ecdc}, [[-6.3, -4.3]], {face: 0, idle: ['wave', 'stretch']}).o;
+    c.yeot = npc({...white, sash: 0xc9472f}, [[5, -3.3]], {face: 0, idle: ['wave', 'cheer']}).o; wear(c.yeot, 1.1, 0xc09a50);
+    wear(npc({...white, sash: 0x8a4a2a}, [[1.4, 0.2]], {face: 0, idle: ['stretch']}).o, 1.1, 0xd0ac5c);
+    wear(npc({...white, coat: 0xe4eaf0}, [[-1.8, -0.6], [-1.8, 3.6], [3.2, 3.6], [3.2, -0.6]], {speed: 1.4}).o);
+    npc({...white, hairStyle: 'bun', coat: 0xf0c85a, pants: 0xc23a4a}, [[8, 1], [8, 6], [-7.5, 6], [-7.5, 2.5]], {speed: 1.7});
+    npc({...white, coat: 0xf2a0a8, sash: 0x4a9a6a}, [[7, 2], [2, 2.6], [7, 5]], {scale: 0.75, speed: 2.2});
+    wear(npc({...white, coat: 0xa8c4dc}, [[9.6, -1.4]], {face: Math.PI / 2, idle: ['stretch', 'wave']}).o);
+    npc({...white, hairStyle: 'bun', coat: 0x9ac4a0, pants: 0x3a4a7a}, [[8.6, -7.4]], {face: 0, idle: ['wave', 'stretch']});
   },
   lamps: [],
   acts: [

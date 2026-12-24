@@ -67,7 +67,7 @@
 </script>
 <script type="importmap">{"imports":{"three":"../vendor/three-0.160.0.module.min.js"}}</script>
 <script type="module">
-import {start} from '../mini.js';
+import {start, S as SC, A} from '../mini.js';
 
 // 무전으로 들려주는 한 줄 사실 — 날짜마다 하나씩 차례로
 const FACT = [
@@ -92,6 +92,7 @@ const CORE = [
   ['푸른 얼음', '꾹 눌려 기포가 빠지면 푸르게 보여요'],
   ['먼지 띠', '빙하기엔 먼지가 더 많이 쌓였어요'],
 ];
+const CLR = [0x3f86cc, 0x9fcdf0, 0xffe8d0, 0xd4e2f0], WHT = [0xb8c4d0, 0xd0d9e2, 0xe2e8ee, 0xe2e8ee];   // 맑을 때 · 눈보라 때 하늘(위·가운데·지평선·안개)
 const S = {storm: 0, to: 0, last: -1, drill: 0};   // 눈보라 세기(0~1) · 시추기 움직임
 const MI = '−';
 function daily(d) {   // 오늘의 남극 날씨 — 날짜로만 정해진다
@@ -106,23 +107,33 @@ start({
   key: 'antarctica', title: '남극 기지', enter: '방한복 입고 나가기', time: 'day', nickIcon: '🐧',
   nick: [['얼어붙은', '눈 맞는', '월동 중인', '털모자 쓴', '백야의', '따뜻한 게 그리운'], ['펭귄', '시추봉', '무전기', '썰매', '방한복', '관측소']],
   intro: '<p>눈 덮인 연구기지의 붉은 컨테이너.<br>펭귄 세고, 눈보라 버티고, 무전 한 번 듣고 가요.</p>',
-  floor: {w: 28, d: 22, c1: '#b4c3d3', c2: '#c4d1de', around: '#bfcddb'},
-  bg: {day: 0xa9c4de}, startPos: [0, 6], cam: {h: 10, back: 12},
+  floor: {w: 28, d: 22, c1: '#b4c3d3', c2: '#c4d1de', bare: true},
+  bg: {day: 0xa9c4de}, startPos: [0, 6], cam: {h: 5, back: 11, look: 3.2},
+  sky: {day: {sky: 'day', top: CLR[0], mid: CLR[1], hor: CLR[2], fog: CLR[3], hemi: [0xd4e6ff, 0x8ea8cc, 1.15], sun: [0xffe4bc, 1.7]}},
   playerLook: {coat: 0xd9562b, pants: 0x2b2f3a, hat: {type: 'beanie', c: 0x2b3a5a}, scarf: 0xf4ecdc, goggles: true},
   build(c) {
     const {box, cyl, ball, glowBall, sign, solid, fx, THREE, scene, npc} = c;
     const grp = (x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); scene.add(g); return g; };
     const D = daily(c.now());
-    // 먼 얼음 산
-    for (const [x, z, r, h] of [[-40, -58, 14, 11], [-14, -62, 11, 8], [12, -56, 13, 12], [38, -60, 15, 9], [60, -52, 10, 7]]) {
-      const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 5), new THREE.MeshLambertMaterial({color: 0xdce6f0})); m.position.set(x, h / 2 - 1, z); scene.add(m); }
-    // 붉은 연구동 — 컨테이너 둘 + 이음 통로(뒤쪽)
-    box(6, 3, 3, 0xb8372a, -3.5, 1.5, -8.5); box(5, 3, 3, 0xb8372a, 3.5, 1.5, -8.5); box(1.8, 2.4, 2.4, 0x7a2a22, 0, 1.2, -8.5);
-    box(6.1, 0.12, 3.1, 0xe8e4dc, -3.5, 3.05, -8.5); box(5.1, 0.12, 3.1, 0xe8e4dc, 3.5, 3.05, -8.5);
-    solid(-3.5, -8.5, 6, 3); solid(3.5, -8.5, 5, 3);
-    for (const x of [-5.2, -3.2, -1.5, 2.6, 4.6]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.8), new THREE.MeshBasicMaterial({color: 0xcfe6f5})); w.position.set(x, 1.9, -6.99); scene.add(w); }
-    const door = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.7), new THREE.MeshBasicMaterial({color: 0xe8a93a})); door.position.set(0, 0.85, -7.29); scene.add(door);
-    sign(['남극 연구기지', '월동대 일동'], 4.2, 0.9, '#EEF3EA', '#b8372a', -3.5, 3.9, -7.0, 0, [44, 24]);
+    // 눈밭과 얼음 바다 — 기지 뒤로 내려가면 만
+    const snowT = SC.canvasTex(512, 512, g => { const r = SC.rng(4); g.fillStyle = '#eef3fa'; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 260; i++) { const y = r() * 512, x = r() * 512, w = 40 + r() * 120; g.strokeStyle = r() < .6 ? 'rgba(150,178,214,.3)' : 'rgba(255,255,255,.8)'; g.lineWidth = 1 + r() * 3; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + w / 2, y - 6 - r() * 8, x + w, y); g.stroke(); } }, [16, 9]);
+    const land = (x, z) => { const o = SC.outside(x, z, 28, 22, 14), side = Math.max(0, Math.abs(x) - 26); return z < -12 ? Math.max(-3, (z + 13) * .32) * SC.outside(0, z, 28, 24, 9) + Math.min(7, side * .16) : o * (1 + .5 * Math.sin(x * .3) + .4 * Math.sin(z * .5 + x * .2)) + Math.min(6, side * .14); };
+    SC.terrain(scene, {w: 200, d: 110, seg: 130, f: land, map: snowT, color: 0xe4edf8}).position.z = 0;
+    { const g = new THREE.PlaneGeometry(400, 170); g.rotateX(-Math.PI / 2); const w = SC.water(scene, g, {y: -1.6, z: -100, c1: 0x1c5a8c, c2: 0x5aa4c8, fog: 0xc4dcee, glint: 1.2}); S.sea = w; S.seaC = [w.u.c1.value.clone(), w.u.c2.value.clone(), w.u.fc.value.clone()]; fx.push((dt, t) => { if (!A.calm || t < .5) w.tick(t); }); }
+    SC.crag(scene, -62, -138, {r: 52, h: 33, seed: 3, line: .02, steep: .6, fade: .3, haze: 0xc4d8ee}); SC.crag(scene, 6, -150, {r: 46, h: 24, seed: 8, line: .02, steep: .62, fade: .36, haze: 0xc4d8ee}); SC.crag(scene, 72, -136, {r: 56, h: 36, seed: 5, line: .02, steep: .6, fade: .3, haze: 0xc4d8ee});
+    // 빙산과 떠다니는 얼음판
+    { const r = SC.rng(23), P = [], I = new THREE.IcosahedronGeometry(1, 0); for (const [x, z, w, h] of [[-30, -62, 9, 9], [-12, -84, 12, 7], [21, -58, 7, 11], [38, -78, 13, 8], [-52, -80, 11, 12], [3, -46, 3, 3]]) for (let i = 0; i < 8; i++) { const k = i ? .4 + r() * .4 : 1; P.push([I, x + (r() - .5) * w * 1.3, -1.6 + h * k * .3, z + (r() - .5) * w * .7, r() * 3, r() * 3, r(), w * .42 * k + .6, h * .62 * k, w * .4 * k, [0xf4faff, 0xdcf0fc, 0xb4e0f4][i % 3]]); }
+      P.push([new THREE.CylinderGeometry(9, 9.6, 7, 9), 60, 1, -66, 0, 1, 0, 1.6, 1, .8, 0xe2f2fc], [new THREE.CylinderGeometry(9.1, 9.1, .8, 9), 60, 4.6, -66, 0, 1, 0, 1.6, 1, .8, 0xffffff]);
+      for (let i = 0; i < 46; i++) { const w = .8 + r() * 2.4; P.push([new THREE.CylinderGeometry(w, w * .94, .35, 6), (r() - .5) * 90, -1.5, -24 - r() * 34, 0, r() * 3, 0, 1, 1, .8, 0xf2f8ff]); }
+      const m = new THREE.Mesh(SC.merge(P), new THREE.MeshLambertMaterial({vertexColors: true, flatShading: true, emissive: 0x16304a})); scene.add(m); }
+    // 붉은 연구동 — 골판 벽·지붕 눈·불 켜진 창·통로·굴뚝·접시 안테나
+    { const Bx = (w, h, d, k, x, y, z) => [new THREE.BoxGeometry(w, h, d), x, y, z, 0, 0, 0, 1, 1, 1, k], P = [], L = [], SN = new THREE.SphereGeometry(1, 12, 8);
+      for (const [x, w] of [[-3.5, 6], [3.5, 5]]) { P.push(Bx(w, 2.7, 3, 0xd0402e, x, 1.75, -8.5), Bx(w + .1, .3, 3.1, 0x3a4250, x, .3, -8.5), Bx(w + .2, .2, 3.2, 0xf0ede6, x, 3.12, -8.5), Bx(w + .02, .24, 3.02, 0xf4efe4, x, 2.7, -8.5)); for (let i = 0; i <= w * 3; i++) P.push(Bx(.07, 2.1, .06, 0xb23424, x - w / 2 + i / 3, 1.5, -6.98)); for (let i = 0; i < 7; i++) P.push([SN, x + (i - 3) * w / 7, 3.24, -8.5, 0, 0, 0, w / 9, .24 + (i % 3) * .06, 1.5, 0xf6faff], [new THREE.ConeGeometry(.05, .3 + (i % 3) * .16, 5), x + (i - 3) * w / 7.2, 2.88, -6.9, Math.PI, 0, 0, 1, 1, 1, 0xd4ecfc]); }
+      P.push(Bx(2, 2.5, 2.4, 0x3f4a5c, 0, 1.25, -8.5), Bx(1.5, .16, 1, 0xf0ede6, 0, 2.35, -6.95), Bx(1.1, 1.95, .1, 0xf4efe4, 0, .98, -7.28), Bx(1.6, .16, .8, 0x7a8290, 0, .08, -6.9), [new THREE.CylinderGeometry(.14, .14, 1.4, 8), -5.4, 3.9, -9, 0, 0, 0, 1, 1, 1, 0x4a525e], [new THREE.CylinderGeometry(.75, .12, .26, 18), 4.8, 4, -8.6, .8, 0, -.4, 1, 1, 1, 0xf4f4f0], Bx(.1, .9, .1, 0x6a7280, 4.8, 3.6, -8.7));
+      for (const x of [-5.6, -3.9, -2.2, 2.2, 3.7, 5.2]) { P.push(Bx(1.12, .98, .1, 0xf4efe4, x, 1.85, -6.94)); L.push([new THREE.PlaneGeometry(.92, .78), x, 1.85, -6.88]); } L.push([new THREE.PlaneGeometry(.88, 1.75), 0, .95, -7.21]);
+      const m = new THREE.Mesh(SC.merge(P), new THREE.MeshLambertMaterial({vertexColors: true})); m.castShadow = m.receiveShadow = true; scene.add(m); scene.add(new THREE.Mesh(SC.merge(L), new THREE.MeshBasicMaterial({color: new THREE.Color(1.15, .74, .3)}))); solid(-3.5, -8.5, 6, 3); solid(3.5, -8.5, 5, 3); SC.pool(scene, 0, -5.8, 13, 4, 0xffb060, .28);
+      const vent = SC.smoke(scene, [[-5.4, 4.7, -9]], 0xffffff); fx.push((dt, t) => { if (!A.calm || t < .5) vent.tick(t); }); }
+    sign(['남극 연구기지', '월동대 일동'], 3.9, 0.84, '#EEF3EA', '#b8372a', -2.6, 3.95, -6.9, 0, [44, 26]);
     // 눈 더미·얼음 덩어리
     for (const [x, z, r] of [[-12, -6, 1.6], [-6.8, -6.5, 1.1], [12, 4, 1.4], [-12, 8, 1.8], [12.5, -8, 1.5]]) { const m = ball(r, 0xe6eef6, x, 0.2, z); m.scale.y = 0.45; }
     for (const [x, z] of [[-1.5, 9.5], [10.5, 8.5], [-9.5, 9]]) { box(0.8, 0.7, 0.7, 0xbfe3f2, x, 0.35, z).rotation.y = x; }
@@ -136,7 +147,7 @@ start({
     const cups = grp(11.8, 4.3, -5);
     for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3; box(0.55, 0.05, 0.05, 0x777777, Math.cos(a) * 0.27, 0, Math.sin(a) * 0.27, cups).rotation.y = -a; ball(0.13, 0xe8892a, Math.cos(a) * 0.55, 0, Math.sin(a) * 0.55, cups); }
     const sp = box(2.4, 0.08, 1.4, 0x24407a, -10, 1.2, 1.8); sp.rotation.x = -0.6; sp.rotation.z = 0.15; cyl(0.06, 0.06, 1.2, 0x888888, -10, 0.6, 2.1); solid(-10, 2, 2.4, 1.4);
-    ball(1.7, 0xf4f4f0, -11, 1.5, -8.6); solid(-11, -8.6, 3.4, 3.4);
+    { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1.9, 2), new THREE.MeshLambertMaterial({color: 0xf4f6fa, flatShading: true})); m.position.set(-11, 2.1, -8.6); m.castShadow = true; scene.add(m); const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({color: 0x9ab0c8})); e.position.copy(m.position); e.scale.setScalar(1.004); scene.add(e); cyl(1.5, 1.6, .7, 0xd0402e, -11, .35, -8.6); } solid(-11, -8.6, 3.4, 3.4);
     // 눈 위 이동수단
     box(1.9, 0.6, 0.9, 0xe8732a, -7.5, 0.6, -4.8); box(0.7, 0.2, 0.6, 0x2b2b2b, -7.9, 0.98, -4.8); box(0.12, 0.5, 0.8, 0x9ec7e0, -6.8, 1.1, -4.8);
     for (const dz of [-0.45, 0.45]) box(2.1, 0.08, 0.16, 0x2b2b2b, -7.4, 0.2, -4.8 + dz); solid(-7.5, -4.8, 2.1, 1.1);
@@ -150,26 +161,25 @@ start({
     // 눈발 — 오늘 바람이 센 만큼 비스듬히
     const N = 900, sg = new THREE.BufferGeometry(), p = new Float32Array(N * 3), sv = new Float32Array(N);
     for (let i = 0; i < N; i++) { p[i * 3] = (Math.random() - .5) * 34; p[i * 3 + 1] = Math.random() * 12; p[i * 3 + 2] = (Math.random() - .5) * 28; sv[i] = Math.random(); }
-    sg.setAttribute('position', new THREE.BufferAttribute(p, 3)); const snow = new THREE.Points(sg, new THREE.PointsMaterial({color: 0xffffff, size: 3, sizeAttenuation: false, transparent: true, opacity: .9})); scene.add(snow);
+    sg.setAttribute('position', new THREE.BufferAttribute(p, 3)); const snow = new THREE.Points(sg, new THREE.PointsMaterial({map: SC.dotTex, depthWrite: false, color: 0xffffff, size: 4, sizeAttenuation: false, transparent: true, opacity: .9})); scene.add(snow);
     // 펭귄 — 뒤뚱뒤뚱 (어른 일곱 + 새끼 둘)
-    const pgs = [];
-    function pg(x, z, chick) { const g = grp(x, 0, z), dk = chick ? 0x8a8e96 : 0x1f232b;
-      const b = ball(0.42, dk, 0, 0.55, 0, g); b.scale.set(0.85, 1.15, 0.75); const bl = ball(0.36, 0xf4f1ea, 0, 0.5, 0.12, g); bl.scale.set(0.8, 1.1, 0.55);
-      ball(0.24, dk, 0, 1.1, 0.05, g); box(0.1, 0.07, 0.2, 0xe8892a, 0, 1.07, 0.3, g);
-      for (const s of [-1, 1]) { box(0.16, 0.05, 0.26, 0xe8892a, s * 0.14, 0.03, 0.08, g); box(0.06, 0.5, 0.22, dk, s * 0.4, 0.6, 0, g).rotation.z = s * 0.25; }
+    const pgs = [], PGM = new THREE.MeshLambertMaterial({vertexColors: true}), pgeo = chick => { const dk = chick ? 0x9298a4 : 0x232834, B = new THREE.SphereGeometry(1, 14, 10), P = [[B, 0, .56, 0, 0, 0, 0, .37, .5, .33, dk], [B, 0, .52, .08, 0, 0, 0, .3, .42, .28, 0xfaf6ee], [B, 0, 1.1, .04, 0, 0, 0, .23, .23, .23, dk], [new THREE.ConeGeometry(.055, .24, 7), 0, 1.07, .33, Math.PI / 2, 0, 0, 1, 1, 1, 0xf08a2a]];
+      for (const s of [-1, 1]) { P.push([B, s * .14, .04, .12, 0, 0, 0, .11, .05, .18, 0xf08a2a], [B, s * .37, .62, 0, 0, 0, s * .28, .06, .34, .15, dk], [B, s * .1, 1.14, .23, 0, 0, 0, .035, .035, .03, chick ? 0x20242c : 0xffffff]); if (!chick) P.push([B, s * .17, 1.04, .08, 0, 0, 0, .08, .12, .1, 0xf6c040]); else P.push([B, s * .09, 1.1, .16, 0, 0, 0, .11, .13, .1, 0xf6f4f0]); } return SC.merge(P); }, PGA = pgeo(false), PGC = pgeo(true);
+    { const r = SC.rng(6), L = []; for (let i = 0; i < 46; i++) { const x = (i % 3 ? -23 : 21) + (r() - .5) * 13, z = -13.5 - r() * 7; L.push([x, z, .8 + r() * .25, r() * 6, land(x, z)]); } SC.instances(scene, PGA, L).material.flatShading = false; }   // 물가의 무리
+    { const P = [], B = new THREE.SphereGeometry(1, 14, 10); for (const [x, z, a] of [[15.8, 1, .5], [17.4, 3.4, -.3], [-17, -4, 2.6]]) { const y = land(x, z), c = Math.cos(a), n = Math.sin(a); P.push([B, x, y + .36, z, 0, -a, 0, 1.25, .42, .5, 0x8a94a4], [B, x + c * 1.15, y + .56, z + n * 1.15, 0, -a, 0, .34, .3, .3, 0x949eae], [B, x - c * 1.35, y + .2, z - n * 1.35, 0, -a, 0, .36, .08, .34, 0x6e7888], [B, x + c * 1.46, y + .56, z + n * 1.46, 0, 0, 0, .07, .06, .07, 0x20242c]); } const m = new THREE.Mesh(SC.merge(P), PGM); m.castShadow = true; scene.add(m); }   // 낮잠 자는 물범
+    function pg(x, z, chick) { const g = grp(x, 0, z), bd = new THREE.Mesh(chick ? PGC : PGA, PGM); bd.castShadow = true; g.add(bd);
       g.scale.setScalar(chick ? 0.6 : 0.95); const q = {g, tx: x, tz: z, wait: Math.random() * 4, ph: Math.random() * 6}; pgs.push(q); }
     for (let i = 0; i < 9; i++) pg(-12 + Math.random() * 7, -1 + Math.random() * 6, i > 6);
     // 매 프레임 — 눈·바람개비·깃발·시추기·펭귄·눈보라
-    let spin = 0;
+    let spin = 0; const clr = CLR.map(h => new THREE.Color(h)), wht = WHT.map(h => new THREE.Color(h)), far = scene.children.filter(o => o.isMesh && o.position.z < -130); far.forEach(m => { m.material.transparent = true; });
     fx.push((dt, t) => {
       S.storm += (S.to - S.storm) * Math.min(1, dt * 2.5); if (Math.abs(S.to - S.storm) < 0.01) S.storm = S.to;
       const wind = D.w * 0.3 + S.storm * 11, pa = sg.attributes.position.array;
       for (let i = 0; i < N; i++) { let y = pa[i * 3 + 1] - (1.1 + sv[i]) * dt * (1 + S.storm * .5), x = pa[i * 3] + wind * dt * (.6 + sv[i] * .4);
         if (y < 0) { y = 12; x = (Math.random() - .5) * 34; } if (x > 17) x -= 34; pa[i * 3] = x; pa[i * 3 + 1] = y; pa[i * 3 + 2] += Math.sin(t + i) * dt * .3; }
-      sg.attributes.position.needsUpdate = true; snow.material.size = 3 + S.storm * 1.5;
+      sg.attributes.position.needsUpdate = true; snow.material.size = 4.5 + S.storm * 3;
       spin += (D.w * .5 + S.storm * 9) * dt; cups.rotation.y = spin; flag.rotation.y = Math.sin(t * 4) * (.12 + D.w * .015 + S.storm * .3);
-      if (S.last !== S.storm) { S.last = S.storm; const f = scene.fog; if (f) { const base = new THREE.Color(0xa9c4de), grey = new THREE.Color(0xe2e8ee);
-        f.color.copy(base).lerp(grey, S.storm); scene.background = f.color.clone(); f.near = 40 - S.storm * 34; f.far = 110 - S.storm * 75; } }
+      if (S.last !== S.storm) { S.last = S.storm; const f = scene.fog, k = S.storm; if (f) { f.color.copy(clr[3]).lerp(wht[3], k); f.near = 34 - k * 28; f.far = 150 - k * 115; } ['top', 'mid', 'hor'].forEach((q, i) => c.dome.u[q].value.copy(clr[i]).lerp(wht[i], k)); c.dome.u.cl.value = .9 * (1 - k); far.forEach(m => { m.material.opacity = Math.max(0, 1 - k * 1.4); }); ['c1', 'c2', 'fc'].forEach((q, i) => S.sea.u[q].value.copy(S.seaC[i]).lerp(wht[3], k * .88)); S.sea.u.gl.value = 1.2 * (1 - k); }
       if (S.drill > 0) { S.drill -= dt; rod.position.y = -Math.sin(Math.min(1, (2.2 - S.drill) / 2.2) * Math.PI) * 0.9; rod.rotation.y += dt * 14; } else rod.position.y = 0;
       for (const q of pgs) { const g = q.g;
         if (q.wait > 0) { q.wait -= dt; g.rotation.z *= .9; g.position.y = 0; if (Math.random() < dt * .5) g.rotation.y += (Math.random() - .5) * 1.2; continue; }

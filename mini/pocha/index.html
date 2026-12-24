@@ -67,7 +67,7 @@
 </script>
 <script type="importmap">{"imports":{"three":"../vendor/three-0.160.0.module.min.js"}}</script>
 <script type="module">
-import {start, THREE, doAct} from '../mini.js';
+import {start, S, A} from '../mini.js';
 
 const IMO = ['오늘 고생 많았어. 국물 더 줄까?','월급날까지 며칠 남았니? 힘내.','그 사람 말은 반만 들어. 원래 그래.','내일 비 온대. 우산 챙겨.','혼자 와도 돼. 여기선 다 혼자야.',
   '잘한 거 하나만 생각하고 자.','배고픈 게 제일 서러워. 먹고 가.','오늘은 일찍 들어가. 내일도 와.','다 지나가. 이모가 40년 봤어.','떡볶이 서비스. 아무한테도 말하지 마.'];
@@ -77,32 +77,44 @@ start({
   key: 'pocha', title: '퇴근길 포장마차', enter: '천막 걷고 들어가기', time: 'night', nickIcon: '🍢',
   nick: [['지친','배고픈','혼자 온','단골','오늘 칼퇴한','국물 좋아하는'],['어묵','떡볶이','소주잔','국자','천막','꼬치']],
   intro: '<p>골목 끝 주황 천막. 어묵 하나, 짠 한 번,<br>한숨 한 번 쉬고 가요.</p>',
-  floor: {w: 26, d: 22, c1: '#3a3a40', c2: '#45454c', around: 0x2a2a30},
+  floor: {w: 26, d: 22, c1: '#3a3a40', c2: '#45454c', around: 0x4c4c5c},
   bg: {night: 0x0b0f1e},
-  startPos: [0, 8], cam: {h: 9, back: 11},
+  startPos: [0, 8], cam: {h: 5, back: 11, look: 2.7},
+  sky: {night: {sky: 'starry', fog: 0x2c2c58, hemi: [0x8a90e0, 0x3a3550, 1.05], sun: [0xa8b4ff, .7]}},
   playerLook: {coat: 0x2b3a5a, pants: 0x3a3f4a, hair: 0x2a2018},
   build(c) {
     const {box, cyl, glowBall, sign, solid, npc, fx, THREE, scene} = c;
-    // 골목 벽
-    box(26, 7, 0.5, 0x5a5048, 0, 3.5, -11); box(0.5, 7, 22, 0x4a4440, -13, 3.5, 0); box(0.5, 7, 22, 0x4a4440, 13, 3.5, 0);
-    for (const [x, y] of [[-8, 4.5], [7, 5], [10, 2.6]]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.3), new THREE.MeshBasicMaterial({color: 0xffd27a})); w.position.set(x, y, -10.74); scene.add(w); }
-    // 천막 — 기둥 넷 + 주황 지붕·벽(반투명)
-    const tent = new THREE.MeshLambertMaterial({color: 0xe8732a, transparent: true, opacity: .55, side: THREE.DoubleSide, emissive: 0x803010});
+    // 비 갠 골목 — 젖은 아스팔트에 불빛이 번진다
+    { const m = new THREE.Mesh(new THREE.PlaneGeometry(26, 22), new THREE.MeshLambertMaterial({map: S.canvasTex(1300, 1100, (g, W, H) => { const r = S.rng(3); g.fillStyle = '#4a4a56'; g.fillRect(0, 0, W, H); for (let i = 0; i < 9000; i++) { const v = 56 + r() * 60 | 0; g.fillStyle = `rgba(${v},${v},${v + 14},.6)`; g.fillRect(r() * W, r() * H, 3, 3); }
+        for (let i = 0; i < 16; i++) { const x = r() * W, y = r() * H, a = 40 + r() * 100; g.fillStyle = 'rgba(96,108,170,.42)'; g.beginPath(); g.ellipse(x, y, a, a * .45, r(), 0, 7); g.fill(); g.fillStyle = 'rgba(255,190,120,.2)'; g.beginPath(); g.ellipse(x - a * .1, y, a * .6, a * .2, r(), 0, 7); g.fill(); }
+        g.strokeStyle = 'rgba(235,225,200,.45)'; g.lineWidth = 8; g.setLineDash([70, 50]); g.beginPath(); g.moveTo(0, 960); g.lineTo(W, 960); g.stroke(); })}));
+      m.rotation.x = -Math.PI / 2; m.position.y = .012; m.receiveShadow = true; scene.add(m); }
+    const put = o => { const h = S.house(o); scene.add(h.g); return h; };
+    for (const [x, color, name, seed] of [[-9.4, 0xa87860, '희망 철물', 2], [0, 0x8a8078, '중앙 여인숙', 5], [9.4, 0x9a8a68, '명동 양복점', 7]]) put({x, z: -15, w: 8.8, h: 6.4, d: 7, color, name, seed, snowy: false});
+    for (const [x, z, ry, color, seed] of [[-16.8, -5, Math.PI / 2, 0x8a6a60, 8], [-16.8, 5, Math.PI / 2, 0x7a7a88, 9], [16.8, -5, -Math.PI / 2, 0x80706a, 11], [16.8, 5, -Math.PI / 2, 0xa08468, 13]]) { const o = put({x, z, w: 9, h: 6, d: 7, color, seed, snowy: false}); o.g.rotation.y = ry; }
+    S.city(scene, {r0: 36, r1: 95, low: 9, high: 34}); S.lamps(scene, [[-10, 6], [10.4, 1]], {snowy: false, intensity: 24, dist: 15}); solid(-10, 6, .5, .5); solid(10.4, 1, .5, .5);
+    // 천막 — 안의 불빛이 비치는 주황 지붕
+    const tent = new THREE.MeshLambertMaterial({color: 0xe8732a, transparent: true, opacity: .72, side: THREE.DoubleSide, emissive: 0xa03c0c}), roofM = [0xf08030, 0xf6e2c0].map(k => new THREE.MeshLambertMaterial({color: k, side: THREE.DoubleSide, emissive: k, emissiveIntensity: .34}));
     for (const [x, z] of [[-6, -6], [6, -6], [-6, 3], [6, 3]]) box(0.15, 4, 0.15, 0x8a8a8a, x, 2, z);
-    // 지붕은 카메라를 가리니 앞·뒤 띠만(위에서 내려다봐도 안이 보이게)
-    for (const z of [3.05, -6.1]) box(12.4, 0.5, 0.1, 0xe8732a, 0, 4.05, z);
-    for (let i = 0; i < 12; i++) { const s = box(0.5, 0.3, 0.1, i % 2 ? 0xf4ecdc : 0xe8732a, -5.75 + i * 1.04, 3.65, 3.07); s.castShadow = false; }
+    for (const k of [0, 1]) { const P = []; for (let i = k; i < 14; i += 2) P.push([new THREE.BoxGeometry(.9, .06, 5), -5.85 + i * .9, 4.75, -3.85, -.28]); scene.add(new THREE.Mesh(S.merge(P), roofM[k])); }
+    // 앞쪽 지붕·간판은 천막 안에 들어서면 비쳐 보이게 — 카메라를 가린다
+    const frontM = roofM.map(m => { const q = m.clone(); q.transparent = true; return q; });
+    for (const k of [0, 1]) { const P = []; for (let i = k; i < 14; i += 2) P.push([new THREE.BoxGeometry(.9, .06, 5), -5.85 + i * .9, 4.75, .85, .28], [new THREE.CylinderGeometry(.45, .45, .07, 16), -5.85 + i * .9, 4.02, 3.22, Math.PI / 2]); scene.add(new THREE.Mesh(S.merge(P), frontM[k])); }
+    for (const k of [0, 1]) { const P = []; for (let i = k; i < 14; i += 2) P.push([new THREE.CylinderGeometry(.45, .45, .07, 16), -5.85 + i * .9, 4.02, -6.22, Math.PI / 2]); scene.add(new THREE.Mesh(S.merge(P), roofM[k])); }
     for (const [w, x, z, ry] of [[12.4, 0, -6.2, 0], [9.4, -6.2, -1.5, Math.PI / 2], [9.4, 6.2, -1.5, Math.PI / 2]]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, 3), tent); p.position.set(x, 2.5, z); p.rotation.y = ry; scene.add(p); }
-    sign(['오늘도 포차', '어묵 · 떡볶이 · 순대'], 5, 1.4, '#AD431A', '#FFFFFF', 0, 5.2, -6.0, 0, [70, 34]);
-    // 꼬마전구 줄
-    for (let i = 0; i < 18; i++) glowBall(0.09, [0xffd27a, 0xff9a5a, 0xfff0b0][i % 3], -6 + i * 0.7, 3.85 - Math.sin(i / 17 * Math.PI) * 0.4, 3.1, 0);
+    const sg = sign(['오늘도 포차', '어묵 · 떡볶이 · 순대'], 4.4, 1.25, '#b83a22', '#fff3da', 0, 5.25, 3.0, 0, [54, 30]); const sb = box(4.6, 1.42, .1, 0x4a2a1a, 0, 5.25, 2.92); sb.material.transparent = true; let shown = 1;
+    // 꼬마전구 줄 — 천막 앞과 골목 위
+    const bl = S.bulbs(scene, [[-6, 3.75, 3.3, 6, 3.75, 3.3, .3]], {gap: .5, size: .085, colors: [0xffd27a, 0xff9a5a, 0xfff0b0]}), bl2 = S.bulbs(scene, [[-13, 7.4, 1, 13, 7, -2, 1.3], [-13, 7, 8, 13, 7.6, 6, 1.2]]);
+    fx.push(dt => { const to = c.player.position.z > 4.2 ? 1 : 0; shown += (to - shown) * Math.min(1, dt * 5); for (const m of [...frontM, sg.material, sb.material]) { m.opacity = .06 + shown * .94; m.depthWrite = shown > .5; } sg.visible = sb.visible = shown > .15; bl.visible = shown > .5; });
+    fx.push((dt, t) => { if (A.calm && t > .5) return; bl.tick(t); bl2.tick(t); });
+    S.pool(scene, 0, 4.6, 13, 6, 0xff8a3a, .6); S.pool(scene, 0, -1, 13, 10, 0xffa050, .35);
     // 조리대 + 어묵 통(김)
     box(8, 1.1, 1.6, 0x8a6a4a, 0, 0.55, -4.2); box(8.2, 0.1, 1.8, 0xb8bcc2, 0, 1.12, -4.2); solid(0, -4.2, 8, 1.6);
     cyl(0.9, 0.9, 0.5, 0x9aa0a8, -1.8, 1.4, -4.2); cyl(0.85, 0.85, 0.05, 0xc9a060, -1.8, 1.64, -4.2);
     for (let i = 0; i < 6; i++) { const s = c.box(0.04, 0.9, 0.04, 0xd9c29a, -2.3 + i * 0.2, 1.9, -4.2 + (i % 2) * 0.3); s.rotation.z = 0.3; }
     box(1.6, 0.25, 1, 0x333333, 1.6, 1.25, -4.2); box(1.4, 0.12, 0.8, 0xc9472f, 1.6, 1.42, -4.2);   // 떡볶이 판
     const steam = []; for (let i = 0; i < 14; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), new THREE.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: .25})); m.userData.t = Math.random() * 2; scene.add(m); steam.push(m); }
-    fx.push(dt => steam.forEach((m, i) => { m.userData.t += dt; const k = m.userData.t % 2; m.position.set(-1.8 + Math.sin(i + k * 2) * 0.3, 1.8 + k * 1.2, -4.2 + Math.cos(i) * 0.3); m.material.opacity = .3 * (1 - k / 2); m.scale.setScalar(1 + k); }));
+    fx.push(dt => steam.forEach((m, i) => { m.userData.t += dt; const k = m.userData.t % 2; m.position.set(-1.8 + Math.sin(i + k * 2) * 0.3, 1.8 + k * 1.2, -4.2 + Math.cos(i) * 0.3); m.material.opacity = .13 * (1 - k / 2); m.scale.setScalar(1 + k); }));
     // 탁자 둘 + 플라스틱 의자
     for (const [x, z] of [[-3, 0], [3, 0]]) { cyl(0.9, 0.9, 0.08, 0xc9472f, x, 1.0, z); cyl(0.12, 0.12, 1, 0x888888, x, 0.5, z); solid(x, z, 1.8, 1.8);
       for (const a of [0, Math.PI]) cyl(0.32, 0.32, 0.55, 0x3a6ab0, x + Math.cos(a) * 1.3, 0.28, z + Math.sin(a) * 1.3, undefined, 10);
@@ -111,9 +123,11 @@ start({
     c.imo = npc({coat: 0xc9472f, hairStyle: 'perm', hair: 0x3a2a1a, apron: 0xf4ecdc}, [[0, -5.3]], {face: 0, idle: ['wave']});
     c.guests = [npc({coat: 0x55606e, glasses: true}, [[-4.3, 0]], {face: Math.PI / 2}), npc({coat: 0x6b5a4a, hairStyle: 'bob', hair: 0x2a2018}, [[4.3, 0]], {face: -Math.PI / 2})];
     npc({coat: 0x44506a, hat: {type: 'beanie', c: 0x777777}}, [[-11, 9], [11, 9]], {wait: 6, speed: 1.6});   // 골목 지나가는 사람
-    glowBall(0.3, 0xffe2a0, -10, 5.5, 6, 0);
+    // 골목 살림 — 소주 상자·화분·전봇대
+    for (const [x, y, z, k] of [[7.4, .25, -4.6, 0x2f8a5a], [7.4, .75, -4.6, 0x3a9a66], [8.3, .25, -4.4, 0xc9472f]]) box(.8, .48, .6, k, x, y, z); solid(7.8, -4.5, 1.8, .8);
+    for (const [x, z] of [[-8, -9.8], [-6.6, -9.9], [6.8, -9.9]]) { cyl(.35, .26, .5, 0xa0583a, x, .25, z); c.ball(.42, 0x4f8a4a, x, .8, z); }
   },
-  lamps: [[0, -1], [-10, 6]],
+  lamps: [[0, -1]],
   acts: [
     {id: 'eomuk', icon: '🍢', label: '어묵', spot: [-1.8, -2.6], face: Math.PI, run(c, done) {
       const sk = new c.THREE.Group(); c.box(0.03, 0.8, 0.03, 0xd9c29a, 0, 0.1, 0, sk); for (let i = 0; i < 3; i++) c.box(0.22, 0.12, 0.05, 0xd9a85a, 0, 0.25 + i * 0.14, 0, sk);

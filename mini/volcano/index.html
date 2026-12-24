@@ -67,7 +67,7 @@
 </script>
 <script type="importmap">{"imports":{"three":"../vendor/three-0.160.0.module.min.js"}}</script>
 <script type="module">
-import {start, playNow} from '../mini.js';
+import {start, playNow, S as SC, A} from '../mini.js';
 
 // 일지에 적히는 한 줄 사실 — 날짜마다 하나씩 차례로
 const FACT = [
@@ -119,8 +119,9 @@ start({
   key: 'volcano', title: '화산 관측소', enter: '헬멧 쓰고 나가기', time: 'night', nickIcon: '🌋',
   nick: [['밤샘 중인', '헬멧 쓴', '장갑 낀', '붉은 빛 쬐는', '측정 중인', '커피 식은'], ['지진계', '시료병', '쌍안경', '관측봉', '방진마스크', '일지']],
   intro: '<p>멀리 화산이 붉게 숨 쉬는 관측소 앞마당.<br>용암 줄기 보고, 지진계 바늘 보고, 일지 한 줄 적고 가요.</p>',
-  floor: {w: 26, d: 16, c1: '#322b2c', c2: '#3f3637', around: '#241c1e'},
-  bg: {night: 0x140d14}, startPos: [0, 5], cam: {h: 9, back: 13},
+  floor: {w: 26, d: 16, c1: '#322b2c', c2: '#3f3637', bare: true},
+  bg: {night: 0x140d14}, startPos: [0, 5], cam: {h: 4.8, back: 11, look: 3.8},
+  sky: {night: {sky: 'starry', top: 0x0a0c22, mid: 0x3a1c38, hor: 0xb0442a, fog: 0x5a2a2c, hemi: [0x9a86b0, 0x6a3428, 1.15], sun: [0xc0b0ff, .75], moon: 0}},
   playerLook: {coat: 0xe0702a, pants: 0x2b2f3a, hat: {type: 'cap', c: 0xf2c230}},
   build(c) {
     const {box, cyl, ball, glowBall, sign, solid, fx, THREE, scene, npc} = c;
@@ -128,30 +129,36 @@ start({
     const D = daily(c.now()), st = D.st;
 
     /* 화산 — 낮고 넓게(카메라 위쪽 끝에 걸리도록). 꼭대기엔 용암 호수, 비탈엔 붉은 줄기 */
-    const VZ = -19, TOPR = 2.2, BASER = 11, VH = 5.5;
-    const surf = (x, z) => { const r = Math.hypot(x, z - VZ); return r <= TOPR ? VH : r >= BASER ? 0 : VH * (BASER - r) / (BASER - TOPR); };
-    cyl(TOPR, BASER, VH, 0x3a2c30, 0, VH / 2, VZ, undefined, 16);
-    cyl(1.4, 5, 2.6, 0x33272b, -12, 1.3, -13.5, undefined, 12); cyl(1, 4, 2, 0x33272b, 13, 1, -14, undefined, 12);
-    const pool = glowBall(1.9, 0xff6a20, 0, VH + 0.08, VZ, 0); pool.scale.y = 0.18;
-    const lavaLight = new THREE.PointLight(0xff5a1f, 60, 40); lavaLight.position.set(0, VH + 1.5, VZ + 2); scene.add(lavaLight);
-    const yardLight = new THREE.PointLight(0xff5a20, 14, 26); yardLight.position.set(0, 3.5, -6.5); scene.add(yardLight);
-    const ANG = [-0.95, -0.5, -0.15, 0.2, 0.55, 0.95], LEN0 = [.55, .8, .65, .9, .7, .5];
-    const streams = ANG.map((a, i) => { const segs = [];
-      for (let j = 0; j < 16; j++) { const k = j / 15, r = TOPR + (BASER - TOPR) * k + 0.15, x = r * Math.sin(a) + Math.sin(j * .9 + i * 2) * .25 * k, z = VZ + r * Math.cos(a);
-        const col = new THREE.Color(0xffe070).lerp(new THREE.Color(0xc02a10), Math.pow(k, .7)).getHex();
-        const m = glowBall(0.3 - k * .08, col, x, surf(x, z) + 0.12, z, 0); m.scale.set(1, .45, 1.5); m.visible = false; segs.push(m); }
-      return {segs, ph: i * 1.3}; });
+    const VZ = -44, TOPR = 3.6, BASER = 34, VH = 17;
+    const surf = (x, z) => { const r = Math.hypot(x, z - VZ); return r <= TOPR ? VH - 1.2 : r >= BASER ? 0 : VH * Math.pow((BASER - r) / (BASER - TOPR), 1.75); };
+    // 땅 — 마당은 평평하고, 밖은 굳은 용암 벌판이 화산으로 이어진다
+    const land = (x, z) => { const o = SC.outside(x, z, 26, 16, 9) * (z > 6 ? .4 : 1), v = surf(x, z), a = Math.atan2(x, z - VZ); return v * (1 + .1 * Math.sin(a * 17) * Math.min(1, v / 4) * (v < VH - 2 ? 1 : 0)) + o * (.7 + .8 * Math.sin(x * .33 + z * .21) + .5 * Math.sin(z * .57 - x * .4)); };
+    const ground = SC.canvasTex(512, 512, g => { const r = SC.rng(4); g.fillStyle = '#c8c0c0'; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 2600; i++) { const v = 130 + r() * 120 | 0; g.fillStyle = `rgba(${v},${v - 6},${v - 6},.5)`; g.beginPath(); g.ellipse(r() * 512, r() * 512, 2 + r() * 9, 1 + r() * 5, r() * 3, 0, 7); g.fill(); } g.strokeStyle = 'rgba(30,18,20,.5)'; for (let i = 0; i < 40; i++) { let x = r() * 512, y = r() * 512; g.lineWidth = 1 + r() * 2; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 6; j++) g.lineTo(x += (r() - .5) * 60, y += (r() - .5) * 60); g.stroke(); } }, [26, 26]);
+    SC.terrain(scene, {w: 200, d: 170, seg: 150, f: land, map: ground, col: (x, z, y) => { const r = Math.hypot(x, z - VZ), o = SC.outside(x, z, 26, 16, 5); return r < TOPR + 2 ? 0xa8482e : y > 9 ? 0x6e4640 : y > 3 ? 0x54424a : o < .2 ? 0x7c7076 : 0x574c54; }});
+    const pool = glowBall(TOPR * .95, 0xff6a20, 0, VH - .5, VZ, 0); pool.scale.y = .18; pool.material.color.setRGB(2.4, .8, .15); pool.material.fog = false;
+    const halo = SC.glow(scene, 0, VH + 1.5, VZ + 3, 34, 0xff5a20, .55); SC.glow(scene, 0, VH, VZ + 4, 12, 0xffa040, .7);
+    const lavaLight = new THREE.PointLight(0xff5a1f, 60, 90, 1.4); lavaLight.position.set(0, VH + 3, VZ + 6); scene.add(lavaLight);
+    const yardLight = new THREE.PointLight(0xff5a20, 14, 26); yardLight.position.set(0, 3.5, -8.5); scene.add(yardLight);
+    const ANG = [-0.85, -0.45, -0.12, 0.2, 0.5, 0.9], LEN0 = [.55, .8, .65, .9, .7, .5];
+    const over = (x, z) => Math.max(land(x, z), land(x - 1.2, z), land(x + 1.2, z), land(x, z - 1.2), land(x, z + 1.2));   // 땅 그물보다 늘 위
+    const streams = ANG.map((a, i) => { const P = []; for (let j = 0; j < 46; j++) { const k = j / 45, r = TOPR * .9 + (BASER * .82 - TOPR) * k, q = a + Math.sin(j * .28 + i * 2) * .09 * k, x = r * Math.sin(q), z = VZ + r * Math.cos(q); P.push([x, Math.max(over(x, z), j < 3 ? VH - 1 : 0) + .15, z, .6 + k * .8]); } return {l: SC.lava(scene, P), ph: i * 1.3}; });
+    // 울타리 너머로 지나가는 용암 강
+    const river = []; for (let j = 0; j < 60; j++) { const k = j / 59, x = -34 + k * 72, z = -15.5 + Math.sin(k * 7) * 1.8 - Math.abs(x) * .06; river.push([x, over(x, z) + .12, z, .85 + .3 * Math.sin(k * 19)]); } const rv = SC.lava(scene, river); for (const x of [-20, -7, 6, 19]) SC.pool(scene, x, -14, 17, 9, 0xff4a18, .4).position.y = 1.1;
+    // 굳은 용암 바위와 김 나는 구멍, 떠오르는 불티
+    { const r = SC.rng(31), P = []; for (let i = 0; i < 90; i++) { const x = (r() - .5) * 74, z = -9.5 - r() * 22 + (Math.abs(x) > 15 ? r() * 18 : 0), s = .3 + r() * r() * 1.7; if (Math.abs(x) < 14 && z > -9) continue; P.push([new THREE.IcosahedronGeometry(1, 0), x, land(x, z) + s * .2, z, r() * 3, r() * 3, 0, s * 1.2, s * .8, s, r() < .5 ? 0x3c3238 : 0x4e4348]); } const m = new THREE.Mesh(SC.merge(P), new THREE.MeshLambertMaterial({vertexColors: true, flatShading: true})); m.castShadow = m.receiveShadow = true; scene.add(m); }
+    const vents = SC.smoke(scene, [[-15.5, .4, -9], [15.5, .4, -10], [-19, .4, 0]], 0xd8b0a8), em = SC.motes(scene, 80, {color: 0xff6a20, size: .1, area: 15, top: 8});
+    fx.push((dt, t) => { if (A.calm && t > .5) return; rv.tick(t); streams.forEach(s => s.l.tick(t)); vents.tick(t); em.tick(t); });
 
     /* 연기 — 바람 쪽으로 눕는다. 불그스름하게 시작해 식으며 회색으로 */
-    const TONE = new THREE.Color(st.tone), HOT = new THREE.Color(0xb06048), puffs = [];
-    for (let i = 0; i < 22; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(.5, 8, 6), new THREE.MeshBasicMaterial({color: 0x999999, transparent: true, opacity: 0, depthWrite: false}));
+    const TONE = new THREE.Color(st.tone).multiplyScalar(2.6), HOT = new THREE.Color(0xff8a58), puffs = [];
+    for (let i = 0; i < 46; i++) { const m = new THREE.Sprite(new THREE.SpriteMaterial({map: SC.puffTex, rotation: i * 2.4, color: 0x999999, transparent: true, opacity: 0, depthWrite: false, fog: false}));
       m.visible = false; scene.add(m); puffs.push({m, age: 9, life: 6, x: 0, y: 0, z: 0, s: 1}); }
     let acc = 0;
     // 분화 불꽃 — 비탈을 굴러 내려온다
-    const sparks = []; for (let i = 0; i < 26; i++) { const m = glowBall(.14, 0xff9030, 0, -9, 0, 0); m.visible = false; sparks.push({m, vx: 0, vy: 0, vz: 0, on: false}); }
+    const sparks = []; for (let i = 0; i < 26; i++) { const m = glowBall(.26, 0xff9030, 0, -9, 0, 0); m.material.color.setRGB(2.4, 1, .25); m.material.fog = false; m.visible = false; sparks.push({m, vx: 0, vy: 0, vz: 0, on: false}); }
     function burst() { S.flash = 1; acc += 3;
-      for (const p of sparks) { if (p.on) continue; p.on = true; p.m.visible = true; p.m.position.set((Math.random() - .5) * 1.6, VH + .2, VZ + (Math.random() - .5) * 1.6);
-        p.vx = (Math.random() - .5) * 5; p.vy = 3 + Math.random() * 3; p.vz = .5 + Math.random() * 3.5; } }
+      for (const p of sparks) { if (p.on) continue; p.on = true; p.m.visible = true; p.m.position.set((Math.random() - .5) * 3, VH + .2, VZ + (Math.random() - .5) * 3);
+        p.vx = (Math.random() - .5) * 12; p.vy = 8 + Math.random() * 8; p.vz = 1 + Math.random() * 7; } }
     let nextErupt = st.erupt ? 3 + Math.random() * 3 : Infinity;
     // 재 — 재가 날리는 날만 마당에 내려온다
     const NA = 260, ag = new THREE.BufferGeometry(), ap = new Float32Array(NA * 3);
@@ -160,14 +167,16 @@ start({
     const ashPts = new THREE.Points(ag, new THREE.PointsMaterial({color: 0xb0aaa8, size: 2.5, sizeAttenuation: false, transparent: true, opacity: .7})); ashPts.visible = st.ash > 0; scene.add(ashPts);
 
     /* 관측소 앞마당 — 건물(왼쪽 뒤) */
-    box(6, 2.6, 3, 0x6a6e76, -7, 1.3, -5.2); box(6.2, 0.14, 3.2, 0x3a3e46, -7, 2.67, -5.2); solid(-7, -5.2, 6, 3);
-    for (const x of [-8.6, -5.4]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.7), new THREE.MeshBasicMaterial({color: 0xf2b45a})); w.position.set(x, 1.6, -3.69); scene.add(w); }
-    const dr = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.7), new THREE.MeshBasicMaterial({color: 0xd9902a})); dr.position.set(-7, 0.85, -3.69); scene.add(dr);
-    sign(['화산 관측소', '관측 1호동'], 3.4, 0.8, '#EEF3EA', '#7a2a22', -7, 2.2, -3.68, 0, [38, 22]);
+    { const Bx = (w, h, d, k, x, y, z) => [new THREE.BoxGeometry(w, h, d), x, y, z, 0, 0, 0, 1, 1, 1, k], P = [Bx(6, 2.6, 3, 0xaab2ba, -7, 1.3, -5.2), Bx(6.5, .2, 3.6, 0x39414c, -7, 2.7, -5.2), Bx(6.1, .5, 3.1, 0x4c545e, -7, .25, -5.2), Bx(6.04, .22, 3.04, 0xd8582e, -7, 2.38, -5.2)];
+      for (let i = 0; i < 13; i++) P.push(Bx(.06, 1.7, .05, 0x949ca6, -9.9 + i * .483, 1.4, -3.69)); for (const x of [-8.7, -5.3]) P.push(Bx(1.2, .95, .08, 0xe8ecf0, x, 1.45, -3.68)); P.push(Bx(1.15, 2, .1, 0xe8ecf0, -7, 1, -3.68), Bx(1.8, .1, .8, 0x39414c, -7, 2.12, -3.35));
+      P.push([new THREE.CylinderGeometry(1.15, 1.2, .5, 20), -8.3, 3.05, -5.2, 0, 0, 0, 1, 1, 1, 0xd8dce2], [new THREE.SphereGeometry(1.12, 22, 12, 0, 6.283, 0, 1.571), -8.3, 3.3, -5.2, 0, 0, 0, 1, 1, 1, 0xf0f2f6], Bx(.34, 1.05, .3, 0x20242c, -8.3, 3.85, -4.25), [new THREE.CylinderGeometry(.75, .1, .28, 18, 1, true), -5.2, 3.6, -5, .9, 0, .4, 1, 1, 1, 0xf0f2f6], Bx(.08, .8, .08, 0x6a7078, -5.2, 3.15, -5.1));
+      const m = new THREE.Mesh(SC.merge(P), new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.DoubleSide})); m.castShadow = m.receiveShadow = true; scene.add(m); solid(-7, -5.2, 6, 3); }
+    for (const [x, y, w, h] of [[-8.7, 1.45, 1, .75], [-5.3, 1.45, 1, .75], [-7, .95, .85, 1.75]]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({color: new THREE.Color(1.6, 1.05, .45)})); p.position.set(x, y, -3.62); scene.add(p); }
+    SC.pool(scene, -7, -2, 7, 4, 0xffa650, .5); sign(['화산 관측소'], 2.6, .5, '#EEF3EA', '#7a2a22', -5.6, 2.95, -3.36, 0, [70]);
     // 울타리 + 경고판
     for (let x = -12; x <= 12; x += 2) cyl(0.04, 0.04, 1.1, 0x9aa0a8, x, 0.55, -7.4, undefined, 6);
     box(24.2, 0.04, 0.04, 0x9aa0a8, 0, 0.5, -7.4); box(24.2, 0.04, 0.04, 0x9aa0a8, 0, 1.0, -7.4);
-    sign(['낙석·가스 주의', '이 너머 출입 금지'], 3.2, 0.8, '#e8c030', '#22302D', 4.5, 0.75, -7.34, 0, [34, 22]);
+    sign(['낙석·가스 주의', '이 너머 출입 금지'], 3.2, 0.8, '#e8c030', '#22302D', 4.5, 0.75, -7.34, 0, [48, 34]);
     // 쌍안경 받침(용암 보기)
     const scope = grp(2.5, 0, -5.8);
     for (const [dx, dz] of [[-.3, .2], [.3, .2], [0, -.3]]) { const l = cyl(0.03, 0.03, 1.5, 0x555b63, dx * .6, 0.7, dz * .6, scope, 6); l.rotation.z = -dx * .5; l.rotation.x = dz * .5; }
@@ -189,7 +198,7 @@ start({
     const sock = grp(11, 3.3, -3); sock.rotation.y = -Math.atan2(1.3, D.wx); const sk = cyl(0.1, 0.3, 1.1, 0xe8732a, 0.55, 0, 0, sock, 8); sk.rotation.z = -Math.PI / 2;
     cyl(0.07, 0.07, 5, 0x8a9098, -11.5, 2.5, -6, undefined, 6); const blink = glowBall(0.14, 0xff3030, -11.5, 5.1, -6, 0);
     // 돌덩이 · 주황 안전 삼각뿔
-    for (const [x, z, r] of [[-11, 3, .7], [10.5, 4, .9], [-3.5, -2, .35], [5, -2.5, .4], [11.8, -6, .8]]) { const m = ball(r, 0x2a2428, x, r * .4, z); m.scale.y = .6; }
+    for (const [x, z, r] of [[-11, 3, .7], [10.5, 4, .9], [-3.5, -2, .35], [5, -2.5, .4], [11.8, -6, .8]]) { const m = ball(r, 0x4a4046, x, r * .3, z); m.geometry = new THREE.IcosahedronGeometry(r, 0); m.material.flatShading = true; m.scale.y = .75; m.rotation.y = x; }
     for (const [x, z] of [[4.6, -3.8], [-4.2, -3.2], [9.6, -3.6]]) cyl(0.02, 0.2, 0.55, 0xe8732a, x, 0.28, z, undefined, 8);
     // 사람 — 쌍안경 옆 연구원, 마당 가장자리를 오가는 연구원
     const cap = {type: 'cap', c: 0xf2c230};
@@ -201,21 +210,20 @@ start({
       // 용암 줄기 — 오늘 상태만큼 내려와 있고, 보는 동안 조금 더 내려온다
       S.boost += (S.to - S.boost) * Math.min(1, dt * (S.to > S.boost ? .5 : .25)); if (Math.abs(S.to - S.boost) < .005) S.boost = S.to;
       S.flash = Math.max(0, S.flash - dt * 1.5);
-      streams.forEach((s, i) => { const len = Math.min(1, LEN0[i] * st.flow * (.9 + .1 * Math.sin(t * .3 + s.ph)) + S.boost * .45), n = Math.max(2, Math.round(len * 16));
-        s.segs.forEach((m, j) => { m.visible = j < n; }); });
-      lavaLight.intensity = 55 + 10 * Math.sin(t * 3.1) + 7 * Math.sin(t * 7.3) + S.flash * 80 + S.boost * 25;
-      yardLight.intensity = 12 + 3 * Math.sin(t * 2.3) + S.flash * 14; pool.scale.x = 1 + Math.sin(t * 2) * .04;
+      streams.forEach((s, i) => { s.l.len = Math.max(.12, Math.min(1, LEN0[i] * st.flow * (A.calm ? 1 : .95 + .05 * Math.sin(t * .3 + s.ph)) + S.boost * .45)); });
+      halo.material.opacity = .42 + (A.calm ? 0 : .05 * Math.sin(t * 2.1)) + S.flash * .4 + S.boost * .15; lavaLight.intensity = 260 + 10 * Math.sin(t * 3.1) + 7 * Math.sin(t * 7.3) + S.flash * 80 + S.boost * 25;
+      yardLight.intensity = 22 + 3 * Math.sin(t * 2.3) + S.flash * 14; pool.scale.x = 1 + Math.sin(t * 2) * .04;
       // 분화
       nextErupt -= dt; if (nextErupt <= 0) { burst(); nextErupt = st.erupt * (.8 + Math.random() * .5); }
-      for (const p of sparks) { if (!p.on) continue; p.vy -= 7 * dt; const m = p.m.position; m.x += p.vx * dt; m.y += p.vy * dt; m.z += p.vz * dt;
+      for (const p of sparks) { if (!p.on) continue; p.vy -= 9 * dt; const m = p.m.position; m.x += p.vx * dt; m.y += p.vy * dt; m.z += p.vz * dt;
         if (m.y < surf(m.x, m.z) + .05) { p.on = false; p.m.visible = false; } }
       // 연기
-      acc += dt * (.5 + st.smoke * 3);
-      if (acc >= 1) { acc -= 1; const p = puffs.find(q => q.age >= q.life); if (p) { p.age = 0; p.life = 5 + Math.random() * 2; p.x = (Math.random() - .5) * 1.2; p.y = VH + .3; p.z = VZ + (Math.random() - .5) * 1.2; p.s = .6 + Math.random() * .4; } }
+      acc += dt * (1.4 + st.smoke * 5);
+      if (acc >= 1) { acc -= 1; const p = puffs.find(q => q.age >= q.life); if (p) { p.age = 0; p.life = 6 + Math.random() * 2; p.x = (Math.random() - .5) * 3; p.y = VH + .3; p.z = VZ + (Math.random() - .5) * 2; p.s = .6 + Math.random() * .4; } }
       for (const p of puffs) { if (p.age >= p.life) { p.m.visible = false; continue; } p.age += dt; const k = p.age / p.life;
-        p.x += D.wx * dt * (.5 + k); p.z += (1.2 + Math.abs(D.wx) * .2) * dt * (.6 + k); p.y += (.8 - k * .5) * dt;
-        p.m.position.set(p.x, p.y, p.z); p.m.scale.setScalar(p.s * (1 + k * 3.2)); p.m.visible = true;
-        p.m.material.opacity = Math.min(k * 6, 1) * (1 - k) * .55 * (.4 + st.smoke * .6); p.m.material.color.copy(TONE).lerp(HOT, Math.max(0, .6 - k)); }
+        p.x += D.wx * 2.4 * dt * (.4 + k); p.y += (1.9 - k * .9) * dt;
+        p.m.position.set(p.x, p.y, p.z); p.m.scale.setScalar(p.s * (4 + k * 9)); p.m.visible = true;
+        p.m.material.opacity = Math.min(k * 6, 1) * Math.min(1, (1 - k) * 1.6) * (.35 + st.smoke * .6); p.m.material.color.copy(TONE).lerp(HOT, Math.max(0, .9 - k * 1.1)); }
       // 재
       if (ashPts.visible) { const a = ag.attributes.position.array;
         for (let i = 0; i < NA; i++) { let y = a[i * 3 + 1] - (.5 + (i % 5) * .08) * dt, x = a[i * 3] + D.wx * .4 * dt; if (y < 0) y = 7; if (x > 14) x -= 28; if (x < -14) x += 28; a[i * 3] = x; a[i * 3 + 1] = y; }

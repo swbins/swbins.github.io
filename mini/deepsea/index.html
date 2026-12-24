@@ -67,7 +67,7 @@
 </script>
 <script type="importmap">{"imports":{"three":"../vendor/three-0.160.0.module.min.js"}}</script>
 <script type="module">
-import {start} from '../mini.js';
+import {start, S as SC, A} from '../mini.js';
 
 // 오늘의 심해 한 줄 — 날짜마다 하나씩 차례로
 const FACT = [
@@ -114,8 +114,9 @@ start({
   key: 'deepsea', title: '심해 잠수정', enter: '잠수복 입고 나가기', time: 'night', nickIcon: '🌊',
   nick: [['캄캄한', '가라앉는', '압력 센', '반짝이는', '조용한', '바닥의'], ['해파리', '잠수정', '탐조등', '관벌레', '아귀', '산소통']],
   intro: '<p>캄캄한 바다 밑, 내려앉은 노란 잠수정 곁.<br>탐조등 켜고, 반짝이는 것 찾고, 고래 노래 한 번 듣고 가요.</p>',
-  floor: {w: 28, d: 22, c1: '#2b2c34', c2: '#3a3b44', around: '#0a1020'},
-  bg: {night: 0x050c24}, startPos: [0, 5], cam: {h: 10, back: 12},
+  floor: {w: 28, d: 22, c1: '#2b2c34', c2: '#3a3b44', bare: true},
+  bg: {night: 0x050c24}, startPos: [0, 5], cam: {h: 5, back: 11, look: 3.5}, glow: .3,
+  sky: {night: {sky: 'night', top: 0x0a4a78, mid: 0x062c54, hor: 0x031428, fog: 0x04182e, aurora: 0, moon: 0, hemi: [0x4a8ec4, 0x12283e, .95], sun: [0x6ab0e8, .7]}},
   playerLook: {coat: 0xe0672a, pants: 0x2b2f3a, goggles: true, hat: {type: 'bandana', c: 0x1f2a44}},
   build(c) {
     const {box, cyl, ball, glowBall, sign, solid, fx, THREE, scene, npc} = c;
@@ -124,26 +125,34 @@ start({
     const D = daily(c.now());
     // 푸르스름한 바닥 빛 하나
     { const l = new THREE.PointLight(0x2a5a8a, 14, 34); l.position.set(0, 9, 0); scene.add(l); }
-    // 모래 물결무늬 · 바위
-    for (let i = 0; i < 12; i++) box(3 + Math.random() * 4, 0.04, 0.25, 0x353640, -11 + Math.random() * 22, 0.02, -8 + Math.random() * 18).rotation.y = 0.15 + Math.random() * 0.2;
-    for (const [x, z, r] of [[-12, -1, 1.3], [12, 2, 1.1], [-12, 7, 0.9], [11, 8, 1.4], [-3.5, 9, 0.8], [13, -3, 1.2]]) { const m = ball(r, 0x2a2c35, x, r * 0.3, z); m.scale.y = 0.6; }
-    // 잠수정 — 노란 캡슐(왼쪽 뒤)
+    // 고운 뻘 바닥과 바다 밑 산줄기
+    const VMs = new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.DoubleSide}), nz = SC.noise2(7), addM = (P, to = scene, mat = VMs) => { const m = new THREE.Mesh(SC.merge(P), mat); m.castShadow = m.receiveShadow = true; to.add(m); return m; };
+    const st = SC.canvasTex(512, 512, g => { const r = SC.rng(4); g.fillStyle = '#a4aab4'; g.fillRect(0, 0, 512, 512); for (let y = 0; y < 512; y += 16) { g.strokeStyle = y % 32 ? 'rgba(50,60,80,.3)' : 'rgba(225,235,250,.28)'; g.lineWidth = 4 + r() * 3; g.beginPath(); for (let x = 0; x <= 512; x += 16) g.lineTo(x, y + Math.sin(x / 512 * 12.566 + y * .05) * 6); g.stroke(); } for (let i = 0; i < 700; i++) { g.fillStyle = r() < .5 ? 'rgba(40,48,66,.4)' : 'rgba(235,242,255,.4)'; g.beginPath(); g.arc(r() * 512, r() * 512, .8 + r() * 2.2, 0, 7); g.fill(); } }, [14, 12]);
+    const land = (x, z) => SC.outside(x, z, 28, 22, 13) * (1.2 + 4.4 * nz(x * .09, z * .09) * nz(x * .05 + 9, z * .05)) + Math.max(0, Math.abs(x) - 20) * .22 + Math.max(0, -16 - z) * .16;
+    SC.terrain(scene, {w: 130, d: 100, seg: 110, f: land, map: st, col: (x, z, y) => y > 3 ? 0x5a6a80 : 0x8a94a4});
+    { const P = [], I = new THREE.IcosahedronGeometry(1, 1), r = SC.rng(12), K = [0x4a566a, 0x38445a, 0x5c6a80]; for (const [x, z, q] of [[-12.4, -1.6, 1.3], [12.2, 1.6, 1.1], [-12.6, 8.4, .9], [12, 8.6, 1.4], [13.2, -3.4, 1.2]]) { P.push([I, x, q * .4, z, r(), r() * 3, 0, q * 1.1, q * .8, q, K[0]], [I, x + q * .8, q * .2, z + .5, r(), r() * 3, 0, q * .5, q * .45, q * .5, K[2]]); solid(x, z, q * 1.9, q * 1.7); } for (let i = 0; i < 90; i++) { const x = (r() - .5) * 76, z = -12.5 - r() * 22, q = .4 + r() * r() * 3; P.push([I, x, land(x, z) + q * .3, z, r() * 3, r() * 3, 0, q, q * 1.1, q, K[i % 3]]); } addM(P, scene, new THREE.MeshLambertMaterial({vertexColors: true, flatShading: true})); }
+    // 스스로 빛나는 산호와 바다나리
+    { const r = SC.rng(5), kinds = [[0x3ae0ff, 0x1c5a78], [0xff6ad0, 0x6a2a68], [0x8aff9a, 0x24604a], [0xffb45a, 0x6a4430]].map(([hi, lo]) => { const P = [], T = []; for (let i = 0; i < 7; i++) { const a = i * 2.4, h = .7 + (i % 3) * .4, dx = Math.cos(a) * h * .5, dz = Math.sin(a) * h * .5; P.push([SC.limb([[0, 0, 0, .09], [dx * .4, h * .5, dz * .4, .06], [dx, h, dz, .035]], {n: 6, ref: [.3, .1, 1]}), 0, 0, 0, 0, 0, 0, 1, 1, 1, lo]); T.push([new THREE.SphereGeometry(.075, 8, 6), dx, h, dz], [new THREE.SphereGeometry(.05, 6, 5), dx * .5, h * .62, dz * .5]); } return [SC.merge(P), SC.merge(T), hi]; });
+      kinds.forEach(([a, b, hi], k) => { const L = [[-10.4, -9.8], [3.6, -9.6], [11.8, -9.4], [-1.6, 9.6], [-12.8, 3.2], [12.6, 5]].filter((_, i) => i % 4 === k || (i + 1) % 4 === k).map(([x, z]) => [x + k * .5, z, .8, k, 0]); for (let i = 0; i < 16; i++) { const e = i % 3, x = e ? (e > 1 ? 1 : -1) * (14.6 + r() * 16) : (r() - .5) * 50, z = e ? -14 + r() * 24 : -13 - r() * 12; L.push([x, z, .8 + r() * 1.2, r() * 6, land(x, z)]); } SC.instances(scene, a, L).material.flatShading = false; const m = SC.instances(scene, b, L); m.material = new THREE.MeshBasicMaterial({color: new THREE.Color(hi).multiplyScalar(1.25)}); m.castShadow = false; }); }
+    // 가라앉은 고래 뼈 — 몇십 년씩 생물들이 모여 산다
+    { const P = [], B = 0xd4dcd8, X = -9.4, Z = 4.6; P.push([SC.limb([[-3.4, .3, 0, .06], [-2, .75, 0, .16], [0, 1.15, 0, .2], [2, 1, 0, .2], [3, .75, 0, .16]], {n: 8, ref: [0, 0, -1]}), X, 0, Z, 0, .25, 0, 1, 1, 1, B]); const g = new THREE.Group(); g.position.set(X, 0, Z); g.rotation.y = .25; scene.add(g); const Q = []; for (let i = 0; i < 9; i++) { const x = -1.7 + i * .48, h = 1.35 - Math.abs(i - 4.5) * .1; for (const e of [-1, 1]) Q.push([SC.limb([[x, h * .82, 0, .09], [x - .05, h, e * .55, .085], [x - .12, h * .62, e * 1.08, .075], [x - .2, .02, e * .86, .05]], {n: 7}), 0, 0, 0, 0, 0, 0, 1, 1, 1, i % 2 ? B : 0xb8c4c4]); Q.push([new THREE.BoxGeometry(.14, .46, .07), x, h * .82 + .3, 0, 0, 0, .3, 1, 1, 1, B]); }
+      Q.push([SC.limb([[2.7, .6, 0, .2], [3.2, .62, 0, .62], [3.9, .45, 0, .42], [5, .3, 0, .2], [5.9, .16, 0, .04]], {n: 12, e: 1.1, ref: [0, 0, -1]}), 0, 0, 0, 0, 0, 0, 1, 1, 1, B]); for (const e of [-1, 1]) Q.push([SC.limb([[3, .3, e * .66, .1], [4.2, .16, e * .74, .09], [5.7, .1, e * .12, .05]], {n: 7}), 0, 0, 0, 0, 0, 0, 1, 1, 1, 0xb8c4c4], [new THREE.SphereGeometry(.15, 10, 8), 3.42, .72, e * .56, 0, 0, 0, 1, 1, 1, 0x1a2430]); addM(P); addM(Q, g); solid(X, Z, 5, 2); solid(X + 3.6, Z - 1, 3, 1.4); }
+    // 잠수정 — 앞이 둥근 유리로 된 노란 잠수정(왼쪽 뒤)
     const sub = grp(-5.5, 0, -4.5);
-    cyl(1.4, 1.4, 4, 0xf2c230, 0, 1.8, 0, sub).rotation.z = Math.PI / 2;
-    ball(1.4, 0xf2c230, 2, 1.8, 0, sub); ball(1.4, 0xf2c230, -2, 1.8, 0, sub);
-    cyl(0.68, 0.68, 0.1, 0x3a3a44, 0.8, 2.0, 1.36, sub).rotation.x = Math.PI / 2;
-    cyl(0.55, 0.55, 0.12, basic(0x9fe8ff), 0.8, 2.0, 1.4, sub).rotation.x = Math.PI / 2;
-    cyl(0.4, 0.4, 0.1, 0x3a3a44, -1.1, 2.0, 1.3, sub).rotation.x = Math.PI / 2;
-    cyl(0.3, 0.3, 0.12, basic(0x9fe8ff), -1.1, 2.0, 1.34, sub).rotation.x = Math.PI / 2;
-    cyl(0.5, 0.55, 0.5, 0xd9a82a, 0.2, 3.3, 0, sub); cyl(0.4, 0.4, 0.06, 0x555a66, 0.2, 3.58, 0, sub);
-    for (const z of [-0.9, 0.9]) { box(6.4, 0.12, 0.2, 0x555a66, 0, 0.2, z, sub); for (const x of [-2.2, 2.2]) box(0.14, 0.4, 0.14, 0x555a66, x, 0.4, z, sub); }
-    box(0.12, 1.1, 0.14, 0x555a66, -3.6, 1.8, 0, sub); box(0.12, 0.14, 1.1, 0x555a66, -3.6, 1.8, 0, sub); ball(0.18, 0x555a66, -3.5, 1.8, 0, sub);
+    { const Y = 0xf6c02a, G = 0x4a5262, P = [], Cy = (a, b, h, k, x, y, z, rx = 0, rz = 0, n = 24) => P.push([new THREE.CylinderGeometry(a, b, h, n), x, y, z, rx, 0, rz, 1, 1, 1, k]), To = (q, w, k, x, y, z, ry = 0) => P.push([new THREE.TorusGeometry(q, w, 8, 32), x, y, z, 0, ry, 0, 1, 1, 1, k]), Bx = (w, h, d, k, x, y, z, rz = 0) => P.push([new THREE.BoxGeometry(w, h, d), x, y, z, 0, 0, rz, 1, 1, 1, k]);
+      P.push([SC.limb([[-3.9, 1.9, 0, .3], [-3.2, 1.85, 0, .85], [-2, 1.8, 0, 1.32], [-.4, 1.8, 0, 1.45], [1, 1.8, 0, 1.42], [1.75, 1.8, 0, 1.3]], {n: 30, seg: 34, ref: [0, 0, -1], col: (t, q) => q < -.72 ? 0xc88a1c : Math.abs(t - .42) < .035 ? 0xf4f2ea : Y})]); To(1.31, .13, 0xe0642a, 1.75, 1.8, 0, Math.PI / 2); To(1.47, .05, G, -.4, 1.8, 0, Math.PI / 2);
+      for (const [x, q] of [[.35, .44], [-1.15, .36], [-2.3, .26]]) { const zz = x < -2 ? 1.22 : 1.36; To(q, .1, G, x, 2.05, zz); for (let i = 0; i < 8; i++) P.push([new THREE.SphereGeometry(.035, 6, 5), x + Math.cos(i * .785) * q, 2.05 + Math.sin(i * .785) * q, zz + .1, 0, 0, 0, 1, 1, 1, 0xe8e4da]); }
+      Cy(.62, .8, .6, Y, -.2, 3.4, 0); Cy(.66, .66, .1, G, -.2, 3.74, 0); Cy(.3, .3, .1, 0xe0642a, -.2, 3.84, 0); Cy(.035, .035, 1.3, G, -.75, 4.2, 0); for (const e of [-1, 1]) { P.push([new THREE.CapsuleGeometry(.34, 3.4, 6, 14), -.5, .75, e * 1.25, 0, 0, Math.PI / 2, 1, 1, 1, 0xe0642a]); Bx(5.6, .13, .22, G, -.2, .12, e * 1.15); for (const x of [-1.9, 1.4]) Bx(.14, .7, .14, G, x, .42, e * 1.15); Bx(.9, .08, 1, Y, -3.2, 1.9, e * 1.1); P.push([new THREE.CylinderGeometry(.22, .3, .3, 12), 1.5, 3, e * .75, 0, 0, -1.2, 1, 1, 1, G]); }
+      Bx(1, 1.1, .1, Y, -3.2, 2.8, 0, .2); To(.72, .09, G, -4.1, 1.9, 0, Math.PI / 2); P.push([SC.limb([[1.6, .7, .7, .1], [2.5, .9, 1, .09], [3.1, .5, 1.1, .08]], {n: 8, ref: [0, 0, 1]}), 0, 0, 0, 0, 0, 0, 1, 1, 1, G]); for (const e of [-.14, .14]) Bx(.36, .07, .06, 0xe0642a, 3.25, .42, 1.1 + e, -.7); addM(P, sub, new THREE.MeshPhongMaterial({vertexColors: true, shininess: 50, specular: 0x555544, side: THREE.DoubleSide}));
+      const pr = new THREE.Group(); pr.position.set(-4.1, 1.9, 0); sub.add(pr); addM([0, 1, 2, 3].map(i => [new THREE.BoxGeometry(.06, .66, .2), 0, Math.cos(i * 1.571) * .34, Math.sin(i * 1.571) * .34, i * 1.571, .5, 0, 1, 1, 1, 0xc8a050]), pr); fx.push(dt => { if (!A.calm) pr.rotation.x += dt * .7; });
+      const gl = new THREE.Mesh(new THREE.SphereGeometry(1.24, 28, 18), new THREE.MeshPhongMaterial({color: 0x8ae4ff, transparent: true, opacity: .38, shininess: 140, specular: 0xffffff, emissive: 0x1c5a70, depthWrite: false})); gl.position.set(1.85, 1.8, 0); sub.add(gl); addM([[new THREE.BoxGeometry(.5, .5, .9), 1.75, 1.35, 0, 0, 0, 0, 1, 1, 1, 0x3a4252], [new THREE.BoxGeometry(.12, .8, .6), 1.5, 1.8, 0, 0, 0, 0, 1, 1, 1, 0xc84a2a]], sub);
+      const wn = new THREE.Mesh(SC.merge([[new THREE.CircleGeometry(.42, 22), .35, 2.05, 1.42], [new THREE.CircleGeometry(.34, 20), -1.15, 2.05, 1.42], [new THREE.CircleGeometry(.24, 18), -2.3, 2.05, 1.28]]), new THREE.MeshBasicMaterial({color: new THREE.Color(1.5, 1.25, .75)})); sub.add(wn); SC.glow(scene, -3.6, 1.9, -4.3, 4.6, 0xffd890, .3).material.map = SC.softTex; SC.pool(scene, -5, -1.8, 8, 4, 0xffcf80, .3); const l = new THREE.PointLight(0xffd890, 14, 9); l.position.set(-4.2, 2.4, -2); scene.add(l); }
     solid(-5.5, -4.5, 7, 3);
     // 탐조등 — 켜면 빛줄기와 불빛이 나온다
     const LX = -3.3, LY = 3.3, LZ = -3.7, lensMat = basic(0x555540);
     box(0.5, 0.35, 0.5, 0x555a66, LX, LY, LZ); ball(0.2, lensMat, LX + 0.3, LY, LZ + 0.05);
     const beamG = new THREE.ConeGeometry(2.6, 9, 24, 1, true); beamG.translate(0, -4.5, 0);
-    const beamM = new THREE.MeshBasicMaterial({color: 0xfff0b0, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide});
+    const beamM = new THREE.MeshBasicMaterial({map: SC.canvasTex(8, 128, g => { const k = g.createLinearGradient(0, 0, 0, 128); k.addColorStop(0, 'rgba(255,240,190,1)'); k.addColorStop(.4, 'rgba(255,240,190,.4)'); k.addColorStop(1, 'rgba(255,240,190,0)'); g.fillStyle = k; g.fillRect(0, 0, 8, 128); }), blending: THREE.AdditiveBlending, fog: false, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide});
     const beam = new THREE.Mesh(beamG, beamM); beam.position.set(LX + 0.3, LY, LZ); beam.rotation.set(-0.4, 0, 1.05); beam.visible = false; scene.add(beam);
     const lampL = new THREE.PointLight(0xfff0c0, 0, 26); lampL.position.set(-0.2, 3.2, -2.6); scene.add(lampL);
     // 오늘의 수심 판 (뒤쪽)
@@ -152,62 +161,60 @@ start({
     sign(['수심 ' + D.depth.toLocaleString('ko-KR') + ' m', '수온 ' + D.temp + '°C · ' + D.atm + '기압'], 3.6, 1.5, '#0f2236', '#9ef0ff', 0, 2.6, -9.24, 0, [50, 32]);
     solid(0, -9.3, 4, 0.6);
     // 열수 분출구 — 검은 굴뚝 둘, 위에서 붉게 달아오른 빛
-    for (const [x, z, h] of [[6.8, -5.2, 3.2], [9.8, -6.8, 2.2]]) {
-      cyl(0.45, 1.0, h, 0x17181e, x, h / 2, z); cyl(0.6, 0.5, 0.4, 0x23242c, x, h * 0.75, z);
-      glowBall(0.32, 0xff7a30, x, h, z, 0); solid(x, z, h > 3 ? 2.2 : 1.6, h > 3 ? 2.2 : 1.6);
-    }
-    { const l = new THREE.PointLight(0xff7a30, 10, 9); l.position.set(6.8, 3.6, -5.2); scene.add(l); }
-    for (let i = 0; i < 9; i++) { const a = i * 0.9, x = 6.8 + Math.cos(a) * (1.7 + (i % 3) * 0.3), z = -3.4 + Math.sin(a) * 0.9, h = 0.5 + (i % 4) * 0.2;
-      const w = cyl(0.045, 0.06, h, 0xf4efe4, x, h / 2, z); w.rotation.z = Math.sin(i) * 0.2; ball(0.08, 0xd63a34, x + Math.sin(i) * 0.2 * h * 0.5, h + 0.03, z); }
+    { const P = [], r = SC.rng(15), ch = (x, z, h, q) => { const p = []; for (let i = 0; i <= 14; i++) { const k = i / 14; p.push(new THREE.Vector2(q * (1.5 * Math.pow(1 - k, 1.8) + .42) * (1 + .2 * Math.sin(k * 23 + x) + .12 * Math.sin(k * 51)), k * h)); } let g = new THREE.LatheGeometry(p, 11); const a = g.attributes.position; for (let i = 0; i < a.count; i++) { const w = 1 + (nz(Math.atan2(a.getZ(i), a.getX(i)) * 2 + 20, a.getY(i) * 2 + x) - .5) * .5; a.setX(i, a.getX(i) * w); a.setZ(i, a.getZ(i) * w); } g.computeVertexNormals(); P.push([g, x, 0, z, 0, r() * 3, 0, 1, 1, 1, 0x4c4450]); };
+      ch(6.8, -5.2, 3.3, .7); ch(7.9, -5.9, 2.1, .5); ch(5.9, -6.1, 1.6, .5); ch(9.8, -6.8, 2.3, .6); ch(10.7, -6.2, 1.3, .4); const I = new THREE.IcosahedronGeometry(1, 0); for (let i = 0; i < 40; i++) { const q = .12 + r() * .3; P.push([I, 8.2 + (r() - .5) * 6.4, q * .3, -5.8 + (r() - .5) * 3.4, r() * 3, r() * 3, 0, q, q, q, i % 3 ? 0x5a4a4a : 0xb08a3a]); } addM(P, scene, new THREE.MeshLambertMaterial({vertexColors: true, flatShading: true, side: THREE.DoubleSide, emissive: 0x100806}));
+      for (const [x, y, z, q] of [[6.8, 3.4, -5.2, 2.4], [7.9, 2.1, -5.9, 1.4], [9.8, 2.4, -6.8, 1.8]]) { glowBall(q * .1, 0xffa050, x, y - .05, z, 0); SC.glow(scene, x, y, z, q * 2.2, 0xff6a2a, .75).material.map = SC.softTex; } SC.pool(scene, 7.8, -4.4, 9, 6, 0xff6a30, .4); solid(6.8, -5.4, 2.8, 2.2); solid(9.9, -6.7, 2.2, 1.8); }
+    { const l = new THREE.PointLight(0xff7a30, 40, 12); l.position.set(7.4, 3.9, -3.6); scene.add(l); }
+    { const W = SC.merge([[SC.limb([[0, 0, 0, .07], [.05, .5, .02, .06], [0, 1, 0, .07]], {n: 7}), 0, 0, 0, 0, 0, 0, 1, 1, 1, 0xf2ece0], [new THREE.SphereGeometry(1, 9, 7), 0, 1.12, 0, 0, 0, 0, .1, .2, .1, 0xe83a30], [new THREE.ConeGeometry(.13, .22, 8, 1, true), 0, 1.06, 0, Math.PI, 0, 0, 1, 1, 1, 0xff6a50]]), r = SC.rng(4), L = []; for (let i = 0; i < 70; i++) { const g = i % 3, [cx, cz] = [[6.6, -3.5], [9.2, -4.6], [4.7, -5.6]][g], a = r() * 6.283, q = Math.sqrt(r()) * .95; L.push([cx + Math.cos(a) * q * 1.3, cz + Math.sin(a) * q * .7, .6 + r() * .8, r() * 6, 0]); } const m = SC.instances(scene, W, L); m.material.flatShading = false; m.material.side = THREE.DoubleSide; m.material.emissive = new THREE.Color(0x1c1010); }
     function plume(x, y, z, N, col, size, op, rise, spread, life) {
       const g = new THREE.BufferGeometry(), p = new Float32Array(N * 3), age = new Float32Array(N), r = [];
       for (let i = 0; i < N; i++) { age[i] = Math.random() * life; r.push([Math.random(), Math.random(), Math.random()]); }
       g.setAttribute('position', new THREE.BufferAttribute(p, 3));
-      const pts = new THREE.Points(g, new THREE.PointsMaterial({color: col, size, sizeAttenuation: false, transparent: true, opacity: op})); pts.frustumCulled = false; scene.add(pts);
+      const pts = new THREE.Points(g, new THREE.PointsMaterial({map: SC.softTex, depthWrite: false, color: col, size: size > 5 ? 2.1 : .24, transparent: true, opacity: op})); pts.frustumCulled = false; scene.add(pts);
       fx.push(dt => { for (let i = 0; i < N; i++) { age[i] += dt; if (age[i] > life) age[i] = 0; const a = age[i], q = r[i];
         p[i * 3] = x + (q[0] - .5) * spread * a + D.drift * a * 2; p[i * 3 + 1] = y + a * rise * (1 + q[1] * .6); p[i * 3 + 2] = z + (q[2] - .5) * spread * a; }
         g.attributes.position.needsUpdate = true; });
     }
-    plume(6.8, 3.3, -5.2, 100, 0x6c7488, 6, 0.55, 1.0, 1.2, 4); plume(6.8, 3.2, -5.2, 40, 0xcfeeff, 3, 0.8, 2.2, 0.5, 2.6);
-    plume(9.8, 2.3, -6.8, 70, 0x6c7488, 6, 0.5, 0.9, 1.0, 4); plume(9.8, 2.2, -6.8, 30, 0xcfeeff, 3, 0.8, 2.0, 0.5, 2.6);
+    plume(6.8, 3.3, -5.2, 110, 0x4c5468, 6, 0.5, 1.0, 1.2, 4); plume(6.8, 3.2, -5.2, 40, 0xcfeeff, 3, 0.8, 2.2, 0.5, 2.6);
+    plume(9.8, 2.3, -6.8, 80, 0x4c5468, 6, 0.45, 0.9, 1.0, 4); plume(9.8, 2.2, -6.8, 30, 0xcfeeff, 3, 0.8, 2.0, 0.5, 2.6);
     // 마린 스노우 — 위에서 천천히, 오늘의 해류 쪽으로 기울어
     const N = 700, sg = new THREE.BufferGeometry(), sp = new Float32Array(N * 3), sv = new Float32Array(N);
     for (let i = 0; i < N; i++) { sp[i * 3] = (Math.random() - .5) * 34; sp[i * 3 + 1] = Math.random() * 14; sp[i * 3 + 2] = (Math.random() - .5) * 28; sv[i] = Math.random(); }
     sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
-    const snow = new THREE.Points(sg, new THREE.PointsMaterial({color: 0xdfe8ff, size: 2, sizeAttenuation: false, transparent: true, opacity: 0.75})); snow.frustumCulled = false; scene.add(snow);
+    const snow = new THREE.Points(sg, new THREE.PointsMaterial({map: SC.softTex, depthWrite: false, color: 0xcfe6ff, size: .2, transparent: true, opacity: 0.75})); snow.frustumCulled = false; scene.add(snow);
     fx.push((dt, t) => { for (let i = 0; i < N; i++) { let y = sp[i * 3 + 1] - (0.35 + sv[i] * 0.5) * dt, x = sp[i * 3] + D.drift * 1.5 * dt;
       if (y < 0) { y = 14; x = (Math.random() - .5) * 34; } if (x > 17) x -= 34; if (x < -17) x += 34; sp[i * 3] = x; sp[i * 3 + 1] = y; sp[i * 3 + 2] += Math.sin(t * .6 + i) * dt * .15; }
       sg.attributes.position.needsUpdate = true; });
     // 해파리 넷 — 오늘의 색이 맨 앞
     const jl = [];
     function jelly(x, y, z, col, r, light) {
-      const m = glowBall(r, col, x, y, z, 0), tm = new THREE.MeshBasicMaterial({color: col, transparent: true, opacity: 0.6});
-      for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; cyl(0.02, 0.02, r * 2.2, tm, Math.cos(a) * r * 0.6, -r * 1.3, Math.sin(a) * r * 0.6, m); }
+      r *= 1.5; const m = grp(x, y, z), K = o => ({color: col, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false, ...o}); m.add(new THREE.Mesh(new THREE.SphereGeometry(r, 26, 14, 0, 6.283, 0, 1.75), new THREE.MeshBasicMaterial(K({opacity: .24}))), new THREE.Mesh(new THREE.SphereGeometry(r * .62, 18, 10, 0, 6.283, 0, 1.7), new THREE.MeshBasicMaterial(K({opacity: .3}))));
+      const P = [[new THREE.TorusGeometry(r * .985, r * .035, 6, 30), 0, -r * .17, 0, Math.PI / 2]]; for (let i = 0; i < 12; i++) { const a = i * .5236, c1 = Math.cos(a) * r * .94, s1 = Math.sin(a) * r * .94, L = r * (2 + (i % 3) * .7); P.push([SC.limb([[c1, -r * .15, s1, r * .03], [c1 * 1.1, -L * .4, s1 * .9, r * .024], [c1 * .8, -L * .75, s1 * 1.1, r * .018], [c1, -L, s1, .003]], {n: 5, ref: [.4, .1, 1]})]); } for (let i = 0; i < 4; i++) { const a = i * 1.571 + .4, c1 = Math.cos(a) * r * .25, s1 = Math.sin(a) * r * .25; P.push([SC.limb([[c1, 0, s1, r * .14], [c1 * 1.8, -r * .9, s1 * .6, r * .1], [c1 * .5, -r * 1.7, s1 * 1.6, r * .07], [c1, -r * 2.3, s1, .01]], {n: 6, ref: [.4, .1, 1]})]); } m.add(new THREE.Mesh(SC.merge(P), new THREE.MeshBasicMaterial(K({opacity: .5}))));
+      { const g = new THREE.Sprite(new THREE.SpriteMaterial({map: SC.softTex, color: col, transparent: true, opacity: .4, depthWrite: false, blending: THREE.AdditiveBlending, fog: false})); g.scale.setScalar(r * 6); m.add(g); }
       if (light) { const l = new THREE.PointLight(col, 4, 7); m.add(l); }
       jl.push({m, x, y, z, ph: Math.random() * 6, ax: 2 + Math.random() * 1.5, az: 1.2 + Math.random()}); }
     jelly(-8, 3.2, 1, JC[D.hue], 0.55, true); jelly(8, 2.5, 3, JC[(D.hue + 1) % 5], 0.45, true);
-    jelly(3, 4, -4, JC[(D.hue + 2) % 5], 0.5, false); jelly(-10, 3, 7, JC[(D.hue + 3) % 5], 0.4, false);
+    jelly(3, 4, -4, JC[(D.hue + 2) % 5], 0.5, false); jelly(-10, 3, 7, JC[(D.hue + 3) % 5], 0.4, false); jelly(-14, 7, -14, JC[(D.hue + 4) % 5], .7, false); jelly(15, 8, -16, JC[D.hue], .75, false); jelly(1, 9, -18, JC[(D.hue + 1) % 5], .5, false);
+    // 빛점이 박힌 작은 물고기 떼
+    { const r = SC.rng(9), P = [], Q = [], g = grp(0, 0, 0), f = SC.limb([[0, 0, -.3, .01], [0, 0, -.12, .07], [0, 0, .1, .1], [0, 0, .3, .02]], {n: 7, e: .5}); for (let i = 0; i < 46; i++) { const x = (r() - .5) * 5, y = (r() - .5) * 1.8, z = (r() - .5) * 6; P.push([f, x, y, z, 0, 0, 0, 1, 1, 1, 0x7a98b8], [new THREE.CircleGeometry(.13, 3), x, y, z - .34, 0, Math.PI / 2, 0, 1, 1, 1, 0x5c7a9a]); for (const e of [-.05, .06]) Q.push([new THREE.SphereGeometry(.022, 5, 4), x, y - .06, z + e]); } addM(P, g); g.add(new THREE.Mesh(SC.merge(Q), new THREE.MeshBasicMaterial({color: 0x9af0ff}))); fx.push((dt, t) => { const a = (A.calm ? 1 : t) * .16; g.position.set(Math.cos(a) * 14, 5.6 + Math.sin(t * .4) * .6, -10 + Math.sin(a) * 6); g.rotation.y = -a; }); }
     // 아귀 — 미끼 불을 달고 천천히 오간다
-    const ag = grp(0, 1.3, -1.5), ab = ball(0.7, 0x3a3250, 0, 0, 0, ag); ab.scale.set(0.85, 0.8, 1.2);
-    box(0.5, 0.05, 0.5, 0x14121e, 0, -0.32, 0.5, ag);
-    for (let i = 0; i < 5; i++) box(0.03, 0.2, 0.03, 0xf4efe4, -0.2 + i * 0.1, -0.22, 0.78 - Math.abs(i - 2) * 0.05, ag);
-    for (const s of [-1, 1]) ball(0.09, basic(0xe8ffd0), s * 0.38, 0.2, 0.6, ag);
-    const tail = box(0.08, 0.55, 0.6, 0x2a2640, 0, 0, -0.95, ag);
-    cyl(0.02, 0.02, 0.8, 0x2a2640, 0, 0.65, 0.55, ag).rotation.x = 0.7; ball(0.13, basic(0xb8ff6a), 0, 1.0, 0.95, ag);
+    const ag = grp(0, 1.3, -1.5); { const sk = (t, q, r) => r < .25 ? 0x4a3a5c : q < -.5 ? 0x75608a : 0x5e4a74, B1 = new THREE.SphereGeometry(1, 12, 9), P = [[SC.limb([[0, .02, -1.05, .12], [0, .03, -.6, .4], [0, .05, 0, .68], [0, .1, .4, .62], [0, .2, .72, .36], [0, .25, .84, .05]], {n: 16, e: .85, col: sk})], [SC.limb([[0, -.3, -.2, .3], [0, -.42, .3, .4], [0, -.36, .75, .3], [0, -.26, .98, .05]], {n: 14, e: 1.15, col: sk})], [B1, 0, -.12, .55, .1, 0, 0, .46, .17, .34, 0x2a0e18]];
+      for (let i = 0; i < 9; i++) { const x = -.36 + i * .09, z = .92 - Math.abs(i - 4) * .055; P.push([new THREE.ConeGeometry(.028, .22 + (i % 2) * .1, 5), x, -.12, z, -.1, 0, 0, 1, 1, 1, 0xf6f2e2], [new THREE.ConeGeometry(.024, .18, 5), x * .85, .06, z - .1, Math.PI, 0, 0, 1, 1, 1, 0xf6f2e2]); } for (const e of [-1, 1]) P.push([B1, e * .62, -.1, -.1, 0, e * .5, e * .4, .3, .05, .2, 0x7a6490], [B1, e * .4, .34, .5, 0, 0, 0, .12, .12, .12, 0xf0ffd8], [B1, e * .45, .35, .57, 0, 0, 0, .06, .07, .06, 0x14141c]); for (let i = 0; i < 5; i++) P.push([new THREE.ConeGeometry(.05, .4, 4), 0, .68 - i * .05, -.1 - i * .16, -.6, 0, 0, .4, 1, 1, 0x7a6490]);
+      P.push([SC.limb([[0, .6, .3, .035], [0, 1.1, .5, .025], [0, 1.2, .9, .02], [0, 1.02, 1.12, .02]], {n: 6}), 0, 0, 0, 0, 0, 0, 1, 1, 1, 0x7a6490]); addM(P, ag); ball(.12, basic(new THREE.Color(1.3, 1.9, .7)), 0, 1.0, 1.14, ag); const g = new THREE.Sprite(new THREE.SpriteMaterial({map: SC.softTex, color: 0xb8ff6a, transparent: true, opacity: .7, depthWrite: false, blending: THREE.AdditiveBlending})); g.scale.setScalar(1.5); g.position.set(0, 1, 1.14); ag.add(g); }
+    const tail = new THREE.Group(); tail.position.set(0, 0, -1); ag.add(tail); addM([[new THREE.CircleGeometry(.52, 9, Math.PI * .6, Math.PI * .8), 0, 0, .1, 0, -Math.PI / 2, 0, 1.1, 1, 1, 0x7a6490]], tail);
     { const l = new THREE.PointLight(0xb8ff6a, 6, 7); l.position.set(0, 1, 0.95); ag.add(l); }
     ag.scale.setScalar(1.2); const aq = {ph: Math.random() * 6, rot: Math.PI / 2};
     // 멀리 지나가는 고래
-    const wg = grp(-32, 6.5, -15), wm = basic(0x2f4b6e); wg.visible = false;
-    ball(1, wm, 0, 0, 0, wg).scale.set(4.5, 1.1, 1.2);
-    const wt = grp(-4, 0, 0); wg.add(wt); box(0.4, 0.15, 3.2, wm, -0.4, 0, 0, wt); ball(0.5, wm, 0.4, 0, 0, wt);
-    for (const z of [-1, 1]) { const f = box(1.4, 0.1, 0.5, wm, 1.5, -0.7, z * 1.2, wg); f.rotation.y = z * 0.5; }
+    const wg = grp(-32, 6.5, -15), wm = new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.DoubleSide, emissive: 0x16304c}); wg.visible = false;
+    addM([[SC.limb([[-4.4, .1, 0, .22], [-3, .1, 0, .6], [-1, 0, 0, 1.3], [1.4, 0, 0, 1.6], [3.4, .05, 0, 1.4], [5, .1, 0, .9], [6.1, .05, 0, .1]], {n: 22, seg: 44, e: 1.05, ref: [0, 0, -1], col: (t, q) => q < -.3 && t > .42 ? (Math.sin(q * 46) > 0 ? 0xc8d8e4 : 0x8aa4ba) : 0x3e5c7e})], [new THREE.ConeGeometry(.35, .8, 6), -1.6, 1.35, 0, 0, 0, .9, 1, 1, .3, 0x3e5c7e], ...[-1, 1].flatMap(e => [[SC.limb([[2, -.7, e * 1.2, .3], [1.2, -1.2, e * 2.8, .26], [-.2, -1.5, e * 4.2, .04]], {n: 8, ref: [0, 1, 0], e: .3}), 0, 0, 0, 0, 0, 0, 1, 1, 1, 0x9ab4c8], [new THREE.SphereGeometry(.09, 8, 6), 4.3, -.2, e * 1.2, 0, 0, 0, 1, 1, 1, 0x0c1420]])], wg, wm);
+    const wt = grp(-4.2, .1, 0); wg.add(wt); { const p = new THREE.Shape(); p.moveTo(.3, 0); p.quadraticCurveTo(-.2, 1.2, -1.5, 2.1); p.quadraticCurveTo(-1.1, .9, -.9, 0); p.quadraticCurveTo(-1.1, -.9, -1.5, -2.1); p.quadraticCurveTo(-.2, -1.2, .3, 0); const g = new THREE.ShapeGeometry(p, 8); g.rotateX(Math.PI / 2); addM([[g, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0x3e5c7e]], wt, wm); }
     c.whale = () => { S.whale = 0; };
     // 매 프레임 — 탐조등 · 해파리 · 아귀 · 고래
     fx.push((dt, t) => {
       S.lamp += (S.to - S.lamp) * Math.min(1, dt * 3); if (Math.abs(S.to - S.lamp) < 0.01) S.lamp = S.to;
-      beamM.opacity = 0.13 * S.lamp; beam.visible = S.lamp > 0.02; lampL.intensity = S.lamp * 55;
+      beamM.opacity = 0.34 * S.lamp; beam.visible = S.lamp > 0.02; lampL.intensity = S.lamp * 55;
       lensMat.color.setRGB(0.35 + 0.65 * S.lamp, 0.35 + 0.65 * S.lamp, 0.3 + 0.4 * S.lamp);
-      const f = scene.fog; if (f) { f.near = 14 + S.lamp * 8; f.far = 52 + S.lamp * 28; }
+      const f = scene.fog; if (f) { f.near = 16 + S.lamp * 8; f.far = 62 + S.lamp * 28; }
       for (const q of jl) { q.m.position.set(q.x + Math.sin(t * .23 + q.ph) * q.ax, q.y + Math.sin(t * .6 + q.ph) * .5, q.z + Math.cos(t * .19 + q.ph) * q.az);
         const s = 1 + Math.sin(t * 2 + q.ph) * .08; q.m.scale.set(s, .7 * (2 - s), s); }
       const a = t * .12 + aq.ph; ag.position.x = Math.sin(a) * 11; ag.position.y = 1.3 + Math.sin(t * .8) * .2;
@@ -220,6 +227,7 @@ start({
     npc({...look, coat: 0x2f6f6a}, [[2.5, 3], [8.5, 3]], {speed: 1.6, idle: ['stretch']});
   },
   lamps: [],
+  onTime(p, c) { c.dome.u.st.value = c.dome.u.cl.value = 0; },
   acts: [
     {id: 'light', icon: '🔦', label: '탐조등', spot: [-0.9, -4.2], face: -Math.PI / 2, run(c, done) {
       S.to = 1; c.beep(300, .08, 0, 'square', .04); c.beep(520, .1, .1, 'square', .04); c.toast('🔦 탐조등을 켰어요', 1600);

@@ -63,7 +63,7 @@ export default {
     car(14, -38, 0xf2f2f2, true);
     const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.3, 4.45), L(0x2a4a7a)); stripe.position.set(14, 1.1, -38); scene.add(stripe);
     // 열린 창문
-    const win = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.2), new THREE.MeshBasicMaterial({color: 0x1a1a22})); win.position.set(36, 3, -43.48); scene.add(win);
+    const win = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 1.3), new THREE.MeshBasicMaterial({color: 0x1a1a22})); win.position.set(36.4, 1.75, -43.41); scene.add(win);
   },
   update(tm) {                         // 마을 시각(주기 안 분)
     const off = tm >= 5 && tm < 30;

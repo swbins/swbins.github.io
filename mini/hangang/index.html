@@ -67,7 +67,7 @@
 </script>
 <script type="importmap">{"imports":{"three":"../vendor/three-0.160.0.module.min.js"}}</script>
 <script type="module">
-import {start, THREE} from '../mini.js';
+import {start, THREE, S as SC, A} from '../mini.js';
 
 const seedOf = d => d.getFullYear() * 372 + (d.getMonth() + 1) * 31 + d.getDate();
 const pick = (a, seed, k) => a[(seed * k + k) % a.length];
@@ -93,52 +93,45 @@ start({
   key: 'hangang', title: '한강 돗자리', enter: '돗자리 깔기', nickIcon: '🧺',
   nick: [['돗자리 깔린', '치킨 기다리는', '바람 맞는', '연 날리는', '노을 보러 온', '라면 불은'], ['돗자리', '치킨무', '한강', '연줄', '자전거', '파라솔']],
   intro: '<p>한강 잔디 위에 돗자리 하나.<br>치킨 오는 동안 바람 맞다 가요.</p>',
-  floor: {w: 30, d: 20, c1: '#5f8f4c', c2: '#6fa056', around: 0x2c4a2c},
+  floor: {w: 30, d: 20, c1: '#5f8f4c', c2: '#6fa056', bare: true},
   bg: {day: 0x9cc8ee, evening: 0x8a5a68, night: 0x0b1226},
-  startPos: [0, 7], cam: {h: 9, back: 11},
+  startPos: [0, 7], cam: {h: 5, back: 11, look: 3.1},
+  sky: {day: {sky: 'day', fog: 0xcfe2ec, hemi: [0xdcecff, 0x8a9a70, 1.5], sun: [0xfff0d0, 2.3]}, evening: {sky: 'dusk', fog: 0xd98a72, hemi: [0xd0a0c8, 0x7a5a50, 1.3], sun: [0xffa060, 1.8], moon: 0}, night: {sky: 'starry', fog: 0x34386a, hemi: [0x8a94e0, 0x3a4440, 1.05], sun: [0xa8b4ff, .75]}},
   playerLook: {coat: 0xd8c8a0, pants: 0x3a4a6a, hair: 0x2a2018},
   build(c) {
     const {box, cyl, glowBall, sign, npc, solid, fx, night, THREE, scene} = c;
     const R = Math.random, d = c.now(), seed = seedOf(d), lvl = windLevel(d);
     const lit = (m) => { night.push(m); return m; };
-    // 강 — 뒤쪽. 낮·노을·밤에 색이 바뀐다
-    S.river = new THREE.Mesh(new THREE.PlaneGeometry(200, 14), new THREE.MeshBasicMaterial({color: 0x5b9ccc}));
-    S.river.rotation.x = -Math.PI / 2; S.river.position.set(0, 0.015, -17); scene.add(S.river);
-    box(32, 0.25, 0.4, 0x8a8478, 0, 0.12, -10.1); box(120, 0.3, 0.6, 0x6a6a68, 0, 0.15, -24.2);
-    S.spark = []; for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.5 + R() * 0.6, 0.07), new THREE.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: .4}));
-      m.rotation.x = -Math.PI / 2; m.position.set(-26 + R() * 52, 0.03, -10.8 - R() * 12.5); m.userData.p = R() * 6; scene.add(m); S.spark.push(m); }
-    fx.push((dt, t) => S.spark.forEach(m => { m.position.x += 0.3 * dt; if (m.position.x > 26) m.position.x = -26; m.material.opacity = Math.max(0, Math.sin(t * 1.6 + m.userData.p)) * 0.5; }));
-    for (let i = 0; i < 14; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 5), new THREE.MeshBasicMaterial({color: 0xffd98a, transparent: true, opacity: .3}));
-      m.rotation.x = -Math.PI / 2; m.position.set(-28 + R() * 56, 0.03, -18.5); scene.add(m); lit(m); }
-    // 해 — 노을 때만, 건너편 낮은 곳에 반쯤 걸린다
-    S.sun = new THREE.Mesh(new THREE.SphereGeometry(3.2, 20, 14), new THREE.MeshBasicMaterial({color: 0xff9a4a})); S.sun.position.set(-6, 0.5, -36); scene.add(S.sun);
-    // 건너편 빌딩 — 불 켜진 창은 노을·밤에만
-    let bx = -34; while (bx < 34) { const w = 2.2 + R() * 1.6, h = 4 + R() * 6;
-      if (!(bx + w / 2 > -12 && bx - w / 2 < 0)) { box(w, h, 3, [0x8a94a4, 0x7a8494, 0x98a0ae][R() * 3 | 0], bx, h / 2, -27.5).castShadow = false;
-        const cv = document.createElement('canvas'); cv.width = 64; cv.height = 128; const g = cv.getContext('2d');
-        for (let r = 0; r < 14; r++) for (let q = 0; q < 5; q++) if (R() > .5) { g.fillStyle = ['#ffd98a', '#fff2c0', '#ffc070'][R() * 3 | 0]; g.fillRect(4 + q * 12, 4 + r * 9, 7, 5); }
-        const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
-        const pm = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map: tx, transparent: true})); pm.position.set(bx, h / 2, -25.98); scene.add(pm); lit(pm); }
-      bx += w + 0.5 + R() * 0.6; }
-    // 다리 — 줄 조명 색은 날마다
-    const bc = pick(BRIDGE, seed, 3)[0];
-    box(76, 0.35, 1.3, 0x55596a, 0, 2, -20.5).castShadow = false;
-    for (const px of [-30, -18, -6, 6, 18, 30]) box(0.7, 2.2, 0.9, 0x4a4e5c, px, 0.9, -20.5).castShadow = false;
-    for (const tx of [-18, 18]) box(0.45, 4.4, 0.45, 0x66697a, tx, 2.2, -20.5).castShadow = false;
-    for (const z of [-20, -21]) for (let x = -34; x <= 34; x += 1.4) { const ax = Math.abs(x), y = ax <= 18 ? 2.5 + 1.8 * (x / 18) ** 2 : 4.3 - (ax - 18) / 16 * 2;
-      lit(glowBall(0.1, bc, x, y, z, 0)); }
-    for (let x = -34; x <= 34; x += 2) lit(glowBall(0.08, 0xffffff, x, 2.25, -20.5 + (x % 4 ? 0.6 : -0.6), 0));
+    // 잔디 언덕과 강 — 물빛은 낮·노을·밤을 따라 바뀐다
+    SC.terrain(scene, {w: 170, d: 40, seg: 130, f: (x, z) => z < -10.3 ? -3 : SC.outside(x, 0, 32, 20, 14) * (1.1 + .7 * Math.sin(x * .2 + z * .15)), color: 0x9ac878, map: SC.canvasTex(512, 512, g => { const r = SC.rng(4); g.fillStyle = '#93b878'; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 5200; i++) { const v = r(); g.strokeStyle = v < .5 ? 'rgba(84,128,66,.55)' : 'rgba(190,220,140,.45)'; g.lineWidth = 1.5; const x = r() * 512, y = r() * 512; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - .5) * 5, y - 5 - r() * 8); g.stroke(); } }, [34, 8])});
+    { const g = new THREE.PlaneGeometry(320, 120); g.rotateX(-Math.PI / 2); S.river = SC.water(scene, g, {y: -.55, z: -70}); fx.push((dt, t) => { if (!A.calm || t < .5) S.river.tick(t); }); }
+    box(170, .5, .5, 0xb0a898, 0, -.1, -10.3); box(170, 1.6, 1, 0x8a867e, 0, 0, -57);
+    // 해 — 노을 때만, 빌딩 위에 걸린다
+    S.sun = new THREE.Group(); { const m = new THREE.Mesh(new THREE.CircleGeometry(8.5, 40), new THREE.MeshBasicMaterial({color: new THREE.Color(2.2, 1.05, .4), fog: false})); m.position.set(-24, 33, -138); S.sun.add(m); S.sun.add(SC.glow(scene, -24, 33, -136, 60, 0xff8a40, .55)); scene.add(S.sun); }
+    // 건너편 — 빌딩 줄, 금빛 고층, 남산과 탑
+    S.city = SC.skyline(scene, {z: -62, rows: 3, low: 5, high: 21});
+    { const P = [[new THREE.IcosahedronGeometry(1, 3), 46, -3, -112, 0, 0, 0, 44, 21, 14, 0x5f8a62], [new THREE.IcosahedronGeometry(1, 3), -70, -3, -118, 0, 0, 0, 52, 15, 14, 0x6a8f72], [new THREE.CylinderGeometry(.55, 1, 9, 10), 42, 21.5, -110, 0, 0, 0, 1, 1, 1, 0xe8e8ea], [new THREE.CylinderGeometry(1.9, 1.3, 1.6, 16), 42, 26, -110, 0, 0, 0, 1, 1, 1, 0xf2f2f4], [new THREE.CylinderGeometry(1.3, 1.8, 1, 16), 42, 27.3, -110, 0, 0, 0, 1, 1, 1, 0xd8dade], [new THREE.CylinderGeometry(.12, .4, 9, 8), 42, 32, -110, 0, 0, 0, 1, 1, 1, 0xd8603a], [new THREE.CylinderGeometry(1.9, 2.9, 25, 4), 36, 11.5, -58, 0, .785, 0, 1, 1, 1, 0xf0cf8a]], GL = []; for (let i = 0; i < 24; i++) GL.push([new THREE.BoxGeometry(4.14 - i * .058, .42, 4.14 - i * .058), 36, .6 + i, -58]); lit(scene.add(new THREE.Mesh(SC.merge(GL), new THREE.MeshBasicMaterial({color: new THREE.Color(1.25, .82, .34)}))) && scene.children[scene.children.length - 1]); const m = new THREE.Mesh(SC.merge(P), new THREE.MeshLambertMaterial({vertexColors: true})); scene.add(m); S.tower = SC.glow(scene, 42, 26.5, -107, 6, 0x5ac8ff, .6); lit(S.tower); }
+    for (let i = 0; i < 24; i++) { const p = SC.pool(scene, -66 + i * 5.8 + R() * 3, -44 - R() * 4, 1.8 + R() * 1.5, 24, [0xffb860, 0xffd89a, 0xff8a60, 0x9ac8ff][i % 4], .32); p.position.y = -.5; lit(p); }   // 물에 비친 불빛
+    // 다리 — 아치와 줄 조명, 색은 날마다
+    const bc = pick(BRIDGE, seed, 3)[0]; { const P = [[new THREE.BoxGeometry(200, .7, 3), 0, 4.2, -36, 0, 0, 0, 1, 1, 1, 0xc8ccd2], [new THREE.BoxGeometry(200, .16, .16), 0, 5.1, -34.6, 0, 0, 0, 1, 1, 1, 0xe8eaee]], LN = []; for (let i = -5; i <= 5; i++) { const x = i * 18; P.push([new THREE.CylinderGeometry(.9, 1.3, 5.2, 12), x + 9, 1.4, -36, 0, 0, 0, 1, 1, 1, 0xaab0b8]); for (const z of [-34.7, -37.3]) P.push([new THREE.TorusGeometry(8.6, .26, 7, 26, Math.PI), x, 4.4, z, 0, 0, 0, 1, .52, 1, 0xd8604a]); for (let j = -3; j <= 3; j++) { const h = Math.sqrt(1 - (j * 2.3 / 8.6) ** 2) * 8.6 * .52; P.push([new THREE.CylinderGeometry(.05, .05, h, 5), x + j * 2.3, 4.4 + h / 2, -34.7, 0, 0, 0, 1, 1, 1, 0xd8604a]); }
+        for (let j = 0; j < 8; j++) { const a = j / 8 * Math.PI, b = (j + 1) / 8 * Math.PI; LN.push([x + Math.cos(a) * 8.6, 4.55 + Math.sin(a) * 4.6, -34.35, x + Math.cos(b) * 8.6, 4.55 + Math.sin(b) * 4.6, -34.35, 0]); } }
+      const m = new THREE.Mesh(SC.merge(P), new THREE.MeshLambertMaterial({vertexColors: true})); m.castShadow = false; scene.add(m); const b1 = SC.bulbs(scene, LN, {gap: .8, size: .13, colors: [bc]}), b2 = SC.bulbs(scene, [[-90, 4, -34.3, 90, 4, -34.3, 0]], {gap: 2.2, size: .13, colors: [0xffffff, 0xffe0a0]}); lit(b1); lit(b2); fx.push((dt, t) => { if (!A.calm || t < .5) b1.tick(t); }); }
+    // 오리배 셋
+    { const P = [[new THREE.SphereGeometry(1, 18, 10), 0, .35, 0, 0, 0, 0, 1.25, .55, .8, 0xffffff], [new THREE.BoxGeometry(1.1, .1, 1), -.1, 1.55, 0, 0, 0, 0, 1, 1, 1, 0xffd040], [new THREE.CylinderGeometry(.16, .24, 1.3, 10), 1.05, 1.1, 0, 0, 0, -.15, 1, 1, 1, 0xffffff], [new THREE.SphereGeometry(.3, 12, 9), 1.17, 1.85, 0, 0, 0, 0, 1, 1, 1, 0xffffff], [new THREE.ConeGeometry(.13, .4, 8), 1.56, 1.8, 0, 0, 0, -1.57, 1, 1, 1, 0xf08a30]]; for (const x of [-.55, .35]) for (const z of [-.42, .42]) P.push([new THREE.CylinderGeometry(.03, .03, .9, 5), x, 1.1, z, 0, 0, 0, 1, 1, 1, 0x8a8a90]); for (const z of [-.24, .24]) P.push([new THREE.SphereGeometry(.05, 6, 5), 1.36, 1.92, z * .8, 0, 0, 0, 1, 1, 1, 0x20202a]);
+      const g = SC.merge(P), mt = new THREE.MeshLambertMaterial({vertexColors: true}); [[-9, -13.2, 1], [3, -19.5, -1], [12, -14.5, 1]].forEach(([x, z, k], i) => { const m = new THREE.Mesh(g, mt); m.castShadow = true; m.position.set(x, -.5, z); m.rotation.y = k > 0 ? .15 : Math.PI - .2; scene.add(m); fx.push((dt, t) => { if (A.calm && t > .5) return; m.position.x = x + Math.sin(t * .06 + i * 2) * 5; m.position.y = -.5 + Math.sin(t * 1.4 + i) * .05; m.rotation.z = Math.sin(t * 1.1 + i) * .04; }); }); }
+    // 둔치 나무와 꽃
+    { const r = SC.rng(15), T = [], F = []; for (let i = 0; i < 34; i++) { const k = i % 2 ? 1 : -1; T.push([k * (17.5 + r() * 34), -8.5 + r() * 15, .85 + r() * .6, r() * 6]); } SC.roundTrees(scene, T, [0x5f9a4c, 0x7ab558, 0xf0b0c4, 0x4a8a50, 0xf4c4d2]); for (let i = 0; i < 260; i++) { const x = (r() < .5 ? -1 : 1) * (13 + r() * 9), z = -7 + r() * 15; if (x > 9 && z < 0) continue; F.push([new THREE.IcosahedronGeometry(.07 + r() * .06, 0), x, .14 + (Math.abs(x) > 16 ? .5 : 0), z, 0, 0, 0, 1, 1, 1, [0xffffff, 0xffd84a, 0xf0a0c0][i % 3]]); } scene.add(new THREE.Mesh(SC.merge(F), new THREE.MeshLambertMaterial({vertexColors: true}))); }
     // 유람선 — 날마다 이름이 다르다
-    const ship = new THREE.Group(); scene.add(ship); ship.position.set(-14 + seed % 24, 0.1, -15.5);
+    const ship = new THREE.Group(); scene.add(ship); ship.position.set(-14 + seed % 24, -.5, -26); ship.scale.setScalar(1.5);
     box(7.5, 0.9, 2.1, 0xf4f4f0, 0, 0.55, 0, ship); box(7.5, 0.12, 2.14, 0x2f6fb0, 0, 0.2, 0, ship);
     box(5.6, 0.9, 1.7, 0xe8ecef, -0.4, 1.45, 0, ship); box(3, 0.7, 1.4, 0xdfe5e8, -0.8, 2.2, 0, ship);
-    box(5.2, 0.3, 0.02, 0x4a6a8a, -0.4, 1.5, 0.86, ship); lit(box(5.2, 0.3, 0.03, 0xfff0b0, -0.4, 1.5, 0.87, ship));
+    box(5.2, 0.3, 0.02, 0x4a6a8a, -0.4, 1.5, 0.86, ship); lit(box(5.2, 0.3, 0.03, new THREE.MeshBasicMaterial({color: new THREE.Color(1.8, 1.3, .6)}), -0.4, 1.5, 0.87, ship)); box(.7, 1, .7, 0xd8604a, -2.2, 2.9, 0, ship); lit(box(2.6, .3, .03, new THREE.MeshBasicMaterial({color: new THREE.Color(1.8, 1.3, .6)}), -.8, 2.25, .72, ship));
     const sg = sign([shipOf(d)], 3.4, 0.6, '#2f6fb0', '#FFFFFF', 0, 0.6, 1.08, 0, [56]); ship.add(sg); sg.position.set(0, 0.6, 1.08);
     fx.push(dt => { ship.position.x += 0.8 * dt; if (ship.position.x > 36) ship.position.x = -36; });
     // 산책길 + 난간 + 가로등
     box(30, 0.03, 1.6, 0xa89a88, 0, 0.02, -8.6).castShadow = false; box(30, 0.06, 0.06, 0x888888, 0, 0.7, -9.85);
     for (let x = -14; x <= 14; x += 3) box(0.1, 0.7, 0.1, 0x777777, x, 0.35, -9.85);
-    for (const x of [-12, -4, 4, 12]) { cyl(0.05, 0.05, 3.6, 0x555555, x, 1.8, -7.3, undefined, 6); lit(glowBall(0.22, 0xffe0a0, x, 3.7, -7.3, 0)); }
+    SC.lamps(scene, [[-12, -7.3], [-4, -7.3], [4, -7.3]], {snowy: false, light: false});
     // 돗자리 — 가운데, 위에 먹을 것
     box(6, 0.05, 3.8, 0xd65a5a, 0, 0.03, 3.5).castShadow = false;
     for (let i = 0; i < 6; i++) box(0.4, 0.06, 3.8, 0xf4ecdc, -2.5 + i, 0.04, 3.5).castShadow = false;
@@ -150,6 +143,7 @@ start({
     box(4, 3.6, 6, 0xeceff1, 12.5, 1.8, -4); box(4.3, 0.4, 6.3, 0x2f6fb0, 12.5, 3.7, -4); solid(12.5, -4, 4, 6);
     sign(['편의점', '24시'], 5.4, 1.1, '#2f9a5a', '#FFFFFF', 10.47, 3.1, -4, -Math.PI / 2, [60, 30]);
     box(0.05, 2.2, 1.2, 0xdff4ff, 10.47, 1.1, -6.2); box(0.05, 1.2, 1.4, 0xfff2c0, 10.47, 1.8, -1.8);
+    { const P = []; for (let i = 0; i < 12; i++) P.push([new THREE.BoxGeometry(1.1, .08, .5), 9.95, 2.62, -6.75 + i * .5, 0, 0, .3, 1, 1, 1, i % 2 ? 0xf6f2e6 : 0x2f9a5a]); const m = new THREE.Mesh(SC.merge(P), new THREE.MeshLambertMaterial({vertexColors: true})); m.castShadow = true; scene.add(m); lit(SC.pool(scene, 8.8, -4, 5, 8, 0xfff0c0, .6)); }
     glowBall(0.15, 0xfff4d0, 9.8, 3.4, -4, 8, 10);
     [[-3.2, 0xf4f4f0], [-4.7, 0xc9472f]].forEach(([z, col]) => { box(0.9, 2, 1.2, col, 10, 1, z); solid(10, z, 0.9, 1.2);
       box(0.05, 0.9, 0.8, 0x222222, 9.52, 1.3, z); glowBall(0.06, 0x66ff88, 9.5, 1.8, z + 0.3, 0);
@@ -196,9 +190,8 @@ start({
   lamps: [[-8, 2], [8, 3], [0, -6]],
   onTime(p) {
     if (!S.river) return;
-    S.river.material.color.setHex({day: 0x5b9ccc, evening: 0xb86a55, night: 0x14213f}[p]);
-    S.spark.forEach(m => m.material.color.setHex({day: 0xffffff, evening: 0xffd0a0, night: 0x9ab4e8}[p]));
-    S.sun.visible = p === 'evening';
+    const [a, b, f, g] = {day: [0x2f7ea8, 0x86c4dc, 0xcfe2ec, .5], evening: [0x7a3a56, 0xe08a60, 0xe89a78, 1.6], night: [0x0e2140, 0x2f5a88, 0x3c3f74, 1]}[p], u = S.river.u;
+    u.c1.value.setHex(a); u.c2.value.setHex(b); u.fc.value.setHex(f); u.gl.value = g; S.sun.visible = p === 'evening'; S.city.set({day: 0, evening: .7, night: 1.15}[p]);
   },
   acts: [
     {id: 'chicken', icon: '🍗', label: '치킨', spot: [1.4, 4.2], face: Math.PI, run(c, done) {

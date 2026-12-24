@@ -67,7 +67,7 @@
 </script>
 <script type="importmap">{"imports":{"three":"../vendor/three-0.160.0.module.min.js"}}</script>
 <script type="module">
-import {start} from '../mini.js';
+import {start, S, A} from '../mini.js';
 
 // 별자리 — 점(0~100 좌표)과 잇는 순서. 날짜마다 하나
 const SKY = [
@@ -85,7 +85,8 @@ start({
   nick: [['잠 못 드는', '별 세는', '라면 끓이는', '조용한', '소원 많은', '옥상의'], ['텐트', '랜턴', '침낭', '망원경', '버너', '별똥별']],
   intro: '<p>도시 옥상의 작은 텐트.<br>별 잇고, 라면 끓이고, 소원 하나 날려요.</p>',
   floor: {w: 22, d: 18, c1: '#6a7a6a', c2: '#748474'},
-  bg: {night: 0x070b1c}, startPos: [0, 5], cam: {h: 9, back: 11},
+  bg: {night: 0x070b1c}, startPos: [0, 5], cam: {h: 5.2, back: 10.5, look: 3.3},
+  sky: {night: {sky: 'starry', fog: 0x2c2c58, hemi: [0x8a90e0, 0x3a3550, 1.05], sun: [0xa8b4ff, .7]}},
   build(c) {
     const {box, cyl, ball, solid, fx, THREE, scene, glowBall} = c;
     // 난간·물탱크·옥상 문
@@ -93,25 +94,31 @@ start({
     for (let i = -10; i <= 10; i += 2) { box(0.06, 1.1, 0.06, 0xb8bcc2, i, 0.55, -9); }
     cyl(1.4, 1.4, 2.6, 0x4a7ab0, 8, 1.3, -6); solid(8, -6, 2.8, 2.8);
     box(2.4, 3, 2, 0xd9d2c4, -8.6, 1.5, 6.5); box(1, 2, 0.06, 0x6b4424, -8.6, 1.1, 5.48); solid(-8.6, 6.5, 2.4, 2);
-    // 텐트(사각뿔)·매트·랜턴·버너
-    const tent = new THREE.Mesh(new THREE.ConeGeometry(2.2, 2.6, 4), new THREE.MeshLambertMaterial({color: 0xe0b040, emissive: 0x403010})); tent.position.set(-3.5, 1.3, -4.5); tent.rotation.y = Math.PI / 4; tent.castShadow = true; scene.add(tent); solid(-3.5, -4.5, 3, 3);
-    const door = new THREE.Mesh(new THREE.PlaneGeometry(1, 1.4), new THREE.MeshBasicMaterial({color: 0xffd27a})); door.position.set(-3.5, 0.7, -3.0); scene.add(door);
-    box(3, 0.05, 2, 0x3a6ab0, 1.5, 0.03, -2.5);
-    c.lantern = glowBall(0.22, 0xffd27a, 0.2, 0.4, -3.3, 10, 8);
+    // 나무 평상 바닥과 옥상 아래 건물
+    { const P = []; for (let i = 0; i < 13; i++) P.push([new THREE.BoxGeometry(11, .1, .5), -1, .05, -7 + i * .55, 0, 0, 0, 1, 1, 1, i % 3 ? 0x9a6c46 : 0x87593a]); const m = new THREE.Mesh(S.merge(P), new THREE.MeshLambertMaterial({vertexColors: true})); m.receiveShadow = true; scene.add(m); }
+    box(22.4, 24, 18.4, 0x4a4658, 0, -12.06, 0); for (const [w, d, x, z] of [[22.4, .3, 0, -9], [.3, 18.4, -11, 0], [.3, 18.4, 11, 0]]) box(w, .5, d, 0xb0a8a4, x, .25, z);
+    // 종 모양 텐트 — 안에 불이 켜져 천이 은은하게 빛난다
+    const cloth = [0xf0b95a, 0xf7e2b4].map(k => new THREE.MeshLambertMaterial({color: k, emissive: k, emissiveIntensity: .42, side: THREE.DoubleSide}));
+    for (const k of [0, 1]) { const P = [], prof = [[1.95, 0], [1.9, .75], [1.05, 1.75], [.06, 2.9]].map(q => new THREE.Vector2(...q)); for (let i = k; i < 12; i += 2) P.push([new THREE.LatheGeometry(prof, 2, i / 12 * Math.PI * 2, Math.PI / 6), -3.5, .1, -4.5]); const m = new THREE.Mesh(S.merge(P), cloth[k]); m.castShadow = true; scene.add(m); } solid(-3.5, -4.5, 3.6, 3.6);
+    { const sh = new THREE.Shape([[-.62, 0], [.62, 0], [.34, 1.45], [0, 1.75], [-.34, 1.45]].map(q => new THREE.Vector2(...q))), d = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshBasicMaterial({color: new THREE.Color(1.7, 1.15, .55)})); d.position.set(-3.5, .12, -2.5); d.rotation.x = -.12; scene.add(d); }
+    S.pool(scene, -3.5, -1.6, 5, 4, 0xffb050, .7).position.y = .12; S.pool(scene, .6, -2.8, 6, 5, 0xffb050, .5).position.y = .13;
+    // 돗자리·방석·망원경·화분
+    box(3, .05, 2, 0x3a6ab0, 1.5, .13, -2.5); for (let i = 0; i < 5; i++) box(3, .012, .12, 0xf0ead8, 1.5, .163, -3.3 + i * .4); box(.7, .16, .5, 0xd8604a, .6, .23, -2.9); box(.7, .16, .5, 0xe8b84a, 1.6, .23, -2.95);
+    { const g = new THREE.Group(); g.position.set(5.4, 0, -4.2); scene.add(g); for (const a of [0, 2.1, 4.2]) { const l = cyl(.03, .04, 1.5, 0x5a4030, Math.cos(a) * .3, .7, Math.sin(a) * .3, g); l.rotation.set(Math.sin(a) * -.4, 0, Math.cos(a) * .4); } const tb = cyl(.13, .17, 1.5, 0xe8e2d4, 0, 1.6, 0, g); tb.rotation.x = -.9; const rg = cyl(.19, .19, .16, 0xc09040, 0, 2.02, -.52, g); rg.rotation.x = -.9; solid(5.4, -4.2, .8, .8); }
+    for (const [x, z, k] of [[-10, -7.8, 0x4f8a4a], [-9, -8, 0x6aa352], [-10, -6.6, 0x3f7a4e], [4.6, -8, 0x5a9a50], [3.4, -8.1, 0xe08a9a]]) { box(.8, .5, .6, 0xa0583a, x, .25, z); for (let i = 0; i < 3; i++) ball(.26, k, x - .22 + i * .22, .68 + (i % 2) * .14, z); }
+    c.lantern = glowBall(0.2, 0xffd27a, 0.1, 0.42, -3.7, 14, 9);
     cyl(0.35, 0.4, 0.3, 0x555555, 2.8, 0.15, -3.2); c.pot = cyl(0.3, 0.28, 0.3, 0xc9a060, 2.8, 0.45, -3.2);
-    // 별 하늘
-    const N = 900, g = new THREE.BufferGeometry(), p = new Float32Array(N * 3);
-    for (let i = 0; i < N; i++) { const a = Math.random() * Math.PI * 2, e = Math.random() * 1.1 + 0.03, R = 90; p[i * 3] = Math.cos(a) * Math.cos(e) * R; p[i * 3 + 1] = Math.sin(e) * R; p[i * 3 + 2] = Math.sin(a) * Math.cos(e) * R - 20; }
-    g.setAttribute('position', new THREE.BufferAttribute(p, 3)); const stars = new THREE.Points(g, new THREE.PointsMaterial({color: 0xffffff, size: 2, sizeAttenuation: false, transparent: true})); scene.add(stars);
-    fx.push((dt, t) => { stars.material.opacity = 0.75 + Math.sin(t * 2) * 0.2; });
-    // 아래 도시 불빛(옥상 바깥, 낮게)
-    const cg = new THREE.BufferGeometry(), cp = new Float32Array(1500 * 3);
-    for (let i = 0; i < 1500; i++) { const a = Math.random() * Math.PI * 2, r = 16 + Math.random() * 70; cp[i * 3] = Math.cos(a) * r; cp[i * 3 + 1] = -8 - Math.random() * 3; cp[i * 3 + 2] = Math.sin(a) * r; }
-    cg.setAttribute('position', new THREE.BufferAttribute(cp, 3)); scene.add(new THREE.Points(cg, new THREE.PointsMaterial({color: 0xffc070, size: 2, sizeAttenuation: false})));
+    // 둘레 — 창마다 불 켜진 도시, 더 멀리 산. 별은 하늘 돔이 그린다
+    S.city(scene, {r0: 32, r1: 110, n: 150, base: -24, low: 13, high: 37}); S.mountains(scene, {r: 130, h: 15, low: 0x2a2a58, high: 0x5a5a96, seed: 8});
+    { const g = new THREE.Mesh(new THREE.CircleGeometry(150, 40), new THREE.MeshBasicMaterial({color: 0x1c1f3c})); g.rotation.x = -Math.PI / 2; g.position.y = -24; scene.add(g); }
+    // 기둥 셋 사이 꼬마전구, 바람에 떠다니는 불티
+    for (const [x, z] of [[-9.6, -8.4], [9.8, -8.4], [-9.6, 1.6], [9.8, 1.6]]) cyl(.05, .07, 4.4, 0x6a5040, x, 2.2, z);
+    const bl = S.bulbs(scene, [[-9.6, 4.3, -8.4, 9.8, 4.3, -8.4, .9], [-9.6, 4.3, -8.4, -9.6, 4.3, 1.6, .7], [9.8, 4.3, -8.4, 9.8, 4.3, 1.6, .7]], {gap: .7, colors: [0xffc860, 0xffb03a, 0xfff0c0]}), mo = S.motes(scene, 40, {area: 9, top: 5, size: .2});
+    fx.push((dt, t) => { if (A.calm && t > .5) return; bl.tick(t); mo.tick(t); });
     // 이따금 별똥별
-    const met = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.25, 8, 6), new THREE.MeshBasicMaterial({color: 0xffffff, transparent: true})); met.visible = false; scene.add(met);
+    const met = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.25, 8, 6), new THREE.MeshBasicMaterial({color: 0xffffff, transparent: true, fog: false})); met.visible = false; scene.add(met);
     let mt = 4; c.meteor = () => { mt = 0; };
-    fx.push(dt => { mt += dt; if (mt > 14) mt = 0; met.visible = mt < 1.2; if (met.visible) { met.position.set(-30 + mt * 50, 40 - mt * 18, -50); met.rotation.z = 1.2; met.material.opacity = 1 - mt / 1.2; } });
+    fx.push(dt => { mt += dt; if (mt > 14) mt = 0; met.visible = mt < 1.2; if (met.visible) { met.position.set(-30 + mt * 50, 27 - mt * 13, -60); met.rotation.z = 1.2; met.material.opacity = 1 - mt / 1.2; } });
     // 고양이 친구 대신 옆집 옥상 이웃 하나
     c.npc({coat: 0x6b5a4a, hairStyle: 'long', hair: 0x2a2018}, [[6, 2]], {face: -Math.PI / 2, idle: ['wave', 'stretch']});
   },

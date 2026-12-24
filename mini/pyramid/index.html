@@ -67,7 +67,7 @@
 </script>
 <script type="importmap">{"imports":{"three":"../vendor/three-0.160.0.module.min.js"}}</script>
 <script type="module">
-import {start, playNow} from '../mini.js';
+import {start, playNow, S as SC, A} from '../mini.js';
 
 // 석관 옆 돌판에 새긴 한 줄 사실 — 날짜마다 하나씩 차례로
 const FACT = [
@@ -116,8 +116,9 @@ start({
   key: 'pyramid', title: '피라미드 안쪽', enter: '횃불 들고 들어가기', time: 'night', nickIcon: '🧭',
   nick: [['조용히 걷는', '횃불 든', '먼지 털던', '호기심 많은', '모래 묻은', '발소리 낮춘'], ['탐험가', '횃불', '돌덩이', '벽화', '통로', '측량자']],
   intro: '<p>모래빛 돌벽 사이로 횃불이 흔들리는 피라미드 안쪽.<br>벽의 기호를 읽고, 석관 앞에 잠깐 서 있다 가요.</p><p style="font-size:12px;color:#4A5A54">그림 기호는 놀이용으로 단순하게 그렸어요</p>',
-  floor: {w: 26, d: 24, pattern: 'tile', c1: '#5e4e36', c2: '#675640', around: 0x0a0806},
-  bg: {night: 0x050406}, startPos: [0, 9], cam: {h: 10, back: 12},
+  floor: {w: 26, d: 24, pattern: 'tile', c1: '#8a7048', c2: '#7c6440', around: '#6a5434'},
+  bg: {night: 0x050406}, startPos: [0, 9], cam: {h: 5, back: 10.5, look: 3.4}, glow: .6,
+  sky: {night: {sky: 'night', top: 0x050406, mid: 0x050406, hor: 0x050406, fog: 0x140c06, aurora: 0, moon: 0, hemi: [0x8a7058, 0x4a3018, .5], sun: [0xffc890, .1]}},
   playerLook: {coat: 0x7a6a3a, pants: 0x4a3f2a, hat: {type: 'cap', c: 0xa88a4a}, scarf: 0xe8dcc0},
   build(c) {
     const {box, cyl, ball, glowBall, sign, solid, fx, THREE, scene, npc} = c;
@@ -129,26 +130,50 @@ start({
     const base = new THREE.CanvasTexture(bc); base.colorSpace = THREE.SRGBColorSpace; base.wrapS = base.wrapT = THREE.RepeatWrapping;
     function wall(w, h, d, x, z) { const t = base.clone(); t.needsUpdate = true; t.repeat.set(Math.max(w, d) / 3, h / 1.4);
       const m = box(w, h, d, new THREE.MeshLambertMaterial({map: t, color: 0xd8c090}), x, h / 2, z); solid(x, z, w, d); return m; }
-    wall(26, 4.5, 0.5, 0, -11.75); wall(0.5, 2.4, 24, -12.75, 0); wall(0.5, 2.4, 24, 12.75, 0);
+    wall(26, 10, 0.5, 0, -11.75); wall(0.5, 10, 36, -12.75, 6); wall(0.5, 10, 36, 12.75, 6);
+    // 위로 갈수록 좁아지는 계단식 천장 — 대회랑처럼
+    { const t = base.clone(); t.needsUpdate = true; t.repeat.set(9, .7); const mt = new THREE.MeshLambertMaterial({map: t, color: 0xc4a878}); [6.2, 7.4, 8.6, 9.8].forEach((y, i) => { const w = .8 + i * .9; for (const e of [-1, 1]) box(w, 1.2, 36, mt, e * (12.5 - w / 2), y, 6); box(25, 1.2, w * .6, mt, 0, y, -11.5 + w * .3); }); const ct = base.clone(); ct.needsUpdate = true; ct.repeat.set(6, 9); box(26, .5, 36, new THREE.MeshLambertMaterial({map: ct, color: 0x8a7250}), 0, 10.4, 6); }
     wall(10.5, 1.2, 0.5, -7.75, 11.75); wall(10.5, 1.2, 0.5, 7.75, 11.75);          // 입구 쪽 낮은 벽(가운데가 트임)
     wall(11.5, 1.9, 2.4, -7.25, 3.2); wall(11.5, 1.9, 2.4, 7.25, 3.2);               // 좁은 통로를 만드는 두꺼운 벽
     // 기둥 — 앞쪽 한 쌍은 온전, 안쪽 한 쌍은 부러진 그루터기
-    for (const s of [-1, 1]) { cyl(0.55, 0.65, 3, 0xc8ac78, s * 5.5, 1.5, -0.5, undefined, 12); box(1.5, 0.3, 1.5, 0xb89c68, s * 5.5, 3.15, -0.5); solid(s * 5.5, -0.5, 1.3, 1.3);
-      cyl(0.55, 0.65, 1.6, 0xc8ac78, s * 5.5, 0.8, -6.5, undefined, 12); solid(s * 5.5, -6.5, 1.3, 1.3);
-      cyl(0.5, 0.5, 0.6, 0xb89c68, s * 7.6, 0.3, -5.2, undefined, 12); }
+    const PAL = ['#a8412a', '#1f5f7a', '#2f6a48', '#c08a2a', '#3a2a18'];
+    const colT = SC.canvasTex(512, 1024, g => { const r = SC.rng(9); g.fillStyle = '#dcbf88'; g.fillRect(0, 0, 512, 1024); for (let i = 0; i < 1500; i++) { g.fillStyle = r() < .5 ? 'rgba(90,60,30,.14)' : 'rgba(255,240,200,.16)'; g.fillRect(r() * 512, r() * 1024, 2 + r() * 5, 2); }
+      for (const y of [30, 330, 630, 930]) PAL.slice(0, 4).forEach((k, i) => { g.fillStyle = k; g.fillRect(0, y + i * 15, 512, 11); }); for (let q = 0; q < 3; q++) for (let k = 0; k < 4; k++) { const x = 64 + k * 128, y = 190 + q * 300; g.strokeStyle = 'rgba(70,40,20,.5)'; g.lineWidth = 3; g.strokeRect(x - 50, y - 70, 100, 170); g.strokeStyle = g.fillStyle = PAL[(k + q) % 5]; g.lineWidth = 7; g.lineCap = g.lineJoin = 'round'; DRAW[SYM[(k + q * 2) % 6][0]](g, x, y - 20, 28); DRAW[SYM[(k * 2 + q + 3) % 6][0]](g, x, y + 56, 24); } });
+    const colM = new THREE.MeshLambertMaterial({map: colT});
+    const cols = [];   // 카메라와 나 사이에 들면 잠깐 숨긴다
+    for (const s of [-1, 1]) { const C0 = scene.children.length; cyl(0.72, 0.85, 7.6, colM, s * 5.5, 4, -0.5, undefined, 24); cyl(1.05, 1.15, 0.4, 0xc8ac78, s * 5.5, .2, -.5, undefined, 24); solid(s * 5.5, -0.5, 1.7, 1.7);
+      { const P = []; for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; P.push([new THREE.ConeGeometry(.34, 1.5, 6), s * 5.5 + Math.cos(a) * .82, 8.1, -.5 + Math.sin(a) * .82, Math.PI - Math.sin(a) * .35, 0, Math.cos(a) * .35, 1, 1, 1, i % 2 ? 0x2f6a58 : 0xc8963a]); } P.push([new THREE.CylinderGeometry(1.35, .75, 1.3, 24), s * 5.5, 8.15, -.5, 0, 0, 0, 1, 1, 1, 0xd0b078], [new THREE.BoxGeometry(2.2, .5, 2.2), s * 5.5, 9, -.5, 0, 0, 0, 1, 1, 1, 0xb89c68]); scene.add(new THREE.Mesh(SC.merge(P), new THREE.MeshLambertMaterial({vertexColors: true}))); }
+      cols.push([s * 5.5, scene.children.slice(C0)]); cyl(0.62, 0.72, 1.7, colM, s * 5.5, 0.85, -6.5, undefined, 20); { const P = [], I = new THREE.IcosahedronGeometry(1, 0), r = SC.rng(12 + s); for (let i = 0; i < 9; i++) P.push([I, s * 5.5 + (r() - .5) * 1.1, 1.72, -6.5 + (r() - .5) * 1.1, r() * 3, r() * 3, 0, .22, .16 + r() * .2, .22, 0xc8ac78]); for (let i = 0; i < 16; i++) { const q = .1 + r() * .26; P.push([I, s * (6.9 + r() * 2.2), q * .5, -5.6 + (r() - .5) * 2.6, r() * 3, r() * 3, 0, q, q * .8, q, i % 2 ? 0xb89c68 : 0x9c8252]); } const m = new THREE.Mesh(SC.merge(P), new THREE.MeshLambertMaterial({vertexColors: true, flatShading: true})); scene.add(m); } solid(s * 5.5, -6.5, 1.5, 1.5);
+      const drum = cyl(0.62, 0.62, 1.1, colM, s * 7.6, 0.6, -5.2, undefined, 20); drum.rotation.set(Math.PI / 2, 0, .5); }
+    // 앉아 있는 돌 왕 둘 — 줄무늬 머리 두건, 무릎에 얹은 손
+    { const P = [], B = new THREE.SphereGeometry(1, 16, 12), S1 = 0xcdb080, S2 = 0xb4965e, GD = 0xe0a838, BL = 0x25597a, Bx = (x, w, h, d, k, y, z, rx = 0) => P.push([new THREE.BoxGeometry(w, h, d), x, y, z, rx, 0, 0, 1, 1, 1, k]);
+      for (const e of [-1, 1]) { const X = e * 4.7, Z = -10.2; Bx(X, 2.1, .5, 2.4, S2, .25, Z + .3); Bx(X, 1.9, 1.5, 1.3, S2, 1.2, Z - .3); Bx(X, 1.9, 2.6, .35, S2, 2.6, Z - .85); for (const q of [-.4, .4]) { Bx(X + q, .55, 1.45, .55, S1, 1.2, Z + .95); Bx(X + q, .58, .5, 1.6, S1, 2.05, Z + .45); Bx(X + q, .5, .22, .85, S1, .6, Z + 1.15); Bx(X + q * 1.05, .3, .18, .7, S1, 2.4, Z + .7); P.push([new THREE.CylinderGeometry(.19, .17, 1.2, 10), X + q * 1.95, 3.05, Z + .05, -.2, 0, 0, 1, 1, 1, S1]); }
+        P.push([new THREE.CylinderGeometry(.82, .62, 1.6, 14), X, 3.0, Z - .2, 0, 0, 0, 1, 1, .7, S1], [new THREE.BoxGeometry(1.7, 1.2, 1.5), X, 1.7, Z + .1, 0, 0, 0, 1, 1, 1, S2], [new THREE.CylinderGeometry(.5, .84, .3, 18), X, 3.8, Z - .18, 0, 0, 0, 1, 1, .66, BL], [new THREE.CylinderGeometry(.42, .66, .16, 18), X, 3.96, Z - .16, 0, 0, 0, 1, 1, .7, GD], [B, X, 4.42, Z - .02, 0, 0, 0, .37, .46, .38, S1]);
+        for (let i = 0; i < 7; i++) P.push([new THREE.BoxGeometry(1.0 + i * .09, .16, .5), X, 4.9 - i * .19, Z - .2 - i * .01, 0, 0, 0, 1, 1, 1, i % 2 ? BL : GD]); P.push([B, X, 4.86, Z - .1, 0, 0, 0, .5, .3, .44, GD], [new THREE.ConeGeometry(.07, .4, 6), X, 5.0, Z + .36, .3, 0, 0, 1, 1, 1, GD], [new THREE.CylinderGeometry(.07, .1, .42, 8), X, 3.88, Z + .3, .1, 0, 0, 1, 1, 1, BL]);
+        for (const q of [-.13, .13]) P.push([B, X + q, 4.47, Z + .33, 0, 0, 0, .075, .035, .04, 0x20180f]); P.push([B, X, 4.38, Z + .36, 0, 0, 0, .05, .09, .06, S1], [B, X, 4.24, Z + .33, 0, 0, 0, .1, .02, .03, 0x8a6a42]); solid(X, Z, 2.1, 2.6); }
+      scene.add(new THREE.Mesh(SC.merge(P), new THREE.MeshLambertMaterial({vertexColors: true, emissive: 0x0c0703}))); }
     // 석관 — 단 위에 돌 관 하나
     box(5, 0.3, 3.4, 0x7a6a4a, 0, 0.15, -7); box(5.6, 0.14, 0.5, 0x6e5e40, 0, 0.07, -5.0); solid(0, -7, 5, 3.4);
-    box(2.4, 0.8, 1.2, 0x9a8a6a, 0, 0.7, -7); box(2.5, 0.3, 1.3, 0xb0a07c, 0, 1.25, -7); box(1.9, 0.06, 0.5, 0xc9a24a, 0, 1.43, -7);
-    for (const s of [-1, 1]) { cyl(0.18, 0.2, 0.2, 0x6e5e40, s * 2.0, 0.4, -5.4, undefined, 10); }
+    box(3.6, 0.9, 1.6, 0xb0925c, 0, 0.75, -7); box(3.8, 0.16, 1.8, 0xd0b078, 0, 1.24, -7);
+    { const P = [], B = new THREE.SphereGeometry(1, 20, 12), G = 0xf0b030, BL = 0x1f5f8a, RD = 0xa83a28, y = 1.42;   // 금빛 사람 모양 관
+      P.push([B, .2, y, -7, 0, 0, 0, 1.35, .42, .56, G], [B, -.75, y + .08, -7, 0, 0, 0, .55, .42, .62, G], [B, -1.15, y + .2, -7, 0, 0, 0, .38, .36, .44, BL], [B, -1.12, y + .36, -7, 0, 0, 0, .26, .26, .26, G], [B, 1.45, y + .12, -7, 0, 0, 0, .2, .36, .36, G]); for (let i = 0; i < 6; i++) P.push([new THREE.TorusGeometry(.53 - i * .035, .035, 6, 22, Math.PI), -.1 + i * .26, y + .02, -7, 0, Math.PI / 2, 0, 1, .8 , 1, i % 2 ? RD : BL]);
+      for (const e of [-1, 1]) P.push([new THREE.CylinderGeometry(.05, .05, .7, 6), -.45, y + .43, -7 + e * .08, Math.PI / 2, 0, e * .6, 1, 1, 1, e > 0 ? BL : RD]);
+      // 단지 넷과 금붙이
+      for (const [x, z, k] of [[-2.1, -6.1, 0xe8d8b0], [-2.1, -7.9, 0xe8d8b0], [2.1, -6.1, 0xe8d8b0], [2.1, -7.9, 0xe8d8b0]]) P.push([new THREE.CylinderGeometry(.22, .15, .55, 14), x, .6, z, 0, 0, 0, 1, 1, 1, k], [B, x, .98, z, 0, 0, 0, .17, .19, .17, BL], [new THREE.CylinderGeometry(.225, .225, .07, 14), x, .72, z, 0, 0, 0, 1, 1, 1, G]);
+      const r = SC.rng(31); for (let i = 0; i < 90; i++) { const e = i % 2 ? 1 : -1, a = r() * 6.283, q = Math.sqrt(r()) * .75; P.push([new THREE.CylinderGeometry(.1, .1, .03, 10), e * 3.35 + Math.cos(a) * q, .04 + (1 - q / .75) * .4 * r(), -8.3 + Math.sin(a) * q, r() * .8, r(), r() * .8, 1, 1, 1, i % 3 ? G : 0xffd060]); } for (const e of [-1, 1]) P.push([new THREE.TorusGeometry(.2, .05, 8, 20), e * 3.2, .5, -8.2, 1.1, 0, e, 1, 1, 1, 0xffd060], [new THREE.CylinderGeometry(.18, .08, .35, 14), e * 3.6, .5, -8.4, .3, 0, e * .5, 1, 1, 1, G]);
+      scene.add(new THREE.Mesh(SC.merge(P), new THREE.MeshPhongMaterial({vertexColors: true, shininess: 60, specular: 0x8a6a30, emissive: 0x1c1002}))); }
+    // 천장 바람길로 내려오는 달빛 한 줄기
+    { const bt = SC.canvasTex(64, 256, g => { const a = g.createLinearGradient(0, 0, 0, 256); a.addColorStop(0, 'rgba(190,210,255,.85)'); a.addColorStop(1, 'rgba(150,180,255,.05)'); g.fillStyle = a; g.fillRect(0, 0, 64, 256); const q = g.createLinearGradient(0, 0, 64, 0); q.addColorStop(0, '#000'); q.addColorStop(.5, 'rgba(0,0,0,0)'); q.addColorStop(1, '#000'); g.fillStyle = q; g.fillRect(0, 0, 64, 256); }); for (const w of [3.2, 1.7]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 9.4), new THREE.MeshBasicMaterial({map: bt, transparent: true, opacity: .2, blending: THREE.AdditiveBlending, depthWrite: false, fog: false})); m.position.set(.5, 5.4, -6.9); m.rotation.z = -.1; scene.add(m); } SC.pool(scene, 0, -6, 6, 5, 0x8aa4ff, .22); const l = new THREE.PointLight(0xffd8a0, 60, 16); l.position.set(0, 4.6, -3.4); scene.add(l); }
     // 돌 안내판 — 오늘의 사실
     const tab = box(1.8, 1.3, 0.3, 0x9a8a6a, 7, 0.75, -9.8); tab.rotation.x = -0.35; box(1.8, 0.2, 0.9, 0x7a6a4a, 7, 0.1, -9.8); solid(7, -9.8, 1.9, 1);
     sign(['오늘의', '돌판'], 1.5, 1.0, '#9a8a6a', '#3a2a18', 7, 0.78, -9.62, 0, [34]).rotation.x = -0.35;
     // 벽의 기호판 — 뒤 벽 셋, 옆 벽 넷. 어두운 곳에서 횃불을 받아야 보인다
     function panel(x, y, z, ry, w, h, seed) { const cv = document.createElement('canvas'); cv.width = 512; cv.height = Math.round(512 * h / w); const g = cv.getContext('2d');
-      g.fillStyle = '#b5985e'; g.fillRect(0, 0, cv.width, cv.height); g.strokeStyle = '#6a5026'; g.lineWidth = 6; g.strokeRect(14, 14, cv.width - 28, cv.height - 28);
+      g.fillStyle = '#e6cc94'; g.fillRect(0, 0, cv.width, cv.height); for (let i = 0; i < 700; i++) { g.fillStyle = i % 2 ? 'rgba(120,80,40,.12)' : 'rgba(255,245,210,.2)'; g.fillRect(Math.random() * 512, Math.random() * cv.height, 2 + Math.random() * 6, 2); }
+      for (let x = 0; x < 512; x += 16) for (const y of [0, cv.height - 18]) { g.fillStyle = PAL[(x / 16) % 4]; g.fillRect(x, y, 14, 18); } g.strokeStyle = '#6a3a1e'; g.lineWidth = 5; g.strokeRect(8, 22, cv.width - 16, cv.height - 44);
       const cols = 3, rows = h > 2 ? 2 : 1;
-      for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) { const i = (seed + r * 3 + q * 2) % SYM.length, dc = symCanvas(i, 120, 120, 40, 7);
-        g.drawImage(dc, 30 + q * (cv.width - 60) / cols + ((cv.width - 60) / cols - 120) / 2, 30 + r * (cv.height - 60) / rows + ((cv.height - 60) / rows - 120) / 2); }
+      for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) { const i = (seed + r * 3 + q * 2) % SYM.length, cw = (cv.width - 60) / cols, ch = (cv.height - 60) / rows, X = 30 + (q + .5) * cw, Y = 30 + (r + .5) * ch;
+        g.strokeStyle = 'rgba(106,58,30,.45)'; g.lineWidth = 3; g.strokeRect(X - cw * .42, Y - ch * .42, cw * .84, ch * .84); g.strokeStyle = g.fillStyle = PAL[(i + r) % 5]; g.lineWidth = 9; g.lineCap = g.lineJoin = 'round'; DRAW[SYM[i][0]](g, X, Y, Math.min(48, ch * .3)); }
       const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
       const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({map: tx})); m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); }
     panel(-9, 2.5, -11.48, 0, 3.6, 2.6, 0); panel(0, 2.8, -11.48, 0, 3.6, 2.6, 2); panel(9, 2.5, -11.48, 0, 3.6, 2.6, 4);
@@ -156,15 +181,15 @@ start({
     // 횃불 — 흔들리는 주황 불빛
     const flames = [];
     function torch(x, y, z, big = 1) { cyl(0.05, 0.07, 0.7 * big, 0x4a3322, x, y, z, undefined, 8); cyl(0.14 * big, 0.08, 0.18, 0x5a4a3a, x, y + 0.4 * big, z, undefined, 8);
-      const m = glowBall(0.17 * big, 0xffa640, x, y + 0.62 * big, z, 0); m.scale.y = 1.5;
-      const l = new THREE.PointLight(0xff9a48, 22 * big, 13); l.position.set(x, y + 0.9 * big, z); scene.add(l); flames.push({m, l, b: 22 * big, ph: Math.random() * 6}); }
-    torch(-4.6, 2.5, -11.2); torch(4.6, 2.5, -11.2); torch(-12.3, 1.5, -3.8); torch(12.3, 1.5, -3.8);
+      const m = glowBall(0.09 * big, 0xffd890, x, y + 0.6 * big, z, 0), fr = SC.fire(scene, x, z, {y: y + .5 * big, h: 1.15 * big, r: .2 * big, n: 46}), gl = SC.glow(scene, x, y + .9 * big, z, 4.2 * big, 0xff8a30, .4);
+      const l = new THREE.PointLight(0xff9a48, 22 * big, 13); l.position.set(x, y + 0.9 * big, z); scene.add(l); flames.push({m, l, fr, gl, b: 34 * big, ph: Math.random() * 6}); }
+    torch(-2.7, 2.6, -11.1); torch(2.7, 2.6, -11.1); torch(-12.2, 2.6, -3.8); torch(12.2, 2.6, -3.8);
     for (const s of [-1, 1]) { cyl(0.28, 0.4, 0.9, 0x6e5e40, s * 3.4, 0.45, 5.6, undefined, 10); torch(s * 3.4, 0.9, 5.6, 1.2); solid(s * 3.4, 5.6, 0.9, 0.9); }
     const moon = new THREE.PointLight(0x9ab0ff, 12, 11); moon.position.set(0, 2, 12.6); scene.add(moon);   // 입구로 스며드는 달빛
     // 입구 쪽 소품 — 항아리·돌덩이·모래 더미
     for (const [x, z, r] of [[-9.5, 7.5, .5], [9.6, 8.2, .6], [-10.8, 5.6, .4], [10.4, 5.6, .45]]) { cyl(r * .6, r, r * 1.8, 0x8a4a2a, x, r * .9, z, undefined, 10); cyl(r * .5, r * .6, .12, 0x6a3a22, x, r * 1.84, z, undefined, 10); solid(x, z, r * 2, r * 2); }
     for (const [x, z, w] of [[-8, 9.5, 1.1], [8.5, 9.8, .9], [-11.5, 10.5, 1]]) { box(w, w * .7, w, 0xb89c68, x, w * .35, z).rotation.y = x; solid(x, z, w, w); }
-    for (const [x, z, r] of [[-11, 8.5, 1.5], [11, 10.2, 1.3], [-6, 10.8, 1]]) { const m = ball(r, 0x8a7448, x, 0.1, z); m.scale.y = 0.3; }
+    for (const [x, z, r] of [[-11.4, 8.5, 1.9], [11.4, 10.2, 1.8], [-6, 11, 1.2], [-12, 1.5, 1.4], [12, -8.5, 1.5]]) { const m = ball(r, 0xc09c60, x, 0, z); m.scale.y = 0.34; }
     // 발굴 짐 — 나무 상자와 줄
     box(1.3, 0.8, 1, 0x6b4a2a, 9.8, 0.4, -1.5); box(1, 0.6, 0.9, 0x7a5a36, 9.9, 1.1, -1.6); solid(9.8, -1.5, 1.4, 1.1);
     box(0.9, 0.7, 0.8, 0x6b4a2a, -10, 0.35, -9.5); solid(-10, -9.5, 1, 0.9);
@@ -172,15 +197,16 @@ start({
     const N = 110, dg = new THREE.BufferGeometry(), dp = new Float32Array(N * 3);
     for (let i = 0; i < N; i++) { dp[i * 3] = (Math.random() - .5) * 22; dp[i * 3 + 1] = .3 + Math.random() * 3.2; dp[i * 3 + 2] = -11 + Math.random() * 14; }
     dg.setAttribute('position', new THREE.BufferAttribute(dp, 3));
-    scene.add(new THREE.Points(dg, new THREE.PointsMaterial({color: 0xffd9a0, size: 2, sizeAttenuation: false, transparent: true, opacity: .45})));
+    scene.add(new THREE.Points(dg, new THREE.PointsMaterial({map: SC.dotTex, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xffd9a0, size: .12, transparent: true, opacity: .45})));
     // 손에 드는 횃불 — 평소엔 숨김
     const ht = new THREE.Group(); ht.position.y = 0.1; ht.rotation.x = -0.9; c.hand.add(ht); ht.visible = false;
     cyl(0.04, 0.05, 0.8, 0x4a3322, 0, 0.3, 0, ht, 8);
     const hf = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), new THREE.MeshBasicMaterial({color: 0xffa640})); hf.position.y = 0.78; hf.scale.y = 1.5; ht.add(hf);
     const hl = new THREE.PointLight(0xffa04a, 0, 15); hl.position.y = 0.9; ht.add(hl);
     fx.push((dt, t) => {
+      { const p = c.player.position, cx = p.x * .85, cz = p.z + 10.5; for (const [x, L] of cols) { const hide = p.z < -.5 && Math.abs(cx + (p.x - cx) * (cz + .5) / 10.5 - x) < 2.2; for (const o of L) o.visible = !hide; } }
       S.dimNow += (S.dim - S.dimNow) * Math.min(1, dt * 3);
-      for (const f of flames) { const k = .85 + .15 * Math.sin(t * 13 + f.ph) + .08 * Math.sin(t * 29 + f.ph * 2); f.l.intensity = f.b * k * S.dimNow; f.m.scale.set(1 + .12 * Math.sin(t * 17 + f.ph), 1.4 + .25 * k, 1); }
+      for (const f of flames) { const k = .85 + .15 * Math.sin(t * 13 + f.ph) + .08 * Math.sin(t * 29 + f.ph * 2); f.l.intensity = f.b * (A.calm ? 1 : k) * S.dimNow; f.gl.material.opacity = .4 * S.dimNow; if (!A.calm || t < .5) f.fr.tick(t + f.ph, .5 + S.dimNow * .5); f.m.scale.set(1 + .12 * Math.sin(t * 17 + f.ph), 1.4 + .25 * k, 1); }
       if (S.tt > 0) { S.tt -= dt; ht.visible = true; S.was = true; hl.intensity = (30 + 6 * Math.sin(t * 15) + 3 * Math.sin(t * 31)) * Math.min(1, S.tt); hf.scale.set(1 + .1 * Math.sin(t * 17), 1.4 + .2 * Math.sin(t * 23), 1); }
       else { ht.visible = false; hl.intensity = 0; if (S.was) { S.was = false; c.toast('횃불이 잦아들었어요. 벽 횃불이 있으니 괜찮아요'); } }
       const p = dg.attributes.position.array; for (let i = 0; i < N; i++) { p[i * 3 + 1] += Math.sin(t * .6 + i) * dt * .06; p[i * 3] += Math.cos(t * .4 + i * 1.7) * dt * .05; }
@@ -192,7 +218,8 @@ start({
   },
   lamps: [],
   onTime(p, c) {   // 어두운 실내 — 하늘빛을 눌러 횃불만 믿게
-    for (const o of c.scene.children) { if (o.isHemisphereLight) o.intensity = 0.3; if (o.isDirectionalLight) o.intensity = 0.1; }
+    for (const o of c.scene.children) { if (o.isHemisphereLight) o.intensity = 0.95; if (o.isDirectionalLight) { o.intensity = 0.12; o.castShadow = false; } }
+    c.dome.u.st.value = c.dome.u.cl.value = 0;
   },
   acts: [
     {id: 'torch', icon: '🔥', label: '횃불 들기', run(c, done) {

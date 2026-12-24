@@ -1,9 +1,11 @@
+// 하늘·빛 번짐은 G.sky({day|evening|night: {sky, fog, hemi, sun}}) 나 G.glow(빛 번짐 세기) 를 준 장소만 — 풍경 도구는 scenery.js(S)
 // 미니게임 공통 틀 — 장소 하나 · 내 인물 · 단추 몇 개 · 오늘 기록. 게임 파일은 start(G) 하나만 부른다.
 import * as THREE from 'three';
 import {makeChibi, animateChibi, doAct} from './chibi.js';
+import * as S from './scenery.js';
 import {startLive, myScarf} from './live.js';
-import {A, mountA11y, pixelRatio, shadows, loadSave, putSave, playNow} from './a11y.js';
-export {THREE, doAct, A, playNow};
+import {A as A11, mountA11y, pixelRatio, shadows, loadSave, putSave, playNow} from './a11y.js';
+export {THREE, S, doAct, A11 as A, playNow};
 
 const CSS = `
 html,body{margin:0;height:100%;overflow:hidden;background:#1a2030;font-family:"Pretendard","Malgun Gothic",sans-serif;color:#22302D}
@@ -62,8 +64,10 @@ export function start(G) {
   const renderer = new THREE.WebGLRenderer({antialias: true});
   renderer.setPixelRatio(pixelRatio()); renderer.setSize(innerWidth, innerHeight); renderer.shadowMap.enabled = shadows();   // ⚙ 가볍게면 그림자 끔·화질 1배
   document.body.appendChild(renderer.domElement);
-  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 300);
-  addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.3, 300);
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap; if (G.sky) { renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15; }
+  const post = S.finish(renderer, {on: !A11.lite && !!(G.sky || G.glow), bloom: G.glow ?? .5, far: G.sky ? .5 : .3}), dome = G.sky ? S.sky(scene) : null;
+  addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); post.size(); });
   const hemi = new THREE.HemisphereLight(0xffffff, 0x8a7a66, 1); scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(-14, 22, 12); sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, {left: -24, right: 24, top: 24, bottom: -24}); scene.add(sun);
@@ -89,7 +93,8 @@ export function start(G) {
     else if (F.pattern === 'plank') { for (let i = 0; i < 4; i++) { g.fillRect(0, i * 32, 128, 2); } }
     else { for (let i = 0; i < 60; i++) g.fillRect(Math.random() * 128, Math.random() * 128, 3, 3); }
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(F.w / 4, F.d / 4); t.colorSpace = THREE.SRGBColorSpace;
-    const f = new THREE.Mesh(new THREE.PlaneGeometry(F.w, F.d), new THREE.MeshLambertMaterial({map: t})); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; scene.add(f);
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(F.w, F.d), new THREE.MeshLambertMaterial({map: t})); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; if (!F.bare) scene.add(f);   // bare = 바닥을 장소가 직접 그린다(terrain)
+
     if (F.around) { const o = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshLambertMaterial({color: F.around})); o.rotation.x = -Math.PI / 2; o.position.y = -0.02; scene.add(o); } }
   const floorHit = new THREE.Mesh(new THREE.PlaneGeometry(F.w, F.d), new THREE.MeshBasicMaterial({visible: false})); floorHit.rotation.x = -Math.PI / 2; scene.add(floorHit);
   const solids = [], fx = [];
@@ -116,6 +121,7 @@ export function start(G) {
     const p = phase(), S = {day: [0x9cc8ee, 1.1, 1.3, 0xffffff], evening: [0x3a2a3a, 0.8, 0.9, 0xffa070], night: [0x0d1226, 0.45, 0.2, 0x8aa0ff]}[p];
     scene.background = new THREE.Color(G.bg?.[p] ?? S[0]); hemi.intensity = S[1]; sun.intensity = S[2]; sun.color.setHex(S[3]);
     scene.fog = new THREE.Fog(scene.background, 40, 110);
+    if (dome) { const k = G.sky[p]; dome.set(k.sky); for (const q of ['top', 'mid', 'hor']) if (k[q] != null) dome.u[q].value.setHex(k[q]); if (k.aurora != null) dome.u.au.value = k.aurora; if (k.moon != null) dome.u.mk.value = k.moon; scene.background = null; scene.fog = new THREE.Fog(k.fog, 34, 130); hemi.color.setHex(k.hemi[0]); hemi.groundColor.setHex(k.hemi[1]); hemi.intensity = k.hemi[2]; sun.color.setHex(k.sun[0]); sun.intensity = k.sun[1]; }
     night.forEach(l => l.visible = p !== 'day');
     $('clock').textContent = '🕘 ' + hm(now());
     G.onTime?.(p, ctx);
@@ -140,7 +146,8 @@ export function start(G) {
 
   /* 걷기 */
   let target = null, onArrive = null, busy = false; const keys = {};
-  const goTo = (x, z, then) => { target = new THREE.Vector3(x, 0, z); onArrive = then || null; };
+  let side = 0, detour = 0;   // 막히면 어느 쪽으로 돌아가는 중인가 · 얼마나 돌았나(초)
+  const goTo = (x, z, then) => { target = new THREE.Vector3(x, 0, z); onArrive = then || null; side = detour = 0; };
   addEventListener('keydown', e => keys[e.key.toLowerCase()] = true); addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
   const ray = new THREE.Raycaster(), mv = new THREE.Vector2();
   renderer.domElement.addEventListener('pointerdown', e => { if (busy) return; mv.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
@@ -158,7 +165,7 @@ export function start(G) {
     else { const s = Math.min(dist, n.speed * dt); n.o.position.x += dx / dist * s; n.o.position.z += dz / dist * s; n.o.rotation.y = Math.atan2(dx, dz); }
     animateChibi(n.o, t, dt, {walk: dist >= 0.15}); } }
 
-  const ctx = {THREE, scene, box, cyl, ball, glowBall, sign, solid, solids, fx, night, player, hand, person, npc, npcs, toast, stamp, dialog, beep, play, count, today, visits, DB, save, now, hm, dkey, goTo, doAct,
+  const ctx = {THREE, scene, dome, box, cyl, ball, glowBall, sign, solid, solids, fx, night, player, hand, person, npc, npcs, toast, stamp, dialog, beep, play, count, today, visits, DB, save, now, hm, dkey, goTo, doAct,
     get busy() { return busy; }, set busy(v) { busy = v; }, phase, $};
   G.build(ctx);
   for (const [x, z] of G.lamps || []) { const l = new THREE.PointLight(0xffc77a, 20, 14); l.position.set(x, 5, z); scene.add(l); night.push(l); }
@@ -195,12 +202,18 @@ export function start(G) {
     else if (target) { const dx = target.x - player.position.x, dz = target.z - player.position.z, dist = Math.hypot(dx, dz);
       if (dist < 0.12) { target = null; const f = onArrive; onArrive = null; f && f(); }
       else { const s = Math.min(dist, 5 * dt), nx = player.position.x + dx / dist * s, nz = player.position.z + dz / dist * s;
-        if (busy || !blocked(nx, nz)) { player.position.x = nx; player.position.z = nz; } else { target = null; onArrive = null; }
-        player.rotation.y = Math.atan2(dx, dz); walking = true; } }
+        let face = Math.atan2(dx, dz);
+        if (busy || !blocked(nx, nz)) { player.position.x = nx; player.position.z = nz; }
+        else {   // 벤치·분수에 막히면 멈추지 않고 옆으로 돌아간다 — 한 번 고른 쪽을 지키고, 6초 넘게 못 벗어나면 그만둔다
+          let ok = false; detour += dt;
+          if (detour < 6) for (const sd of side ? [side, -side] : [1, -1]) { for (const k of [.5, 1, 1.57, 2.1]) { const a = face + sd * k, x = player.position.x + Math.sin(a) * s, z = player.position.z + Math.cos(a) * s;
+            if (!blocked(x, z)) { player.position.x = x; player.position.z = z; face = a; side = sd; ok = true; break; } } if (ok) break; }
+          if (!ok) { target = null; onArrive = null; } }
+        player.rotation.y = face; walking = true; } }
     animateChibi(player, tt, dt, {walk: walking}); tickNpcs(dt, tt); live.tick(dt, tt); for (const f of fx) f(dt, tt);
     const far = camera.aspect < 0.8 ? 1.4 : 1;
     cam.set(player.position.x * 0.8, C.h * far, player.position.z + C.back * far); camera.position.lerp(cam, Math.min(1, dt * 3));
-    camera.lookAt(player.position.x * 0.85, 1, player.position.z - 2); renderer.render(scene, camera);
+    camera.lookAt(player.position.x * 0.85, C.look ?? 1, player.position.z - 2); dome?.tick(A11.calm ? 0 : tt, camera); post.render(scene, camera, camera.position.distanceTo(player.position));
   })();
   return ctx;
 }
