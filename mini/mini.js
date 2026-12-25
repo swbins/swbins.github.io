@@ -105,8 +105,20 @@ export function start(G) {
   function person(look, scale = 1.2) {
     const g = makeChibi(look); g.scale.setScalar(scale);
     const sh = new THREE.Mesh(new THREE.CircleGeometry(0.5, 20), new THREE.MeshBasicMaterial({color: 0, transparent: true, opacity: .15}));
-    sh.rotation.x = -Math.PI / 2; sh.position.y = 0.02; g.add(sh); scene.add(g); return g;
+    sh.rotation.x = -Math.PI / 2; sh.position.y = 0.02; g.add(sh); scene.add(g); people.push(g); return g;
   }
+  // 카메라와 내 인물 사이에 끼었거나 카메라 바로 앞에 온 사람은 비쳐 보이게 — 재질은 사본으로 바꿔 끼웠다가 되돌린다
+  const people = [], eye = new THREE.Vector3(), wp = new THREE.Vector3();
+  function seeThrough(dt) {
+    const ex = player.position.x - camera.position.x, ez = player.position.z - camera.position.z, len = Math.hypot(ex, ez) || 1; eye.set(ex / len, 0, ez / len);
+    for (let i = people.length; i--;) { const g = people[i]; if (g === player) continue; if (!g.parent) { people.splice(i, 1); continue; }
+      g.getWorldPosition(wp); const x = wp.x - camera.position.x, z = wp.z - camera.position.z, along = x * eye.x + z * eye.z, off = Math.abs(x * eye.z - z * eye.x), u = g.userData, was = u.see ?? 1, m = u.ghost ? .25 : 0;   // m = 경계에서 깜빡이지 않게
+      const hide = along > 0 && ((along < len - .9 + m && off < 1 + m) || along < len * .55 + m), to = hide ? .16 : 1;
+      if (was === to) continue;
+      const k = u.see = Math.abs(to - was) < .02 ? to : was + (to - was) * Math.min(1, dt * 7);
+      if (k < 1 && !u.ghost) { u.ghost = []; const seen = new Map(); g.traverse(o => { if (!o.material || Array.isArray(o.material)) return; let c = seen.get(o.material); if (!c) { c = o.material.clone(); c.transparent = true; c.depthWrite = false; seen.set(o.material, c); } u.ghost.push([o, o.material, c, o.material.opacity]); o.material = c; }); }
+      if (u.ghost) for (const [o, m0, c, op] of u.ghost) { if (k >= 1) { o.material = m0; c.dispose(); } else c.opacity = op * k; }
+      if (k >= 1) u.ghost = null; } }
   // 목도리 색은 사람마다 하나(이 기기에 저장) — 같이 있을 때 누가 누군지 구별
   const BASE_LOOK = G.playerLook || {coat: 0x2b3a5a, pants: 0x3a3f4a}, MY_LOOK = {...BASE_LOOK, scarf: myScarf(DB, save)};
   const player = person(MY_LOOK);
@@ -216,7 +228,7 @@ export function start(G) {
     animateChibi(player, tt, dt, {walk: walking}); tickNpcs(dt, tt); live.tick(dt, tt); for (const f of fx) f(dt, tt);
     const far = camera.aspect < 0.8 ? 1.4 : 1;   // 세로 폰은 더 멀리서. cam.roof = 천장 있는 장소 — 높이는 그대로(올리면 천장 위로 나가 화면이 가려진다)
     cam.set(player.position.x * 0.8, C.h * (C.roof ? 1 : far), player.position.z + C.back * far); camera.position.lerp(cam, Math.min(1, dt * 3));
-    camera.lookAt(player.position.x * 0.85, C.look ?? 1, player.position.z - 2); dome?.tick(A11.calm ? 0 : tt, camera); post.render(scene, camera, camera.position.distanceTo(player.position));
+    camera.lookAt(player.position.x * 0.85, C.look ?? 1, player.position.z - 2); seeThrough(dt); dome?.tick(A11.calm ? 0 : tt, camera); post.render(scene, camera, camera.position.distanceTo(player.position));
   })();
   return ctx;
 }
