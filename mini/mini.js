@@ -19,6 +19,8 @@ canvas{display:block;touch-action:none}
 #acts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100vw - 16px);gap:10px;z-index:5}
 #acts .btn{width:66px;height:62px;padding:4px 0 0;font-size:22px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center}
 #acts .btn small{font-size:12px;margin-top:3px}
+/* 눕힌 폰 — 가운데 아래 단추가 인물을 가리지 않게 작게 오른쪽 아래 두 줄로 */
+@media (orientation:landscape) and (max-height:480px){#acts{left:auto;right:10px;bottom:10px;transform:none;width:140px;max-width:none;gap:8px;justify-content:flex-end}#acts .btn{width:66px;height:50px;padding:2px 0 0;font-size:18px}#acts .btn small{margin-top:1px;line-height:1.05}}
 #toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:#22302D;color:#EEF3EA;padding:8px 14px;border-radius:4px;font-size:14px;opacity:0;transition:opacity .3s;z-index:6;pointer-events:none;max-width:86vw;text-align:center}
 #stamp{position:fixed;left:50%;top:40%;width:170px;height:170px;margin:-85px 0 0 -85px;border:6px double #AD431A;border-radius:50%;color:#AD431A;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;z-index:7;pointer-events:none;opacity:0;transform:scale(2.2) rotate(-14deg);transition:transform .25s cubic-bezier(.2,1.6,.4,1),opacity .2s;background:rgba(244,236,220,.88);text-align:center}
 #stamp.on{opacity:1;transform:scale(1) rotate(-14deg)}
