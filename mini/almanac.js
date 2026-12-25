@@ -75,7 +75,7 @@ const GAMES = {
     const q = el.querySelector('[data-q]'), say = el.querySelector('[data-say]'), row = el.querySelector('[data-row]'); let n = 0, ok = 0, z = .5, x = 0, alive = true, last = 0, ph = 0;
     q.innerHTML = '<span style="display:block;position:relative;height:30px;border-radius:4px;background:rgba(34,48,45,.16)"><i style="position:absolute;top:0;bottom:0;background:#AD431A;opacity:.5;border-radius:4px"></i><i style="position:absolute;top:-4px;bottom:-4px;width:4px;background:currentColor"></i></span>';
     const [zone, pin] = q.querySelectorAll('i'), W = .26, put = () => { z = .1 + Math.random() * (.8 - W); zone.style.left = z * 100 + '%'; zone.style.width = W * 100 + '%'; };
-    row.innerHTML = `<button class="btn main">${g.act}</button>`; put(); say.textContent = '남은 번 3';
+    row.innerHTML = `<button class="btn main">${g.act}</button>`; pin.style.left = 0; put(); say.textContent = '남은 번 3';
     const step = t => { if (!alive || !el.contains(q)) return; ph += Math.min(50, t - (last || t)) / 1000; last = t; x = .5 - .5 * Math.cos(ph * 1.7); pin.style.left = `calc(${x * 100}% - 2px)`; requestAnimationFrame(step); }; requestAnimationFrame(step);
     row.firstChild.onclick = () => { if (n >= 3) return; n++; const hit = x >= z - .02 && x <= z + W + .02; ok += hit; c.beep(hit ? 990 : 240, .1); say.textContent = (hit ? g.good : g.bad) + ` · 남은 번 ${3 - n}`;
       if (n === 3) { alive = false; setTimeout(() => finish(ok, 3), 900); } else put(); };
@@ -119,10 +119,10 @@ export function mountAlmanac(c, key, {S, calm, hud, addAct}) {
     });
   }
   function calendar() {
-    const t = c.now(), Q = agenda(key, t), s = sun(P.lat, P.lon, Q.day), mo = moon(t), all = eventsOf(key);
-    const day = s.state === 'night' ? '오늘은 해가 뜨지 않아요(극야)' : s.state === 'day' ? '오늘은 해가 지지 않아요(백야)' : `해 뜸 ${localTime(s.rise, P.tz)} · 해 짐 ${localTime(s.set, P.tz)}`;
+    const t = c.now(), Q = agenda(key, t), s = P.say ? {} : sun(P.lat, P.lon, Q.day), mo = moon(t), all = eventsOf(key);
+    const day = P.say ? P.say : s.state === 'night' ? '오늘은 해가 뜨지 않아요(극야)' : s.state === 'day' ? '오늘은 해가 지지 않아요(백야)' : `해 뜸 ${localTime(s.rise, P.tz)} · 해 짐 ${localTime(s.set, P.tz)}`;
     const line = (ev, tail, b) => `<div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid rgba(34,48,45,.16)"><span style="flex:1;text-align:left"><b>${ev.icon} ${ev.name}</b>${done[ev.id] ? ' ✔' : ''}<br><small style="font-size:13px">${tail}</small></span>${b ? `<button class="btn" data-ev="${ev.id}">해 보기</button>` : ''}</div>`;
-    c.dialog(`📅 ${P.name}의 오늘`, `그곳은 지금 ${Q.day.m}월 ${Q.day.d}일 ${localTime(t, P.tz)} · ${day} · ${mo.name}`,
+    c.dialog(`📅 ${P.name}의 오늘`, P.say ? `지구 표준시 ${Q.day.m}월 ${Q.day.d}일 ${localTime(t, P.tz)} · ${day}` : `그곳은 지금 ${Q.day.m}월 ${Q.day.d}일 ${localTime(t, P.tz)} · ${day} · ${mo.name}`,
       Q.on.map(({ev, left}) => line(ev, left ? `지금 하는 중 · ${left}일 남음` : '오늘까지', true)).join('') + (Q.on.length ? '' : '<p>오늘은 조용한 날이에요.</p>')
       + Q.soon.map(([ev, n]) => line(ev, `${n}일 뒤 · ${when(ev)}`, !!done[ev.id])).join('') + `<p style="font-size:13px">해 본 것 ${all.filter(e => done[e.id]).length} / ${all.length} · 놓쳐도 괜찮아요 — 해마다 하는 것은 다음 해에 다시 와요. 한 번 해 본 것은 언제든 다시 할 수 있어요.</p>`);
     for (const b of c.$('dlgB').querySelectorAll('[data-ev]')) b.onclick = () => { c.$('dlg').style.display = 'none'; c.busy = true; open(all.find(e => e.id === b.dataset.ev), () => c.busy = false); };
