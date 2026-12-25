@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://swbins.github.io/">
 <meta property="og:title" content="swbins — 귀찮은 일은 PC 가, 쉬는 시간엔 추리 한 판 (무료 앱·웹 게임)">
 <meta property="og:description" content="개인이 만든 무료 앱과 게임. Taskhand(사이트 확인·백업 자동화, Claude Code 한도·옛 PHP 점검까지)·둥이로그(체험단 글 여러 곳 한 번에)·앱공방(업무 앱·홈페이지 틀)은 내 PC 안에서만 돌고, 추리 게임 한겨울 사진관·3D 눈마을·이름 없는 세계는 브라우저에서 바로 해요.">
-<meta property="og:image" content="https://swbins.github.io/og-home.png">
+<meta property="og:image" content="https://swbins.github.io/og-home.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="swbins — 귀찮은 일은 PC 가, 쉬는 시간엔 추리 한 판. 무료 앱 셋과 게임 화면">
@@ -23,7 +23,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"swbins","url":"https://swbins.github.io/"}</script>
 <link rel="preload" href="fonts/sunflower-medium-ks.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="home/room.js"><link rel="modulepreload" href="home/kit.js"><link rel="modulepreload" href="home/look.js"><link rel="modulepreload" href="home/film.js"><link rel="modulepreload" href="home/three-0.160.0.module.min.js">
+<link rel="modulepreload" href="home/stage.js"><link rel="modulepreload" href="home/room-data.js">
 <script>
 (function(){var KEY='swbins-theme',mode='auto';try{mode=localStorage.getItem(KEY)||'auto'}catch(e){}
 var mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
@@ -37,18 +37,21 @@ apply();document.addEventListener('DOMContentLoaded',apply);setInterval(apply,60
 @font-face{font-family:Sunflower;src:url(fonts/sunflower-medium-ks.woff2) format("woff2");font-display:swap}
 @font-face{font-family:SunflowerF;src:local("Malgun Gothic"),local("MalgunGothic");size-adjust:87%;ascent-override:90%;descent-override:25%;line-gap-override:0%}
 /* 밝게 = 낮의 방, 어둡게 = 밤의 방 */
-:root{--bg:#eef3ea;--bgc:238 243 234;--ink:#22302d;--inkc:34 48 45;--dim:#4a5a54;--hot:#ad431a;--hot2:#8f3512;--onhot:#fff;--still:url(home/still-day.webp);color-scheme:light;
+:root{--bg:#eef3ea;--bgc:238 243 234;--ink:#22302d;--inkc:34 48 45;--dim:#4a5a54;--hot:#ad431a;--hot2:#8f3512;--onhot:#fff;color-scheme:light;
  --t1:clamp(2rem,3.9vw,3.75rem);--t2:clamp(1.75rem,3vw,2.75rem);--t3:1.125rem;--t4:.9375rem}
-:root[data-theme=dark]{--bg:#14211f;--bgc:20 33 31;--ink:#f6efe0;--inkc:246 239 224;--dim:#c3cbbd;--hot:#ffb45c;--hot2:#ffc885;--onhot:#23170a;--still:url(home/still-night.webp);color-scheme:dark}
+:root[data-theme=dark]{--bg:#14211f;--bgc:20 33 31;--ink:#f6efe0;--inkc:246 239 224;--dim:#c3cbbd;--hot:#ffb45c;--hot2:#ffc885;--onhot:#23170a;color-scheme:dark}
+/* 방 위의 글은 낮에도 밤에도 짙은 벽에 밝은 글씨 */
+main,header:not(.on-page){--bgc:12 26 22;--ink:#fbf4e4;--inkc:251 244 228;--dim:#dfe2d3;--hot:#ffb45c;--hot2:#ffc885;--onhot:#23170a;color:var(--ink)}
 *{box-sizing:border-box}
 html{background:var(--bg);color:var(--ink);font:400 var(--t3)/1.65 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
-body{margin:0}
+body{margin:0}body{background:#1a2f28}
 a{color:inherit}
-#stage{position:fixed;inset:0;width:100%;height:100%;height:100lvh;display:block}
-.scrim{position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,rgb(var(--bgc)/.95) 0,rgb(var(--bgc)/.9) 32%,rgb(var(--bgc)/.84) 42%,transparent 60%)}
-.film .scrim{background:linear-gradient(90deg,rgb(var(--bgc)/.88) 0,rgb(var(--bgc)/.86) 40%,transparent 62%)}
-@media(min-width:761px){.film #top p{color:var(--ink)}.film #top .sub{background:rgb(var(--bgc)/.92);padding:13px 20px;margin-left:12px;border-radius:4px}}
-header{background:linear-gradient(rgb(var(--bgc)/.9),rgb(var(--bgc)/.86) 66%,transparent);position:fixed;z-index:3;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:20px 5vw;pointer-events:none}
+#stage{position:fixed;inset:0;height:100vh;height:100lvh;overflow:hidden}
+#pic{--w:max(100vw,160vh);position:absolute;width:var(--w);aspect-ratio:1.6;left:calc((100vw - var(--w))*.7);top:calc((100vh - var(--w)/1.6)*.4);transform:translate(var(--dx,0),var(--dy,0)) scale(1.02);transition:transform .5s ease-out}
+#pic>*{position:absolute;inset:0;width:100%;height:100%;display:block}#pic>.lay{inset:auto;pointer-events:none}
+.scrim{position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,rgb(8 20 17/.84) 0,rgb(8 20 17/.78) 33%,rgb(8 20 17/.4) 46%,transparent 60%)}
+header{background:linear-gradient(rgb(var(--bgc)/.84),rgb(var(--bgc)/.74) 68%,transparent);position:fixed;z-index:3;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:20px 5vw;pointer-events:none}
+header.on-page{background:rgb(var(--bgc)/.96);color:var(--ink)}
 header a{pointer-events:auto;text-decoration:none;padding:6px 0}
 header .logo{font-weight:700;font-size:var(--t3)}
 header nav{display:flex;gap:24px;font-size:var(--t4)}
@@ -68,6 +71,7 @@ h1{font-size:var(--t1);white-space:nowrap}h2{font-size:var(--t2)}
 p{margin:0 0 28px;color:var(--dim);max-width:30em}
 .go{display:inline-block;background:var(--hot);color:var(--onhot);font-weight:700;text-decoration:none;padding:13px 24px;border-radius:4px}
 .go:hover{background:var(--hot2)}
+.now{font-size:var(--t4)}.now b{color:var(--ink);margin-left:8px}
 .sub{font-size:var(--t4);margin-left:20px;padding:10px 0;display:inline-block}
 :focus-visible{outline:3px solid var(--hot);outline-offset:3px}
 .apps{list-style:none;margin:0;padding:0;width:100%}
@@ -78,8 +82,9 @@ p{margin:0 0 28px;color:var(--dim);max-width:30em}
 #tip{position:fixed;z-index:4;left:0;top:0;background:var(--ink);color:var(--bg);font-size:var(--t4);font-weight:700;padding:5px 12px;border-radius:4px;pointer-events:none;opacity:0;transition:opacity .15s}
 footer{position:relative;z-index:2;background:var(--bg);padding:48px 5vw;font-size:var(--t4);color:var(--dim)}
 @media(max-width:760px){
+ #pic{--w:max(100vw,46.1539lvh);aspect-ratio:1080/2340;left:calc((100vw - var(--w))/2);top:0}
  :root{--t1:8.3vw}.stop{height:115vh}.cols{grid-template-columns:1fr;gap:36px}#all{padding:64px 24px 32px}footer{padding:32px 24px}
- .scrim{background:linear-gradient(0deg,rgb(var(--bgc)/.97) 0,rgb(var(--bgc)/.92) 40%,transparent 58%)}.film .scrim{background:linear-gradient(0deg,rgb(var(--bgc)/.88) 0,rgb(var(--bgc)/.8) 40%,transparent 60%)}
+ .scrim{background:linear-gradient(0deg,rgb(8 20 17/.94) 0,rgb(8 20 17/.86) 40%,transparent 60%)}[data-at="0"] .scrim{background:linear-gradient(0deg,rgb(8 20 17/.94) 0,rgb(8 20 17/.8) 31%,rgb(8 20 17/.25) 40%,transparent 50%)}
  .txt{width:auto;margin:0 24px;justify-content:flex-end;padding-bottom:36px}
  header{padding:14px 24px}header nav{gap:16px}header nav a:nth-child(-n+2),header .theme{display:none}footer .theme{display:inline-flex}
  h1,h2{margin-bottom:12px}p{margin-bottom:18px;font-size:1rem}
@@ -89,21 +94,19 @@ header nav{align-items:center}
 [hidden]{display:none!important}
 .theme{pointer-events:auto;display:inline-flex;border:1px solid rgb(var(--inkc)/.45);border-radius:4px;overflow:hidden}
 .theme button{font:inherit;font-size:var(--t4);line-height:1.2;padding:6px 10px;border:0;background:transparent;color:inherit;cursor:pointer}
-.theme button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.theme button[aria-pressed="true"]{background:var(--ink);color:rgb(var(--bgc))}
 footer .theme{display:none;margin-bottom:20px}
 #all h2{margin-bottom:36px}#all li{padding:12px 0 24px}#all li p{margin:4px 0 8px;font-size:var(--t4);max-width:none}
 #all li .to{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:var(--t4)}#all li .to a{display:inline-block;padding:4px 0;border:0;text-decoration:underline;text-underline-offset:4px}
 #all li>a{border:0;padding:0}#all li img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:6px;margin:4px 0 14px;transition:transform .25s}#all li>a:hover img{transform:translateY(-4px)}#all .to a:hover{color:var(--hot)}#all li[id]{scroll-margin-top:80px}
 footer a{display:inline-block;padding:4px 0;text-underline-offset:3px}footer span{display:block}footer p{margin:12px 0 0;max-width:none}
-.flat #stage{display:none}
-.flat body{background:var(--bg) var(--still) right 3vw top 14vh/54vw auto no-repeat}.flat .scrim{display:none}
-.flat .stop{height:auto}.flat .txt{position:static;height:auto;min-height:62vh}.flat #top .txt{min-height:100vh}
-@media(max-width:760px){.flat body{background-position:center 70px;background-size:94vw auto}.flat .txt{min-height:0;padding-top:48px}.flat #top .txt{min-height:100svh}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<canvas id="stage" aria-hidden="true"></canvas>
+<div id="stage" aria-hidden="true"><div id="pic"><img alt="" fetchpriority="high"></div></div>
+<script>(function(){var d=document,p=d.getElementById('pic'),n=innerWidth<=760;p.firstChild.src='home/real/'+(n?'ph':'pc')+'-'+(d.documentElement.getAttribute('data-theme')==='dark'?'night':'day')+'-0a'+(n?'':p.offsetWidth*devicePixelRatio>1750?'-l':'-m')+'.webp'})()</script>
+<noscript><style>#pic{background:url(home/real/pc-day-0a-m.webp) center/cover}#pic img{display:none}</style></noscript>
 <div class="scrim"></div>
 <div id="tip" aria-hidden="true"></div>
 <header><a class="logo" href="#top">swbins</a><nav aria-label="이 페이지"><a href="#apps">앱</a><a href="#play">게임</a><a href="#rest">쉬어가기</a><a href="#all">한눈에</a><button id="still" type="button" hidden>멈춤</button><div class="theme" role="group" aria-label="화면 밝기"><button type="button" data-theme-btn="auto">자동</button><button type="button" data-theme-btn="light">낮</button><button type="button" data-theme-btn="dark">밤</button></div></nav></header>
@@ -115,7 +118,7 @@ footer a{display:inline-block;padding:4px 0;text-underline-offset:3px}footer spa
 <li><a data-app="2" href="appgongbang/"><b>앱공방</b><span>휴가·재고·예약을 엑셀로 챙기는 일</span></a></li></ul></div></section>
 <section class="stop" id="play"><div class="txt"><h2>사진 한 장으로<br>범인 찾기</h2><p>한겨울 사진관. 장소를 살피고, 사람들을 심문하고, 범인을 지목하세요. 한 사건에 10~20분.</p><div><a class="go" href="hangyeoul/play/" data-goatcounter-click="home-play-hangyeoul">사건 시작하기</a><a class="sub" href="hangyeoul/">게임 소개</a></div></div></section>
 <section class="stop" id="snow"><div class="txt"><h2>눈 내리는 마을에<br>범인이 있다</h2><p>눈마을. 직접 걸어 다니며 단서를 줍고 미행하는 3D 추리입니다. 스노볼을 눌러 흔들어 보세요.</p><div><a class="go" href="mini/village/" data-goatcounter-click="home-play-nunmaeul">눈마을 들어가기</a><a class="sub" href="nunmaeul/">게임 소개</a></div></div></section>
-<section class="stop" id="door"><div class="txt"><h2>문을 열 때마다<br>다른 곳</h2><p>이름 없는 세계. 포장마차, 남극 기지, 우주정거장, 조선 장터. 장소마다 1~2분이면 끝나는 놀이가 있어요.</p><div><a class="go" href="mini/plaza/" data-goatcounter-click="home-play-nameless">문 열어 보기</a><a class="sub" href="nameless-world/">게임 소개</a></div></div></section>
+<section class="stop" id="door"><div class="txt"><h2>문을 열 때마다<br>다른 곳</h2><p>이름 없는 세계. 장소마다 1~2분이면 끝나는 놀이가 있어요. 문을 누르면 다음 곳이 열려요.</p><p class="now">지금 문 너머 <b id="where">등대</b></p><div><a class="go" href="mini/plaza/" data-goatcounter-click="home-play-nameless">문 열어 보기</a><a class="sub" href="nameless-world/">게임 소개</a></div></div></section>
 <section class="stop" id="rest"><div class="txt"><h2>차 한 잔 식기 전에<br>카드 한 장</h2><p>타로, 오늘의 운세, 심리테스트까지 1~2분짜리 놀이 아홉 개. 카드를 눌러 뒤집어 보세요.</p><div><a class="go" href="rest/">쉬어가기</a></div></div></section>
 </main>
 <section id="all" aria-labelledby="all-h"><h2 id="all-h">한눈에 보기</h2><div class="cols">
@@ -140,8 +143,7 @@ footer a{display:inline-block;padding:4px 0;text-underline-offset:3px}footer spa
     <span>문의·버그: 각 앱 저장소의 Issues — <a href="https://github.com/swbins/taskhand/issues">Taskhand</a> · <a href="https://github.com/swbins/dungilog/issues">둥이로그</a> · <a href="https://github.com/swbins/appgongbang/issues">앱공방</a> · <a href="https://github.com/swbins/hangyeoul/issues">한겨울 사진관</a> · <a href="https://github.com/swbins/nunmaeul/issues">눈마을</a> · <a href="https://github.com/swbins/nameless-world/issues">이름 없는 세계</a></span>
     <p class="legal">개인이 만든 독립 앱으로, 이름이 나오는 AI·플랫폼 회사들과 제휴·보증 관계가 없습니다. 방문 수는 쿠키 없는 <a href="https://www.goatcounter.com">GoatCounter</a> 로만 셉니다.</p>
 </footer>
-<script type="module" src="home/room.js" onerror="document.documentElement.classList.add('flat')"></script>
-<script nomodule>document.documentElement.className='flat'</script>
+<script type="module" src="home/stage.js"></script>
 <!-- 방문 수만 셉니다 — GoatCounter(쿠키·개인 식별 없음). 대시보드 https://swbins.goatcounter.com -->
 <script data-goatcounter="https://swbins.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
