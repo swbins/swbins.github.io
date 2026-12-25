@@ -84,7 +84,7 @@ start({
   nick: [['땀 흘리는', '양머리 한', '계란 까는', '식혜 좋아하는', 'TV 앞', '목침 베고 온'], ['손님', '찜질복', '맥반석', '목침', '수건', '가마']],
   intro: '<p>찜질복 입고 거실로. 식혜 한 잔, 계란 하나,<br>가마에서 몇 초 버티다 가요.</p>',
   floor: {w: 30, d: 24, c1: '#c68a52', c2: '#a8713f', bare: true},
-  bg: {day: 0x20140e, evening: 0x20140e, night: 0x20140e}, startPos: [0, 4.6], cam: {h: 5, back: 10.5, look: 2.9}, glow: .26,
+  bg: {day: 0x20140e, evening: 0x20140e, night: 0x20140e}, startPos: [0, 4.6], cam: {h: 5, back: 10.5, look: 2.9, roof: true}, glow: .26,
   sky: Object.fromEntries([['day', 1.15, 1.1], ['evening', 1, .9], ['night', .9, .7]].map(([k, h, u]) => [k, {sky: 'night', aurora: 0, moon: 0, top: 0x20140e, mid: 0x20140e, hor: 0x20140e, fog: 0x4a2e1c, hemi: [0xffeed4, 0xa87850, h], sun: [0xffe2b8, u]}])),
   playerLook: {coat: 0xf0883a, pants: 0xf0883a, hair: 0x2a2018},
   build(c) {

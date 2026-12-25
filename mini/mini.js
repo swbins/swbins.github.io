@@ -214,8 +214,8 @@ export function start(G) {
           if (!ok) { target = null; onArrive = null; } }
         player.rotation.y = face; walking = true; } }
     animateChibi(player, tt, dt, {walk: walking}); tickNpcs(dt, tt); live.tick(dt, tt); for (const f of fx) f(dt, tt);
-    const far = camera.aspect < 0.8 ? 1.4 : 1;
-    cam.set(player.position.x * 0.8, C.h * far, player.position.z + C.back * far); camera.position.lerp(cam, Math.min(1, dt * 3));
+    const far = camera.aspect < 0.8 ? 1.4 : 1;   // 세로 폰은 더 멀리서. cam.roof = 천장 있는 장소 — 높이는 그대로(올리면 천장 위로 나가 화면이 가려진다)
+    cam.set(player.position.x * 0.8, C.h * (C.roof ? 1 : far), player.position.z + C.back * far); camera.position.lerp(cam, Math.min(1, dt * 3));
     camera.lookAt(player.position.x * 0.85, C.look ?? 1, player.position.z - 2); dome?.tick(A11.calm ? 0 : tt, camera); post.render(scene, camera, camera.position.distanceTo(player.position));
   })();
   return ctx;
