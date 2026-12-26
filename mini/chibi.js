@@ -116,8 +116,8 @@ export function makeChibi(look = {}) {
   const head = new THREE.Group(), hands = [new THREE.Group(), new THREE.Group()]; head.rotation.order = 'YXZ';   // 장소에서 쓰는 머리·손 자리(옛 크기로 만든 소품이 맞게 줄여 둔다)
   root.add(head); head.position.y = 1.95; hands.forEach((h, i) => { root.add(h); h.position.set(i ? .3 : -.3, 1.3, 0); });
   const u = g.userData = {root, head, body: root, legs: hands, arms: hands, hands, ph: Math.random() * 6, act: null, actT: 0, who: whoIs(look), run: 0, k: 0};
-  const kind = look.kind ?? (look.winter || (look.winter == null && COLD.test(location.pathname)) ? 'cold' : KIND.find(k => k[1].test(location.pathname))?.[0]), cold = kind === 'cold', space = kind === 'space', cloak = kind === 'hanbok' || kind === 'spa', hat = !space && (look.hat || look.goggles), fem = /^s?f/.test(u.who);
-  const load = left => Promise.all([model(u.who), cold || hat ? wear(u.who) : null, space ? outfit(u.who, 's') : cloak ? outfit(u.who, 'h') : null]).then(([{h, g: full, under, only, mat}, w, of]) => {
+  const kind = look.kind ?? (look.winter || (look.winter == null && COLD.test(location.pathname)) ? 'cold' : KIND.find(k => k[1].test(location.pathname))?.[0]), cold = kind === 'cold', space = kind === 'space', cloak = kind === 'hanbok' || kind === 'spa', hat = !space && (look.hat || look.goggles), fem = /^s?f/.test(u.who), top = !kind && fem && !/^s?fc/.test(u.who);   // top: 여자 평상복은 민소매라 긴소매 니트를 덧입힌다
+  const load = left => Promise.all([model(u.who), cold || hat ? wear(u.who) : null, space ? outfit(u.who, 's') : cloak || top ? outfit(u.who, 'h') : null]).then(([{h, g: full, under, only, mat}, w, of]) => {
     const geo = cold ? under : space ? only.head : cloak ? only.ends : full;
     const bones = h.pos.map((p, i) => { const b = new THREE.Bone(), q = h.par[i] < 0 ? [0, 0, 0] : h.pos[h.par[i]]; b.position.set(p[0] - q[0], p[1] - q[1], p[2] - q[2]); return b; });
     bones.forEach((b, i) => { if (h.par[i] >= 0) bones[h.par[i]].add(b); });
@@ -132,7 +132,7 @@ export function makeChibi(look = {}) {
       else { skin(of.g[0], linen(top)); skin(of.g[2], linen(low)); if (robe) { skin(of.g[3], linen(top)); skin(of.g[5], std(look.belt ?? 0x3a4a6a, .8)); } }
       dress(bones, h, fem && kind === 'hanbok' || robe ? of.h.zipS : of.h.zip, look, kind, fem); }
     else if (space) spacesuit(bones, h, of, look, skin, head);
-    else if (look.apron || look.sash) dress(bones, h, h.zip, look, 'day');
+    else { if (top) skin(of.g[0], cloth('knit', look.coat ?? 0x6d7684)); if (look.apron || look.sash) dress(bones, h, top ? of.h.zip : h.zip, look, 'day'); }
     if (hat) { const c = look.hat?.c ?? 0x2b2b2b; skin(w.hat, look.hat?.type === 'cap' ? std(c, .85) : cloth('knit', c));
       if (look.hat?.type === 'cap') { const v = new THREE.Mesh(new THREE.CylinderGeometry(.105, .105, .008, 28, 1, false, -1.25, 2.5), std(c, .85)); v.scale.z = 1.25; v.rotation.x = .22; v.position.set(0, E[1] + .062, E[2] - .012); v.castShadow = true; bones[HEAD].add(v); }
       if (look.goggles) { const a = [[.142, .066, 0x1b1b1d, .5], [.145, .048, 0xc9701c, .12]]; for (const [R, H, c, ro] of a) { const q = new THREE.Mesh(new THREE.CylinderGeometry(R, R, H, 28, 1, true, -.85, 1.7), std(c, ro)); q.material.side = THREE.DoubleSide; q.position.set(0, E[1] + .082, E[2] - .100); bones[HEAD].add(q); } } }
