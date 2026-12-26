@@ -121,7 +121,7 @@ start({
       cyl(0.12, 0.1, 0.25, 0x6fb07a, x - 0.2, 1.17, z); cyl(0.05, 0.05, 0.12, 0xffffff, x + 0.2, 1.1, z + 0.1); }
     // 이모·손님
     c.imo = npc({coat: 0xc9472f, hairStyle: 'perm', hair: 0x3a2a1a, apron: 0xf4ecdc}, [[0, -5.3]], {face: 0, idle: ['wave']});
-    c.guests = [npc({coat: 0x55606e, glasses: true}, [[-4.3, 0]], {face: Math.PI / 2}), npc({coat: 0x6b5a4a, hairStyle: 'bob', hair: 0x2a2018}, [[4.3, 0]], {face: -Math.PI / 2})];
+    c.guests = [npc({coat: 0x55606e, glasses: true}, [[-4.3, 0]], {face: Math.PI / 2, seat: {h: .55}, idle: ['sip']}), npc({coat: 0x6b5a4a, hairStyle: 'bob', hair: 0x2a2018}, [[4.3, 0]], {face: -Math.PI / 2, seat: {h: .55}, idle: ['sip']})];
     npc({coat: 0x44506a, hat: {type: 'beanie', c: 0x777777}}, [[-11, 9], [11, 9]], {wait: 6, speed: 1.6});   // 골목 지나가는 사람
     // 골목 살림 — 소주 상자·화분·전봇대
     for (const [x, y, z, k] of [[7.4, .25, -4.6, 0x2f8a5a], [7.4, .75, -4.6, 0x3a9a66], [8.3, .25, -4.4, 0xc9472f]]) box(.8, .48, .6, k, x, y, z); solid(7.8, -4.5, 1.8, .8);

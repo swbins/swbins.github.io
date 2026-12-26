@@ -123,7 +123,7 @@ start({
   build(c) {
     const {box, cyl, ball, glowBall, sign, solid, npc, fx, THREE, scene} = c;
     const d0 = c.now(), snack = SNACKS[dayN(d0) % SNACKS.length];
-    const bag = (o, col) => box(0.5, 0.62, 0.26, col, 0, 0.92, -0.46, o);
+    const bag = (o, col) => o === c.player ? box(0.35, 0.43, 0.18, col, 0, 1.24, -0.27, o) : box(0.27, 0.33, 0.14, col, 0, 1.0, -0.2, o);
     bag(c.player, 0xd05a4a);
 
     const VM = new THREE.MeshLambertMaterial({vertexColors: true, side: THREE.DoubleSide, shadowSide: THREE.BackSide}), addM = (P, to = scene, mat = VM) => { const m = new THREE.Mesh(SC.merge(P), mat); m.castShadow = m.receiveShadow = true; to.add(m); return m; };
@@ -199,7 +199,7 @@ start({
     c.eve = [[0, 3, -7.4, 0xffd28a, 22, 11], [-7, 2.8, -7.2, 0xffc87a, 14, 9], [7, 2.8, -7.2, 0xffc87a, 14, 9]].map(([x, y, z, col, k, d]) => { const l = new THREE.PointLight(col, k, d); l.position.set(x, y, z); scene.add(l); return l; });
 
     // 아이들 — 책가방 멘
-    const kid = (look, bagC, path, opt) => { const k = npc(look, path, Object.assign({scale: 0.95}, opt)); bag(k.o, bagC); return k; };
+    const kid = (look, bagC, path, opt) => { const k = npc({...look, kid: true}, path, opt); bag(k.o, bagC); return k; };
     kid({coat: 0xe0a040, pants: 0x3a4a6a, hair: 0x2a2018, hairStyle: 'short'}, 0x4a8ad0, [[4.2, -4.8]], {face: 2.2, idle: ['cheer', 'crouch']});
     kid({coat: 0x4a8ad0, pants: 0x4a4440, hair: 0x3a2a1a, hairStyle: 'bob'}, 0xe0a040, [[-6.6, 3.2]], {face: Math.PI / 2, idle: ['crouch']});
     kid({coat: 0xd05a6a, pants: 0x3a3f4a, hair: 0x2a2018, hairStyle: 'bun'}, 0x6aa86a, [[-9.5, -4.6]], {face: Math.PI, idle: ['wave']});

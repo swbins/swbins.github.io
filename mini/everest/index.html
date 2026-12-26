@@ -213,7 +213,7 @@ start({
     });
 
     // 산소 마스크 — 평소엔 숨겨 두고 숨 고르기 때만 쓴다
-    const mask = new THREE.Group(); mask.visible = false; c.player.userData.head.add(mask);
+    const mask = new THREE.Group(); mask.visible = false; mask.position.y = -.28; c.player.userData.head.add(mask);
     box(0.34, 0.22, 0.14, 0x2f3b36, 0, -0.12, 0.5, mask); cyl(0.025, 0.025, 0.6, 0x2b2b2b, 0.12, -0.42, 0.42, mask).rotation.x = 0.5;
     S.mask = mask;
 

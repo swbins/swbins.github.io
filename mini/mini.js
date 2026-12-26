@@ -170,7 +170,7 @@ export function start(G) {
 
   /* 사람들(화면 속 손님) — path 를 오가고, at 이 있으면 그 자리에 머문다 */
   const npcs = [];
-  function npc(look, path, opt = {}) { const o = person(look, opt.scale || 1.2); o.position.set(path[0][0], 0, path[0][1]);
+  function npc(look, path, opt = {}) { const o = person(look, opt.scale || 1.2); if (opt.seat) o.userData.seat = opt.seat; o.position.set(path[0][0], 0, path[0][1]);
     const n = {o, path, seg: 0, wait: opt.wait ?? Math.random() * 3, speed: opt.speed || 2.4, idle: opt.idle, face: opt.face}; npcs.push(n); return n; }
   function tickNpcs(dt, t) { for (const n of npcs) {
     if (n.path.length < 2) { if (n.face != null) n.o.rotation.y = n.face; animateChibi(n.o, t, dt, {walk: false, talk: n.talk}); if (n.idle && Math.random() < dt * 0.15) doAct(n.o, n.idle[Math.random() * n.idle.length | 0]); continue; }
@@ -180,7 +180,7 @@ export function start(G) {
     else { const s = Math.min(dist, n.speed * dt); n.o.position.x += dx / dist * s; n.o.position.z += dz / dist * s; n.o.rotation.y = Math.atan2(dx, dz); }
     animateChibi(n.o, t, dt, {walk: dist >= 0.15}); } }
 
-  const ctx = {THREE, scene, dome, box, cyl, ball, glowBall, sign, solid, solids, fx, night, player, hand, person, npc, npcs, toast, stamp, dialog, beep, play, count, today, visits, DB, save, now, hm, dkey, goTo, doAct,
+  const ctx = {THREE, scene, dome, box, cyl, ball, glowBall, sign, solid, solids, fx, night, player, hand, person, animate: animateChibi, npc, npcs, toast, stamp, dialog, beep, play, count, today, visits, DB, save, now, hm, dkey, goTo, doAct,
     get busy() { return busy; }, set busy(v) { busy = v; }, phase, $};
   G.build(ctx);
   for (const [x, z] of G.lamps || []) { const l = new THREE.PointLight(0xffc77a, 20, 14); l.position.set(x, 5, z); scene.add(l); night.push(l); }
