@@ -17,7 +17,19 @@ export function whoIs(look) {
   return grey(look.hair ?? 0) ? pick(OLD) : pick(MEN);
 }
 
-const store = new Map(), clothes = new Map(), tex = new THREE.TextureLoader();
+// 가벼운 꼴(design-draft/people/slim.py) — 점은 앞 점과의 차이, 면은 「여태 나온 끝 번호에서 몇 칸 뒤」. 받은 뒤 원래 숫자로 되돌린다
+function mesh(b, o, n, m, q) {
+  const g = new THREE.BufferGeometry(), at = (k, a, w, nm) => g.setAttribute(k, new THREE.BufferAttribute(a, w, nm)); if (!m) return [g, o];
+  const B = new Uint8Array(b), wide = ([lo, k], c) => { const a = new Float32Array(n * c); for (let j = 0; j < c; j++) { let v = 0; for (let i = 0; i < n; i++) { const p = o + j * n + i, z = B[p] | B[p + n * c] << 8; v += z & 1 ? -(z + 1 >> 1) : z >> 1; a[i * c + j] = lo[j] + v * k[j]; } } o += n * c * 2; return a; };
+  const thin = (c, w, a) => { for (let j = 0; j < c; j++) { let v = 0; for (let i = 0; i < n; i++) a[i * w + j] = v = v + B[o++] & 255; } return a; };
+  const X = wide(q[0], 3); let U; if (q[1].length) U = wide(q[1], 2); else { U = new Float32Array(n * 2); for (let i = 0; i < n; i++) { U[i * 2] = (X[i * 3] + X[i * 3 + 2]) / q[1]; U[i * 2 + 1] = X[i * 3 + 1] / q[1]; } }
+  at('position', X, 3); at('uv', U, 2);
+  if (!q[2]) { const N = thin(3, 4, new Int8Array(n * 4)); for (let i = 0; i < N.length; i++) N[i] *= 2; at('normal', N, 4, true); }
+  at('skinIndex', thin(4, 4, new Uint8Array(n * 4)), 4); const W = thin(3, 4, new Uint8Array(n * 4)); for (let i = 0; i < n * 4; i += 4) W[i + 3] = 255 - W[i] - W[i + 1] - W[i + 2]; at('skinWeight', W, 4, true);
+  const I = new Uint16Array(m); for (let i = 0, top = 0; i < m; i++) { const v = top - (B[o + i] | B[o + m + i] << 8); I[i] = v; if (v === top) top++; } o += m * 2; g.setIndex(new THREE.BufferAttribute(I, 1));
+  if (q[2]) g.computeVertexNormals(); return [g, o];
+}
+const store = new Map(), shape = new Map(), clothes = new Map(), tex = new THREE.TextureLoader();
 const bytes = f => fetch(BASE + f).then(r => { if (!r.ok) throw new Error(f); return r.arrayBuffer(); });
 const forget = (m, k) => e => { m.delete(k); throw e; };         // 못 받은 것은 잊어야 다시 받을 수 있다
 const open = b => { const n = new DataView(b).getUint32(0, true); return [JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), 4 + n]; };
@@ -26,21 +38,26 @@ function geom(b, o, n, m) {
   at('position', take(Float32Array, n * 3, n * 12), 3); at('uv', take(Float32Array, n * 2, n * 8), 2); at('normal', take(Int8Array, n * 4, n * 4), 4, true);
   at('skinIndex', take(Uint8Array, n * 4, n * 4), 4); at('skinWeight', take(Uint8Array, n * 4, n * 4), 4, true); g.setIndex(new THREE.BufferAttribute(take(Uint16Array, m, m * 2), 1)); return [g, o + 3 & ~3];
 }
+const same = id => id.replace(/(\d)[gb]$/, '$1');                // 어르신(g)·다른 색(b)은 그림만 다르고 꼴은 같다
 function model(id) {
-  if (!store.has(id)) store.set(id, bytes(id + '.bin').then(b => {
-    const [h, o] = open(b), [g] = geom(b, o, h.n, h.i), under = g.clone(); for (const k in g.attributes) under.setAttribute(k, g.attributes[k]); under.setIndex(g.index); under.setDrawRange(0, h.open); const part = k => { const q = g.clone(); for (const a in g.attributes) q.setAttribute(a, g.attributes[a]); q.setIndex(g.index); q.setDrawRange(0, k); return q; }, only = {head: part(h.head), ends: part(h.ends)};   // under = 패딩에 덮인 살을 뺀 몸
+  const sh = same(id); if (!shape.has(sh)) shape.set(sh, bytes(sh + '-b.bin').then(b => {
+    const [h, o] = open(b), [g] = mesh(b, o, h.n, h.i, h.q[0]), under = g.clone(); for (const k in g.attributes) under.setAttribute(k, g.attributes[k]); under.setIndex(g.index); under.setDrawRange(0, h.open); const part = k => { const q = g.clone(); for (const a in g.attributes) q.setAttribute(a, g.attributes[a]); q.setIndex(g.index); q.setDrawRange(0, k); return q; }, only = {head: part(h.head), ends: part(h.ends)};   // under = 패딩에 덮인 살을 뺀 몸
+    return {h, g, under, only}; }).catch(forget(shape, sh)));
+  if (!store.has(id)) store.set(id, shape.get(sh).then(s => {
     const map = tex.load(`${BASE}${id}.webp`), nm = tex.load(`${BASE}${id}-n.webp`); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
     const mat = new THREE.MeshStandardMaterial({map, normalMap: nm, roughness: .82, alphaTest: .45, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: .13});   // 밤에도 얼굴이 묻히지 않게
-    return {h, g, under, only, mat}; }).catch(forget(store, id)));
+    return {...s, mat}; }).catch(forget(store, id)));
   return store.get(id);
 }
 function wear(id) {
-  if (!clothes.has(id)) clothes.set(id, bytes(id + '-c.bin').then(b => { const [h, o] = open(b), [coat, p] = geom(b, o, ...h.secs[0]), [hat] = geom(b, p, ...h.secs[1]); return {h, coat, hat}; }).catch(forget(clothes, id)));
+  id = same(id);
+  if (!clothes.has(id)) clothes.set(id, bytes(id + '-w.bin').then(b => { const [h, o] = open(b), [coat, p] = mesh(b, o, ...h.secs[0], h.q[0]), [hat] = mesh(b, p, ...h.secs[1], h.q[1]); return {h, coat, hat}; }).catch(forget(clothes, id)));
   return clothes.get(id);
 }
 const outfits = new Map();
-function outfit(id, k) {                                       // k: 's' 우주복 [옷, 장갑·장화] · 'h' 한복 [저고리, 짧은 저고리, 바지, 자락]
-  if (!outfits.has(id + k)) outfits.set(id + k, bytes(`${id}-${k}.bin`).then(b => { const [h, o] = open(b), g = []; let p = o, q; for (const z of h.secs) { [q, p] = geom(b, p, ...z); g.push(q); } return {h, g}; }).catch(forget(outfits, id + k)));
+function outfit(id, k) {                                       // k: 'u' 우주복 [옷, 장갑·장화] · 'r' 한복 [저고리, 짧은 저고리, 바지, 자락, 신, 띠] · 't' 긴소매 윗옷만
+  id = same(id);
+  if (!outfits.has(id + k)) outfits.set(id + k, bytes(`${id}-${k}.bin`).then(b => { const [h, o] = open(b), g = []; let p = o, q; h.secs.forEach((z, i) => { [q, p] = mesh(b, p, ...z, h.q[i]); g.push(q); }); return {h, g}; }).catch(forget(outfits, id + k)));
   return outfits.get(id + k);
 }
 const suits = new Map();
@@ -117,7 +134,7 @@ export function makeChibi(look = {}) {
   root.add(head); head.position.y = 1.95; hands.forEach((h, i) => { root.add(h); h.position.set(i ? .3 : -.3, 1.3, 0); });
   const u = g.userData = {root, head, body: root, legs: hands, arms: hands, hands, ph: Math.random() * 6, act: null, actT: 0, who: whoIs(look), run: 0, k: 0};
   const kind = look.kind ?? (look.winter || (look.winter == null && COLD.test(location.pathname)) ? 'cold' : KIND.find(k => k[1].test(location.pathname))?.[0]), cold = kind === 'cold', space = kind === 'space', cloak = kind === 'hanbok' || kind === 'spa', hat = !space && (look.hat || look.goggles), fem = /^s?f/.test(u.who), top = !kind && fem && !/^s?fc/.test(u.who);   // top: 여자 평상복은 민소매라 긴소매 니트를 덧입힌다
-  const load = left => Promise.all([model(u.who), cold || hat ? wear(u.who) : null, space ? outfit(u.who, 's') : cloak || top ? outfit(u.who, 'h') : null]).then(([{h, g: full, under, only, mat}, w, of]) => {
+  const load = left => Promise.all([model(u.who), cold || hat ? wear(u.who) : null, space ? outfit(u.who, 'u') : cloak ? outfit(u.who, 'r') : top ? outfit(u.who, 't') : null]).then(([{h, g: full, under, only, mat}, w, of]) => {
     const geo = cold ? under : space ? only.head : cloak ? only.ends : full;
     const bones = h.pos.map((p, i) => { const b = new THREE.Bone(), q = h.par[i] < 0 ? [0, 0, 0] : h.pos[h.par[i]]; b.position.set(p[0] - q[0], p[1] - q[1], p[2] - q[2]); return b; });
     bones.forEach((b, i) => { if (h.par[i] >= 0) bones[h.par[i]].add(b); });
@@ -139,7 +156,7 @@ export function makeChibi(look = {}) {
     const P = h.pos; u.bones = bones; u.hip = P[PEL][1]; u.L1 = P[12][1] - P[13][1]; u.L2 = P[13][1] - P[14][1]; u.an = P[14][1]; u.hj = P[12][1] - P[PEL][1]; u.jaw = bones[JAW].rotation;
     bones[NECK].add(head); head.position.set(0, P[HEAD][1] - P[NECK][1] + .13, .05); head.scale.setScalar(.3);
     hands.forEach((o, i) => { const w = bones[ARM[i] + 2]; w.add(o); o.position.set(0, .16, .02); o.scale.setScalar(.5); });
-    if (look.scarf && !space) { const s = scarf(look.scarf); s.position.set(0, cold ? -.012 : -.02, .012); s.scale.set(1.12, 1, 1.12); if (cold) s.children[2].position.set(.06, -.19, .2); bones[NECK].add(s); }
+    if (look.scarf && !space) { const s = scarf(look.scarf); s.position.set(0, cold ? -.012 : -.02, .012); s.scale.set(1.12, 1, 1.12); if (cold || top) s.children[2].position.set(.06, -.19, top ? .235 : .2); bones[NECK].add(s); }
     if (look.glasses && !space) { const b = std(0x15120f, .35); for (const x of [-1, 1]) { const q = new THREE.Mesh(new THREE.TorusGeometry(.027, .0026, 6, 28), b); q.position.set(x * Math.abs(E[0]), E[1] - .004, E[2] + .024); q.scale.y = .84; bones[HEAD].add(q);
       const t = new THREE.Mesh(new THREE.BoxGeometry(.003, .004, .11), b); t.position.set(x * (Math.abs(E[0]) + .036), E[1], E[2] - .034); t.rotation.y = -x * .12; bones[HEAD].add(t); }
       const n = new THREE.Mesh(new THREE.BoxGeometry(.018, .003, .003), b); n.position.set(0, E[1], E[2] + .03); bones[HEAD].add(n); }
