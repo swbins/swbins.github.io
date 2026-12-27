@@ -368,6 +368,49 @@ body .tile.pzt b::before { content: none; }
 }
 </style>
 <link rel="stylesheet" href="../skin.css">
+<style>
+/* 둘러보는 방 — 화면 위에 얹는 것들 */
+#cv3 { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; z-index: 1; touch-action: none; cursor: grab; }
+html .stage.in3d #cv3 { visibility: visible; }
+html .stage.in3d > .bg, html .stage.in3d > .snow, html .stage.in3d > .vf { display: none; }
+html #L-room { pointer-events: none; background: none; animation: none; overflow: hidden; }
+#L-room button { pointer-events: auto; }
+#r3-hud { position: absolute; inset: 0; }
+#r3-wait { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; background: #14211F; color: #F6EFE0; font: 400 24px/1.4 var(--disp); }
+#r3-wait[hidden], #r3-hud[hidden], #r3-msg[hidden], #r3-card[hidden], #r3-n[hidden], .r3-row button[hidden] { display: none; }
+.r3-row { position: absolute; left: 16px; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 10px; }
+.r3-row button { min-height: 48px; padding: 12px 18px; border: 0; border-radius: 4px; background: var(--bg); color: var(--ink); font: 700 16px/1.3 inherit; font-family: inherit; cursor: pointer; }
+#r3-hud.near .r3-row, #r3-hud.near #r3-msg { visibility: hidden; }
+.r3-row #r3-ph { background: var(--spine); color: var(--on-spine); }
+.r3-row #r3-out { margin-left: auto; }
+.r3-row #r3-ph.call { animation: r3call .5s 3; }
+@keyframes r3call { 50% { transform: translateY(-6px); } }
+#r3-n { padding: 12px 14px; border-radius: 4px; background: #14211Fd9; color: #F6EFE0; font-weight: 700; font-size: 16px; }
+#r3-msg { position: absolute; left: 50%; bottom: 78px; transform: translateX(-50%); width: max-content; max-width: min(680px, calc(100% - 32px)); box-sizing: border-box; margin: 0; padding: 13px 18px; border-radius: 6px; background: var(--bg); color: var(--ink); font-size: 17px; line-height: 1.55; box-shadow: 0 6px 20px rgba(0, 0, 0, .3); word-break: keep-all; }
+html #L-room #r3-card { position: absolute; left: 16px; top: 16px; width: min(35%, 430px); margin: 0; padding: 10px 10px 8px; border: 0; border-radius: 3px; background: #fbf6ea; color: #22302D; box-shadow: 0 10px 28px rgba(0, 0, 0, .45); transform: rotate(-1.2deg); transform-origin: 0 0; transition: width .25s, transform .25s; cursor: zoom-in; text-align: left; font: 600 15px/1.4 inherit; font-family: inherit; }
+html #L-room #r3-card.big { width: min(calc(100% - 32px), 940px, calc((100dvh - 250px) * 1.5)); transform: none; cursor: zoom-out; }
+#r3-card img { display: block; width: 100%; aspect-ratio: 3 / 2; margin-bottom: 7px; background: #20312D; }
+.r3-sp { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: #fff; font: 700 17px/1 sans-serif; }
+html #L-room .r3-sp { pointer-events: none; }
+.r3-sp.off { visibility: hidden; }
+.r3-sp.got::before { content: "✓"; position: absolute; inset: 7px; display: grid; place-items: center; border-radius: 50%; background: #AD431A; box-shadow: 0 0 0 2px #fff; }
+html .r3-sp:focus-visible { outline: 3px solid #FFB45C; }
+/* 자로 재는 창 — 방을 가리지 않게 한쪽에 */
+html .pz.in3d { left: auto; right: 0; top: 0; width: min(400px, 36vw); background: none; display: flex; align-items: flex-end; padding: 16px; box-sizing: border-box; overflow: auto; }
+html .pz.in3d #pz-x { white-space: nowrap; flex: none; }
+html .pz.in3d[hidden] { display: none; }
+html .pz.in3d .pz-in { width: 100%; max-height: 100%; margin: 0; overflow: auto; }
+@media (max-width: 899px) {
+  html .pz.in3d { left: 0; width: 100%; padding: 10px; } html .pz.in3d .pz-in { max-height: 62dvh; }
+  .r3-row { left: 10px; right: 10px; bottom: 10px; gap: 8px; } .r3-row button { padding: 12px 13px; font-size: 15px; } #r3-n { padding: 12px 10px; font-size: 15px; } #r3-msg { bottom: 70px; font-size: 16px; width: calc(100% - 20px); max-width: none; }
+  /* 폰 — 사진은 위, 방은 아래로 나눠 본다 */
+  html .stage { --ph: min(calc((100vw - 16px) * 2 / 3 + 44px), 46dvh); }
+  html #L-room #r3-card, html #L-room #r3-card.big { left: 0; right: 0; top: 0; width: 100%; height: var(--ph); padding: 8px 8px 0; border-radius: 0; transform: none; box-shadow: none; cursor: default; }
+  #r3-card img { height: calc(var(--ph) - 44px); aspect-ratio: auto; object-fit: contain; margin-bottom: 6px; }
+  html .stage.ph3 #cv3 { top: var(--ph); height: calc(100% - var(--ph)); }
+}
+@media (prefers-reduced-motion: reduce) { .r3-row #r3-ph.call { animation: none; outline: 3px solid #FFB45C; } html #L-room #r3-card { transition: none; } }
+</style>
 
 </head>
 <body>
@@ -394,6 +437,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
 
   <div class="stage">
     <div class="bg" id="bg"></div>
+    <canvas id="cv3" aria-hidden="true"></canvas>
     <div class="snow" id="snow" aria-hidden="true"></div>
     <div class="vf" id="vf" aria-hidden="true"></div>
 
@@ -441,6 +485,16 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
           <button type="button" class="btn" id="b-solve" disabled>추리 시작</button>
           <span class="why" id="solve-why"></span>
         </div>
+      </div>
+    </section>
+
+    <!-- 3-1. 둘러보는 방 -->
+    <section class="layer" id="L-room" aria-label="둘러보기" hidden>
+      <p id="r3-wait"></p>
+      <div id="r3-hud" hidden>
+        <div id="r3-spots"></div>
+        <p id="r3-msg" role="status" hidden></p>
+        <div class="r3-row"><button type="button" id="r3-back" hidden>물러나기</button><button type="button" id="r3-skip" hidden>건너뛰기</button><button type="button" id="r3-out">나가기</button></div>
       </div>
     </section>
 
@@ -1064,7 +1118,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
   function pzClose() {
     var d = pzCur;
     if (d) { d._keep = { st: st, els: [].slice.call(pzEl.body.childNodes), hide: pzEl.ok.hidden, off: pzEl.ok.disabled, txt: pzEl.ok.textContent }; }
-    pzEl.w.hidden = true; pzCur = null;
+    pzEl.w.hidden = true; pzCur = null; if (r3.on) r3Closed();
   }
   function pzSays() {
     var d = pzCur, s = pzS(d.id), box = pzEl.says; box.innerHTML = '';
@@ -1088,10 +1142,10 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     if (bad) { sfx('bad'); var b = pzEl.body; b.classList.remove('pz-shake'); void b.offsetWidth; b.classList.add('pz-shake'); }
   }
   function pzDone() {
-    var d = pzCur, s = pzS(d.id); s.done = 1; save(); sfx('ok'); pzClose();
+    var d = pzCur, s = pzS(d.id); s.done = 1; save(); sfx('ok'); r3.keep = r3.on; pzClose(); r3.keep = false;
     count(EP.cnt + '-pz' + d.id + (s.skip ? '-skip' : '-done'), EP.cntName + ' 퍼즐 ' + (s.skip ? '건너뜀' : '풂') + ' · ' + d.title);
-    var fin = function () { gain(d.clues); hub(); };
-    if (d.win && d.win.length) play(d.win, fin); else fin();
+    var fin = function () { gain(d.clues); if (r3.on) { r3.R.focus(null); r3Pairs(); r3Room(); } else hub(); };
+    if (d.win && d.win.length) play(r3.on ? d.win.map(function (l) { return l[0] === 'cg' ? ['', l[2]] : l; }) : d.win, fin); else fin();
   }
   function pzOpen(d) {
     var kp = d._keep && d._keep.st === st ? d._keep : null; d._keep = null; pzCur = d; if (!kp) { d._ok = null; d._back = null; }
@@ -1152,7 +1206,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
       b.className = 'tile pzt' + (s.done ? ' clear' : '');
       b.innerHTML = '<i class="dot"></i><b></b><span></span>';
       b.querySelector('b').textContent = d.title; b.querySelector('span').textContent = s.done ? (s.skip ? '건너뜀 · 단서는 적었다' : '풀었다') : (s.open ? '' : '새 퍼즐 · ') + d.sub;
-      b.addEventListener('click', function () { if (pzS(d.id).done) { toast('이미 푼 퍼즐이에요.'); return; } pzOpen(d); });
+      b.addEventListener('click', function () { if (pzS(d.id).done) { toast('이미 푼 퍼즐이에요.'); return; } if (r3Enter(d.id)) return; pzOpen(d); });
       pl.appendChild(b);
     });
   }
@@ -1547,12 +1601,12 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
   pzInit();
 /*/pz-block*/
   /* ── 화면 전환 ── */
-  var LAYERS = ['title', 'talk', 'hub', 'ded', 'toon', 'end'];
+  var LAYERS = ['title', 'talk', 'hub', 'ded', 'toon', 'end', 'room'];
   var curLayer = 'title', shutT = null;
   function apply(which) {
     LAYERS.forEach(function (l) { $('L-' + l).hidden = l !== which; });
     var inGame = which !== 'title';
-    $('b-note').hidden = !inGame; $('b-hint').hidden = !(which === 'hub' || which === 'ded');
+    $('b-note').hidden = !inGame; $('b-hint').hidden = !(which === 'hub' || which === 'ded' || which === 'room');
     $('snow').hidden = !(which === 'title' || which === 'talk') || !EP.snow;
     $('vf').hidden = !(which === 'title' || which === 'talk');
     var L = $('L-' + which); if (L) L.scrollTop = which === 'hub' ? hubY : 0;
@@ -1566,7 +1620,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     el.addEventListener('click', function (e) { var c = el._calm, n = Date.now(); if (!c || !e.isTrusted || !e.detail) return; if (n - c.t < c.ms) { c.t = n; e.stopPropagation(); e.preventDefault(); } else el._calm = null; }, true);
   }
   function show(which) {
-    if (which === curLayer || RM) { curLayer = which; clearTimeout(shutT); apply(which); return; }
+    if (which === curLayer || RM || r3.on) { curLayer = which; clearTimeout(shutT); apply(which); return; }
     curLayer = which;   /* 셔터가 닫힌 사이에 화면을 바꾼다 */
     var sh = $('shut'); sh.classList.remove('go'); void sh.offsetWidth; sh.classList.add('go');
     clearTimeout(shutT); shutT = setTimeout(function () { apply(curLayer); }, 180);
@@ -1648,7 +1702,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
   /* ── 조사 — 사건 파일 ── */
   function hub() {
     var rdy = KEYS.every(function (k) { return st.clues.indexOf(k) >= 0; }); if (rdy && !hubReady) hubY = 0; hubReady = rdy;
-    st.scene = 'hub'; save(); setBg(HOME_BG); show('hub');
+    st.scene = 'hub'; save(); setBg(HOME_BG); show('hub'); setTimeout(r3Load, 900);
     var vs = $('viewsw'); vs.innerHTML = '';
     if (TWO) {
       if (st.view !== 'sum') st.view = 'win';
@@ -1665,7 +1719,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     PLACES.forEach(function (x) {
       var sc = S[x[0]], seen, sub;
       if (TWO) { var w = st.seen[x[0] + '.win'], m = st.seen[x[0] + '.sum']; seen = w && m; sub = x[2] + ' · 겨울 ' + (w ? '✓' : '—') + ' · 여름 ' + (m ? '✓' : '—'); }
-      else { seen = st.seen[x[0]]; sub = seen ? '살펴봤다' : x[2]; }
+      else { seen = st.seen[x[0]]; sub = r3Sub(x[0]) || (seen ? '살펴봤다' : x[2]); }
       var b = document.createElement('button'); b.type = 'button'; b.className = 'tile place' + (seen ? ' clear' : '');
       b.innerHTML = '<i class="dot"></i><i class="ph"></i><b></b><span></span>';
       b.querySelector('.ph').style.backgroundImage = 'url(' + (BG[sc.bg] || BG[HOME_BG]) + ')';
@@ -1673,6 +1727,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
       b.addEventListener('click', function () {
         setBg(sc.bg);
         if (TWO) { var view = st.view, v = sc[view]; play(v.lines, function () { st.seen[x[0] + '.' + view] = 1; gain((v.clues || []).filter(function (id) { return !CLUES[id][2] || CLUES[id][2] === view; })); hub(); }); }
+        else if (r3Enter(x[0])) return;
         else play(sc.lines, function () { st.seen[x[0]] = 1; gain(sc.clues); hub(); });
       });
       pl.appendChild(b);
@@ -1758,6 +1813,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
 
   /* ── 동물 조수 힌트 ── */
   $('b-hint').addEventListener('click', function () {
+    if (r3.on) { r3Hint(); return; }
     count(EP.cnt + '-hint', EP.cntName + ' 도토리 힌트');
     var msg;
     if (!$('L-ded').hidden) msg = STEPS[st.step].tip || '단서판을 다시 읽어 보세요. 서로 부딪히는 두 장이 있어요.';
@@ -1928,6 +1984,126 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     var p = document.createElement('p'); p.id = 'recap'; p.className = 'fine'; p.style.cssText = 'margin:0;white-space:pre-line;border:0;padding:0;font-size:14px'; p.textContent = t;
     $('b-cont').insertAdjacentElement('afterend', p);
   }
+  /* ── 제8화 — 유리 온실 · 눈길 · 연구동. 눈길이 가운데에서 둘을 잇는다 ── */
+  var R3_ROOM = {
+    hothouse: { sc: 'p_greenhouse', label: '유리 온실', spots: { flower: '고개 꺾인 설국란', panel: '난방기 조절판', logger: '온도 기록계', plants: '축 처진 난초들', frost: '유리창 서리꽃', can: '물뿌리개', cat: '도토리', topath: '눈길로' } },
+    snowway: { sc: 'p_path', label: '눈길', spots: { snow: '눈더미와 눈금자', prints: '눈길의 발자국', lamp: '가로등', gate: '정문', tree: '전나무', cat: '도토리', togreen: '유리 온실로', tolab: '연구동으로' } },
+    lab: { sc: 'p_lab', label: '연구동', spots: { boots: '털부츠 한 켤레', pc: '기록계 설정 화면', note: '원장의 낡은 노트', sheet: '유리 밑 행사표', rack: '신발장', shelf: '표본병 선반', scope: '현미경', sprout: '창턱 모종', lamp: '책상 등', window: '창밖', hall: '경비실로 이어지는 복도', cat: '도토리', topath: '눈길로' } }
+  };
+  var R3_OF = { p_greenhouse: 'hothouse', p_path: 'snowway', p_lab: 'lab', logger: 'hothouse', prints: 'snowway', pw: 'lab' };
+  var R3_NEAR = {}, R3_TURN = '', R3_WAY = { hothouse: [['snowway', 'topath']], snowway: [['hothouse', 'togreen'], ['lab', 'tolab']], lab: [['snowway', 'topath']] };
+  /* 퍼즐이 있는 물건 셋 — 누르는 곳, 퍼즐, 다 푼 뒤 읽는 단서 */
+  var R3_PZ = { logger: ['logger', 'logger'], prints: ['prints', 'prints'], pc: ['pw', 'pw'] };
+  function r3Has(c) { return st.clues.indexOf(c) >= 0; }
+  function r3More() { return {}; }
+  function r3Reset() {}
+  function r3Esc() { return false; }
+  function r3Skip() {}
+  function r3Bar() { $('r3-back').hidden = $('r3-skip').hidden = true; }
+  function r3Seen() {
+    if (r3Has('bud') && r3Has('panel') && r3Did('logger')) st.seen.p_greenhouse = 1;
+    if (r3Has('snow') && r3Did('prints')) st.seen.p_path = 1;
+    if (r3Has('boots') && r3Has('note') && r3Did('pc')) st.seen.p_lab = 1; save();
+  }
+  function r3Arrive(to, id) {
+    var L = S[R3_ROOM[to].sc].lines, tip = { hothouse: '설국란과 난방기 조절판, 온도 기록계를 살펴보자.', snowway: '눈더미와 눈길의 발자국을 살펴보자.', lab: '뒷문 앞 털부츠와 원장님 책상을 살펴보자.' }[to];
+    if (!st.seen[R3_ROOM[to].sc] && !r3Did('in' + to)) { r3Did('in' + to, 1); r3Say([['', L[0][1]]], function () { r3Room(); r3Msg(tip); }); }
+    else for (var n in R3_PZ) if (R3_PZ[n][0] === id) r3Puzzle(n);
+  }
+  /* 가까이 가서 먼저 보여 주고 말한다 */
+  function r3Wait(ms, then) { r3.busy = true; var at = r3.at; setTimeout(function () { r3.busy = false; if (r3.on && r3.at === at) then(); }, ms); }
+  function r3See(n, ms, side, then) { if (r3.busy) return; r3Msg(''); r3.R.focus(n, side); r3Wait(ms, then); }
+  function r3End(f) { return function () { r3.R.focus(null); r3Room(); if (f) f(); }; }
+  function r3Tap(n) {
+    r3.last = Date.now(); if ($('L-room').hidden || !$('pz').hidden || r3.busy) return;
+    if (n === 'cat') { sfx('ok'); r3Msg('도토리 — 냐아.'); return; }
+    if (/^to/.test(n)) { var w = R3_WAY[r3.at].filter(function (x) { return x[1] === n; })[0]; r3Go(w[0], R3_ROOM[w[0]].label + '…'); return; }
+    var A = S.p_greenhouse.lines, B = S.p_path.lines, C = S.p_lab.lines;
+    if (R3_PZ[n]) r3Puzzle(n);
+    else if (n === 'flower') r3See('flower', 1100, false, function () { r3Say([['', CLUES.bud[1]]], r3End(function () { gain(['bud']); r3Seen(); })); });
+    else if (n === 'panel') r3See('panel', 1100, false, function () { r3Say([['', A[1][2]], A[2].slice(0, 2), A[3]], r3End(function () { gain(['panel']); r3Seen(); })); });
+    else if (n === 'snow') r3See('snow', 1100, false, function () { r3Say([B[1]], r3End(function () { gain(['snow']); r3Seen(); })); });
+    else if (n === 'boots') r3See('boots', 1100, false, function () { r3Say([['', C[1][2]], C[2]], r3End(function () { gain(['boots']); r3Seen(); })); });
+    else if (n === 'note') r3See('note', 1100, false, function () { r3Say([C[4].slice(0, 2), C[5], C[6]], r3End(function () { gain(['note']); r3Seen(); })); });
+    else r3Msg({ plants: '난초와 열대 식물. 잎끝까지 하얗게 얼어 축 처졌다.', frost: '유리마다 서리꽃이 피었다.', can: '물뿌리개. 담긴 물에 살얼음이 끼었다.', lamp: r3.at === 'lab' ? '책상 등이 켜져 있다.' : '가로등 세 개가 길을 비춘다.', gate: '식물원 정문. 마을 길로 이어진다.', tree: '전나무 가지마다 눈이 얹혀 있다.', sheet: '책상 유리 밑의 누렇게 바랜 학교 행사표.', rack: '신발장. 장화와 실내화가 가지런하다.', shelf: '씨앗과 말린 꽃이 담긴 표본병이 빼곡하다.', scope: '현미경과 시약병.', sprout: '창턱에 줄지어 선 어린 모종. 여기는 따뜻해서 멀쩡하다.', window: '창밖은 아직 어둑한 눈밭이다.', hall: '경비실로 이어지는 복도.' }[n] || '');
+  }
+  function r3Puzzle(n) {
+    var d = pzById(R3_PZ[n][0]), A = S.p_greenhouse.lines, B = S.p_path.lines, C = S.p_lab.lines, L = { logger: [['', A[4][2]], A[5]], prints: [['', B[2][2]], B[3]], pc: [C[3]] }[n];
+    if (pzS(d.id).done) { r3See(n, 900, false, function () { r3Say([['', CLUES[R3_PZ[n][1]][1]]], r3End()); }); return; }
+    r3See(n, 1200, true, function () { if (r3Did(n)) { pzOpen(d); return; } r3Say(L, function () { r3Did(n, 1); r3Seen(); r3Room(); pzOpen(d); }); });
+  }
+  function r3Need(at) {
+    if (at === 'hothouse') return !r3Has('bud') ? 'flower' : !r3Has('panel') ? 'panel' : !pzS('logger').done ? 'logger' : null;
+    if (at === 'snowway') return !r3Has('snow') ? 'snow' : !pzS('prints').done ? 'prints' : null;
+    return !r3Has('boots') ? 'boots' : !pzS('pw').done ? 'pc' : !r3Has('note') ? 'note' : null;
+  }
+  function r3Left(at) { return !!r3Need(at); }
+  /* 남은 방이 눈길 너머면 눈길로 나가는 쪽을 가리킨다 */
+  function r3Far() { return ['hothouse', 'snowway', 'lab'].filter(function (x) { return x !== r3.at && r3Left(x); })[0]; }
+  function r3Next() { var f = r3Far(), w = R3_WAY[r3.at].filter(function (x) { return x[0] === f; })[0] || (f && R3_WAY[r3.at][0]); return r3Need(r3.at) || (w ? w[1] : null); }
+  function r3Hint() {
+    var n = r3Next(), out = n && /^to/.test(n); if (n) r3.R.gaze(n, 8);
+    r3Msg(out ? '(도토리가 나가는 쪽을 본다.) ' + R3_ROOM[r3Far()].label + '에도 가 보자.' : { flower: '(도토리가 온실 한가운데를 올려다본다.) 꽃부터 살펴보자.', panel: '(도토리가 난방기 쪽을 본다.) 조절판을 살펴보자.', logger: '(도토리가 선반 위를 본다.) 온도 기록계를 살펴보자.', snow: '(도토리가 눈더미에 앞발을 넣어 본다.) 눈이 얼마나 왔는지 보자.', prints: '(도토리가 길 위에 코를 박는다.) 발자국을 살펴보자.', boots: '(도토리가 뒷문 앞을 맴돈다.) 털부츠를 살펴보자.', pc: '(도토리가 책상 위 화면을 본다.) 기록계 설정 화면을 살펴보자.', note: '(도토리가 책상으로 고개를 뺀다.) 원장님의 낡은 노트를 읽어 보자.' }[n] || '여기서는 볼 만큼 봤다. 나가서 사람들을 만나 보자.');
+  }
+  function r3Sub(k) {
+    if (r3.bad) return ''; var at = R3_OF[k]; if (!r3Did('in' + at) && !st.seen[k]) return '';
+    var n = r3Need(at); return n ? { flower: '설국란이 남았다', panel: '난방기 조절판이 남았다', logger: '온도 기록계가 남았다', snow: '눈더미가 남았다', prints: '눈길의 발자국이 남았다', boots: '털부츠가 남았다', pc: '기록계 설정 화면이 남았다', note: '원장의 노트가 남았다' }[n] : '';
+  }
+  /* ── 둘러보는 3D 방 — 화마다 같은 것. 장소·누른 것은 glue1.js·glue2.js, 대사·정답·힌트·별점은 원본 데이터와 엔진 그대로 ── */
+  var r3 = { on: false, bad: false, R: null, at: Object.keys(R3_ROOM)[0], last: 0, sp: {} };
+  function r3Did(k, on) { if (!st.r3) st.r3 = {}; if (on) { st.r3[k] = 1; save(); } return !!st.r3[k]; }
+  function r3Boot() {
+    if (r3.p) return r3.p;
+    if ((navigator.connection && navigator.connection.saveData) || !window.WebGLRenderingContext) { r3.bad = true; return (r3.p = Promise.resolve()); }
+    return (r3.p = import('../stage3d.js').then(function (m) { r3.R = m.createStage($('cv3')); }).catch(r3Fail));
+  }
+  function r3Fail(e) { r3.bad = true; r3.err = String(e); }
+  function r3Load() {                                                            // 사건 파일을 보는 동안 한 곳씩 미리 지어 둔다
+    return r3Boot().then(function () { var next = Object.keys(R3_ROOM).filter(function (n) { return !(r3.done || (r3.done = {}))[n]; })[0]; if (r3.bad || !next) return; r3.done[next] = 1; return r3.R.load(next).then(function () { setTimeout(r3Load, 250); }, r3Fail); });
+  }
+  $('cv3').addEventListener('webglcontextlost', function () { r3.bad = true; if (r3.on) { r3.on = false; r3Off(); r3Flat(); } });
+  function r3Flat() { var k = R3_ROOM[r3.at].sc; if (st.seen[k]) { hub(); return; } setBg(S[k].bg); play(S[k].lines, function () { st.seen[k] = 1; gain(S[k].clues); hub(); }); }   // 3D 가 안 되면 원래 방식
+  function r3Off() { document.querySelector('.stage').classList.remove('in3d'); pzEl.w.classList.remove('in3d'); r3Reset(); if (r3.R) { r3.R.focus(null); r3.R.stop(); } }
+  function r3Enter(id) {
+    var to = R3_OF[id]; if (r3.bad || !to) return false;
+    r3.on = true; document.querySelector('.stage').classList.add('in3d'); show('room'); r3Go(to, R3_ROOM[to].label + '…', id); return true;
+  }
+  /* 다른 곳으로 — 가림막을 내리고, 방이 준비되면 올린다 */
+  function r3Go(to, word, id) {
+    r3Reset(); r3Msg(''); r3.at = to; var tk = r3.tk = {}; $('r3-wait').textContent = word; $('r3-wait').hidden = false; $('r3-hud').hidden = true; $('L-room').setAttribute('aria-label', R3_ROOM[to].label);
+    var late = new Promise(function (f, no) { setTimeout(no, 15000); }), t0 = Date.now();
+    Promise.race([r3Boot().then(function () { if (r3.bad) throw 0; return r3.R.go(to); }), late]).then(function () { return new Promise(function (f) { setTimeout(f, Math.max(0, 420 - (Date.now() - t0))); }); }).then(function () {
+      if (!r3.on || r3.tk !== tk) return;
+      r3.R.start({ tap: r3Tap, moved: r3Moved, look: function () { r3.last = Date.now(); } }); r3.R.resize(); r3Spots(); $('r3-wait').hidden = true; $('r3-hud').hidden = false; pzEl.w.classList.add('in3d'); r3.last = Date.now(); r3Bar(); r3Arrive(to, id);
+    }).catch(function (e) { if (r3.tk !== tk) return; r3Fail(e); if (r3.on) { r3.on = false; r3Off(); r3Flat(); } });
+  }
+  function r3Room() { show('room'); r3.last = Date.now(); r3Bar(); }
+  function r3Leave() { r3.on = false; r3.tk = null; r3Off(); hub(); }
+  function r3Say(lines, done) { r3Msg(''); if (!lines[0][0]) $('t-pic').hidden = true; play(lines.filter(function (l) { return l[0] !== 'cg'; }).map(function (l) { return l.slice(0, 3); }), done); }
+  function r3Msg(t, bad) { var m = $('r3-msg'); m.textContent = t || ''; m.hidden = !t; m.classList.toggle('bad', !!bad); clearTimeout(r3.mt); if (t) r3.mt = setTimeout(function () { m.hidden = true; }, 3200 + t.length * 90); }
+  function r3Live(n, f) { return R3_NEAR[f] ? R3_NEAR[f].test(n) : !Object.keys(R3_NEAR).some(function (k) { return R3_NEAR[k].test(n); }); }      // 다가갔을 때만 눌리는 것
+  function r3Pairs() { for (var n in r3.sp) r3.sp[n].disabled = !r3Live(n, r3.R.focused); }
+  function r3Back() { if (r3.busy) return; if (r3.R.focused) { r3.R.focus(null); r3Pairs(); } else if (r3.R.stand !== 'main') r3.R.sit('main'); r3Msg(''); r3Bar(); }
+  function r3Skipped(d) { pzS(d.id).skip = 1; pzCur = d; pzDone(); }
+  function r3Closed() { if (r3.keep) return; r3.R.focus(null); r3.last = Date.now(); r3Bar(); }
+  function r3Spots() {
+    r3.sp = {}; $('r3-spots').innerHTML = ''; var all = Object.assign({}, R3_ROOM[r3.at].spots, r3More());
+    Object.keys(all).forEach(function (n) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'r3-sp'; b.dataset.n = n; b.setAttribute('aria-label', all[n] + (Object.keys(R3_NEAR).some(function (k) { return R3_NEAR[k].test(n); }) ? R3_TURN : / — |로$/.test(all[n]) ? '' : ' 살펴보기')); b.addEventListener('click', function () { r3Tap(n); }); b.addEventListener('focus', function () { if (b.matches(':focus-visible') && !r3.R.focused) r3.R.face(n); }); $('r3-spots').appendChild(b); r3.sp[n] = b;
+    }); r3Pairs();
+  }
+  function r3Moved() {
+    if ($('L-room').hidden || !$('r3-wait').hidden) return; var f = r3.R.focused; $('r3-hud').classList.toggle('near', !!f && !R3_NEAR[f]); var y0 = $('cv3').offsetTop; for (var n in r3.sp) { var p = r3.R.screen(n), b = r3.sp[n]; b.style.transform = 'translate(' + Math.round(p.x) + 'px,' + Math.round(p.y + y0) + 'px)'; b.classList.toggle('off', !p.on || (f && !R3_NEAR[f]) || !r3Live(n, f)); }
+    if (Date.now() - r3.last > 14000) { r3.last = Date.now(); var x = r3Next(); if (x) r3.R.gaze(x, 6); }      // 한참 헤매면 도토리가 슬쩍 그쪽을 본다
+  }
+  $('r3-out').addEventListener('click', r3Leave);
+  $('r3-skip').addEventListener('click', function () { if (!r3.busy) r3Skip(); });
+  $('r3-back').addEventListener('click', r3Back);
+  document.addEventListener('keydown', function (e) {
+    if (!r3.on || $('L-room').hidden || !$('pz').hidden || !r3.R) return; var k = e.key, s = .22;
+    if (k === 'Escape' && $('sheet').hidden) { if (r3Esc()) e.stopPropagation(); else if (!$('r3-back').hidden) { r3Back(); e.stopPropagation(); } return; }
+    if (k === 'ArrowLeft') r3.R.turn(-s, 0); else if (k === 'ArrowRight') r3.R.turn(s, 0); else if (k === 'ArrowUp') r3.R.turn(0, s * .6); else if (k === 'ArrowDown') r3.R.turn(0, -s * .6); else if (k === '+' || k === '=') r3.R.zoom(.85); else if (k === '-') r3.R.zoom(1.18); else return; e.preventDefault();
+  });
   negs(); setBg(HOME_BG); show('title');
 })();
 </script>
