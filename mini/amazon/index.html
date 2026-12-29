@@ -233,7 +233,7 @@ start({
             lock = true; const ok = +b.dataset.a === seq[k]; if (ok) { score++; c.beep(900, .1, 0, 'sine'); c.beep(1200, .12, .1, 'sine'); } else c.beep(180, .25, 0, 'sine');
             q('#msg').innerHTML = `<b>${ok ? '맞아요' : '아쉬워요'}</b> — ${BIRDS[seq[k]].n}<br><span style="font-size:13px;color:#4A5A54">${BIRDS[seq[k]].fact}</span>`;
             k++; setTimeout(round, 2000); };
-          setTimeout(() => !dead && pl(seq[k]), 300); };
+          setTimeout(() => !dead && !lock && pl(seq[k]), 300); };
         const finish = () => { const msg = score === 4 ? '귀가 밝아요' : score === 3 ? '꽤 잘 들어요' : '내일 또 들어 봐요';
           c.DB.bird = Math.max(c.DB.bird || 0, score); c.save(); c.count('bird');
           q('#bx').innerHTML = `<p style="font-size:26px;margin:6px"><b>${score}/4</b></p><p>${msg}</p><p style="font-size:13px;color:#4A5A54">새 순서는 날마다 달라져요</p>`;
