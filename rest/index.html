@@ -163,6 +163,10 @@ h1 { font-size: clamp(32px, 4.4vw, 52px); line-height: 1.16; }
 .f-date { font-weight: 700; letter-spacing: -0.03em; font-size: clamp(24px, 3.6vw, 34px); line-height: 1.2; }
 .f-who { font-size: 12px; font-weight: 700; background: var(--spine); color: var(--on-spine); padding: 2px 10px; }
 .f-sum { font-weight: 700; font-size: clamp(18px, 2.4vw, 22px); line-height: 1.5; margin: 12px 0 18px; word-break: keep-all; }
+.f-cal { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 16px; border-top: 1px solid var(--line); padding: 12px 0 4px; }
+.f-cal dt { font-size: 12px; color: var(--sub); } .f-cal dd { margin: 0; font-weight: 700; font-size: 15px; word-break: keep-all; }
+.f-calt { font-size: 14px; margin: 6px 0 16px; word-break: keep-all; } .zo .zn em { font-style: normal; font-size: 12px; font-weight: 400; margin-left: 8px; border-bottom: 1px solid currentColor; }
+@media (max-width: 620px) { .f-cal { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .f-rows { border-top: 1px solid var(--line); }
 .f-row { display: grid; grid-template-columns: 4.5em auto minmax(0, 1fr); gap: 6px 16px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--line); }
 .f-row b { font-size: 16px; }
@@ -480,12 +484,14 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     <a class="back" href="#" data-back>← 놀이 목록</a>
     <div class="p-head">
       <img src="assets/c-fortune.webp" alt="" width="800" height="600">
-      <div><span class="no">매일 바뀜</span><h2 id="fortune-h">오늘의 운세</h2><p>날짜로 정해지는 운세라 같은 날엔 몇 번을 봐도 같습니다. 생년월일을 넣으면 나만의 운세로 바뀌어요.</p></div>
+      <div><span class="no">매일 바뀜</span><h2 id="fortune-h">오늘의 운세</h2><p>날짜로 정해지는 운세라 같은 날엔 몇 번을 봐도 같습니다. 음력·절기·일진·달 모양은 그날의 진짜 달력이에요. 생년월일을 넣으면 나만의 운세로 바뀌어요.</p></div>
     </div>
     <div class="fort">
       <div class="slip" id="f-slip">
         <div class="f-head"><p class="f-date" id="f-date"></p><span class="f-who" id="f-who">모두의 운세</span></div>
         <p class="f-sum" id="f-sum"></p>
+        <dl class="f-cal" id="f-cal" aria-label="오늘의 달력"></dl>
+        <p class="f-calt" id="f-calt"></p>
         <div class="f-rows" id="f-rows"></div>
         <div class="f-lucky" id="f-lucky"></div>
         <p class="f-todo" id="f-todo"></p>
@@ -1560,6 +1566,58 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     $('f-weekt').textContent = best.i === off ? '이번 주에서 제일 좋은 날이 바로 ' + (date === today() ? '오늘' : '이날') + '이에요. 미뤄 둔 걸 꺼내 보세요.' :
       best.i > off ? '제일 좋은 날은 ' + day + '. 중요한 일은 그날까지 아껴 둬도 좋아요.' : '제일 좋았던 날은 ' + day + '. 그날 한 일을 마무리하기 좋아요.';
   }
+  /* ---------- 오늘의 달력(12-31) — 음력·일진·절기·달 모양을 이 화면이 스스로 셈한다. 받아 오는 자료가 없어 해가 바뀌어도 고칠 것이 없다 ---------- */
+  var GAN = '갑을병정무기경신임계', JI = '자축인묘진사오미신유술해';
+  var TERMS = [['춘분', '낮과 밤이 같아지는 때. 일과 쉼도 반반으로 맞춰 보기.'], ['청명', '하늘이 맑아지는 때. 창문 열고 책상부터 치우기 좋아요.'], ['곡우', '곡식을 키우는 비가 온다는 때. 씨앗 같은 일 하나 심어 두기.'],
+    ['입하', '여름 문턱. 겉옷보다 물병을 챙기는 때.'], ['소만', '조금씩 차오르는 때. 다 안 찼어도 잘 가고 있어요.'], ['망종', '씨 뿌리느라 바쁜 때. 바쁜 건 나만이 아니에요.'],
+    ['하지', '해가 제일 긴 때. 퇴근하고도 아직 밝아요.'], ['소서', '더위가 시작되는 때. 어려운 일은 시원한 오전에.'], ['대서', '제일 더운 때. 오늘은 버틴 것만으로도 잘한 거예요.'],
+    ['입추', '달력은 벌써 가을. 몸은 천천히 따라가도 돼요.'], ['처서', '더위가 한풀 꺾이는 때. 미뤄 둔 산책을 꺼내 보기.'], ['백로', '아침 이슬이 맺히는 때. 얇은 겉옷 하나 챙기기.'],
+    ['추분', '다시 낮과 밤이 같아지는 때. 하반기 계획 한 줄만 다시 보기.'], ['한로', '찬 이슬이 내리는 때. 따뜻한 음료로 바꿀 때예요.'], ['상강', '서리가 내린다는 때. 화분은 안으로, 나도 일찍 안으로.'],
+    ['입동', '겨울 문턱. 이불 꺼내기 좋은 때.'], ['소설', '첫눈 소식이 들리는 때. 장갑이 어디 있는지 찾아 두기.'], ['대설', '눈이 많이 온다는 때. 약속은 10분 넉넉하게.'],
+    ['동지', '밤이 제일 긴 때. 팥죽 한 그릇 먹고 나면 해는 조금씩 길어져요.'], ['소한', '제일 춥다는 때. 오늘 할 일은 따뜻하게 있기.'], ['대한', '추위의 끝자락. 겨울도 마지막 절기예요.'],
+    ['입춘', '봄 문턱. 새해 다짐을 다시 시작해도 되는 때.'], ['우수', '눈이 녹아 비가 되는 때. 굳은 사이도 한마디면 풀려요.'], ['경칩', '개구리가 깨는 때. 자고 있던 계획도 깨워 보기.']];
+  var DAYS_S = { '1-1': '새해 첫날', '3-1': '삼일절', '5-5': '어린이날', '5-8': '어버이날', '6-6': '현충일', '8-15': '광복절', '10-3': '개천절', '10-9': '한글날', '12-25': '성탄절', '12-31': '한 해의 마지막 날' };
+  var DAYS_L = { '1-1': '설날', '1-15': '정월 대보름', '4-8': '부처님 오신 날', '5-5': '단오', '7-7': '칠석', '8-15': '추석' };
+  function jdnOf(date) { var p = date.split('-'); return Math.round(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 864e5) + 2440588; }
+  function rad(d) { return d * Math.PI / 180; }
+  function norm(d) { return (d % 360 + 360) % 360; }
+  function sunLon(jd) {   // 해의 겉보기 황경(도) — Meeus 25장 + 큰 섭동 몇 개
+    var t = (jd - 2451545) / 36525, m = rad(357.52911 + 35999.05029 * t - 0.0001537 * t * t), o = rad(125.04 - 1934.136 * t);
+    var c = (1.914602 - 0.004817 * t) * Math.sin(m) + (0.019993 - 0.000101 * t) * Math.sin(2 * m) + 0.000289 * Math.sin(3 * m);
+    var q = 0.00134 * Math.cos(rad(153.23 + 22518.7541 * t)) + 0.00154 * Math.cos(rad(216.57 + 45037.5082 * t)) + 0.002 * Math.cos(rad(312.69 + 32964.3577 * t)) + 0.00179 * Math.sin(rad(350.74 + 445267.1142 * t)) + 0.00178 * Math.sin(rad(251.39 + 20.2 * t));
+    return norm(280.46646 + 36000.76983 * t + 0.0003032 * t * t + c + q - 0.00569 - 0.00478 * Math.sin(o));
+  }
+  function moonGap(jd) {  // 달이 해보다 앞선 각도(0 삭 · 90 상현 · 180 보름 · 270 하현)
+    var t = (jd - 2451545) / 36525, d = rad(297.85 + 445267.1114 * t), m = rad(357.529 + 35999.0503 * t), n = rad(134.963 + 477198.8675 * t), f = rad(93.272 + 483202.0175 * t);
+    return norm(218.316 + 481267.8813 * t + 6.289 * Math.sin(n) + 1.274 * Math.sin(2 * d - n) + 0.658 * Math.sin(2 * d) + 0.214 * Math.sin(2 * n) - 0.186 * Math.sin(m) - 0.114 * Math.sin(2 * f) - sunLon(jd));
+  }
+  // 절기가 자정 몇 분 앞뒤라 위 셈으로는 하루 어긋나는 날(2023~2050 정밀 좌표와 대조)
+  var TFIX = { '2023-06-21': 6, '2023-06-22': -1, '2030-02-18': 22, '2030-02-19': -1, '2031-11-07': -1, '2031-11-08': 15 };
+  function termOn(date) {  // 한국 날짜 하루 안에 든 절기 번호(없으면 -1)
+    var a = jdnOf(date) - 0.5 - 9 / 24 + 70 / 86400; if (date in TFIX) return TFIX[date]; var s = Math.floor(sunLon(a) / 15), e = Math.floor(sunLon(a + 1) / 15); return s === e ? -1 : e;
+  }
+  function lunarOf(date) { // 음력(브라우저에 든 한국 음력 달력). 없는 브라우저면 null — 그 칸만 빠진다
+    try {
+      var F = new Intl.DateTimeFormat('en-u-ca-dangi', { timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric' }); if (F.resolvedOptions().calendar !== 'dangi') return null;
+      var o = {}, p = date.split('-'); F.formatToParts(new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], 12))).forEach(function (x) { o[x.type] = x.value; });
+      var y = parseInt(o.relatedYear || o.year, 10), m = parseInt(o.month, 10), d = parseInt(o.day, 10); return y > 1900 && m && d ? { y: y, m: m, d: d, leap: /bis/.test(o.month) } : null;
+    } catch (e) { return null; }
+  }
+  function shiftDay(date, n) { var p = date.split('-'), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n)); return d.toISOString().slice(0, 10); }
+  function calOf(date) {
+    var n = jdnOf(date), g = (n + 49) % 60, L = lunarOf(date), c = { ji: g % 12, day: GAN[g % 10] + JI[g % 12] + '일', lunar: L, ago: 0, next: 0 };
+    for (var i = 0; i < 18; i++) { var t = termOn(shiftDay(date, -i)); if (t >= 0) { c.term = t; c.ago = i; break; } }
+    for (var k = 1; k < 18; k++) if (termOn(shiftDay(date, k)) >= 0) { c.next = k; break; }
+    var a = moonGap(n - 0.5 + 12 / 24);   // 한국 밤 9시의 달
+    c.moon = a < 12 || a >= 348 ? '안 보이는 달' : a < 78 ? '초승달' : a < 102 ? '반달(상현)' : a < 168 ? '차오르는 달' : a < 192 ? '보름달' : a < 258 ? '기우는 달' : a < 282 ? '반달(하현)' : '그믐달';
+    c.gap = a;
+    var p = date.split('-'); c.special = (L && !L.leap && DAYS_L[L.m + '-' + L.d]) || DAYS_S[+p[1] + '-' + +p[2]] || ''; if (L && lunarOf(shiftDay(date, 1)) && L.m === 12 && lunarOf(shiftDay(date, 1)).m === 1) c.special = '섣달그믐';
+    return c;
+  }
+  // 띠와 그날의 지지 — 전해 오는 삼합(네 살 터울 셋)·육합(짝)·충(마주 보는 띠)
+  var PAIR6 = [1, 0, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2];
+  function relOf(z, ji) { return PAIR6[ji] === z ? 'pair' : z === ji ? 'same' : (z - ji + 12) % 4 === 0 ? 'trio' : (z - ji + 12) % 12 === 6 ? 'clash' : ''; }
+  function zodiacOf(date) { var L = lunarOf(date), y = L ? L.y : +date.slice(0, 4); return ((y - 4) % 12 + 12) % 12; }
   var ZODIAC = ['쥐', '소', '호랑이', '토끼', '용', '뱀', '말', '양', '원숭이', '닭', '개', '돼지'];   // (해 - 4) % 12
   var ZLINES = [
     ['먼저 손든 사람에게 좋은 자리가 가는 날.', '어제 안 풀리던 게 앉자마자 풀려요.', '고른 것마다 잘 맞는 날. 점심도, 줄도.', '고맙다는 말을 세 번쯤 듣게 돼요.', '오래 기다린 답이 오늘 와요.', '말이 술술 나오는 날. 미뤄 둔 부탁을 꺼내 보세요.', '작게 시작한 일이 생각보다 커져요.', '옆 사람이 먼저 도와주는 날.'],
@@ -1570,17 +1628,20 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
   function drawZodiac(date, birth) {
     var R = seeded(hashStr('zodiac|' + date));
     function mix(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(R() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-    var order = mix(ZODIAC.map(function (_, i) { return i; })), lines = ZLINES.map(mix), ol = $('z-list'), my = birth ? ((+birth.slice(0, 4) - 4) % 12 + 12) % 12 : -1;
+    var c = calOf(date), W = { pair: 3.2, trio: 2.6, same: 1.6, clash: -2.4 }, WHY = { pair: '짝이 되는 날', trio: '잘 맞는 날', same: '내 띠의 날', clash: '부딪치는 날' };
+    var sc = ZODIAC.map(function (_, i) { return R() * 3 + (W[relOf(i, c.ji)] || 0); }), order = sc.map(function (_, i) { return i; }).sort(function (a, b) { return sc[b] - sc[a]; });
+    var lines = ZLINES.map(mix), ol = $('z-list'), my = birth ? zodiacOf(birth) : -1;
     ol.innerHTML = '';
     order.forEach(function (z, i) {
       var li = document.createElement('li'), n = document.createElement('b'), w = document.createElement('div'), nm = document.createElement('span'), y = document.createElement('small'), p = document.createElement('p'), ys = [];
       for (var k = 1948 + z; k < 2020; k += 12) if (k >= 1956) ys.push(String(k).slice(2));
       n.textContent = i + 1; nm.className = 'zn'; nm.textContent = ZODIAC[z] + '띠'; y.textContent = ys.join('·') + '년생'; nm.appendChild(y);
+      var wy = WHY[relOf(z, c.ji)]; if (wy) { var e = document.createElement('em'); e.textContent = wy; nm.appendChild(e); }
       p.textContent = lines[Math.floor(i / 4)][i % 4]; w.appendChild(nm); w.appendChild(p); li.appendChild(n); li.appendChild(w);
       if (z === my) li.className = 'me'; ol.appendChild(li);
     });
     zTop = ZODIAC[order[0]] + '띠';
-    $('z-note').textContent = dateLabel(date) + ' · 1~2월생은 음력 설 앞이면 한 해 앞 띠예요.';
+    $('z-note').textContent = dateLabel(date) + '은 ' + c.day + ', ' + ZODIAC[c.ji] + '의 날이에요. 옛 달력에서 잘 맞는다고 보는 띠를 위로 올렸어요. 1~2월생은 음력 설 앞이면 한 해 앞 띠예요.';
     $('z-toast').textContent = '';
   }
   $('z-share').addEventListener('click', function () {
@@ -1595,6 +1656,10 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
     $('f-date').textContent = dateLabel(date);
     $('f-who').textContent = fShared ? '공유받은 운세' : (f.personal ? '나만의 운세' : '모두의 운세');
     $('f-sum').textContent = f.sum;
+    var c = calOf(date), cb = $('f-cal'), T0 = TERMS[c.term]; cb.innerHTML = '';
+    [['음력', c.lunar ? (c.lunar.leap ? '윤' : '') + c.lunar.m + '월 ' + c.lunar.d + '일' : ''], ['일진', c.day + ' · ' + ZODIAC[c.ji] + '의 날'], ['절기', c.ago ? T0[0] + ' ' + (c.ago + 1) + '일째' : '오늘 ' + T0[0]], ['오늘 밤 달', c.moon]].forEach(function (x) {
+      if (!x[1]) return; var d = document.createElement('div'), k = document.createElement('dt'), v = document.createElement('dd'); k.textContent = x[0]; v.textContent = x[1]; d.appendChild(k); d.appendChild(v); cb.appendChild(d); });
+    $('f-calt').textContent = (c.special ? '오늘은 ' + c.special + (c.ago ? '. ' : ', 그리고 ' + T0[0] + '. ') : '') + T0[0] + ' — ' + T0[1] + (c.next && c.next <= 3 ? ' ' + (c.next === 1 ? '내일' : c.next + '일 뒤') + '이면 ' + TERMS[(c.term + 1) % 24][0] + jo(TERMS[(c.term + 1) % 24][0], '이에요.', '예요.') : '');
     var rows = $('f-rows'); rows.innerHTML = '';
     f.rows.forEach(function (r, ri) {
       var d = document.createElement('div'); d.className = 'f-row';
