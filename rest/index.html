@@ -1628,7 +1628,7 @@ apply();setInterval(apply,60000);if(mq&&mq.addEventListener)mq.addEventListener(
   function drawZodiac(date, birth) {
     var R = seeded(hashStr('zodiac|' + date));
     function mix(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(R() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-    var c = calOf(date), W = { pair: 3.2, trio: 2.6, same: 1.6, clash: -2.4 }, WHY = { pair: '짝이 되는 날', trio: '잘 맞는 날', same: '내 띠의 날', clash: '부딪치는 날' };
+    var c = calOf(date), W = { pair: 3.2, trio: 2.6, same: 1.6, clash: -2.4 }, WHY = { pair: '짝이 되는 날', trio: '잘 맞는 날', same: '이 띠의 날', clash: '부딪치는 날' };
     var sc = ZODIAC.map(function (_, i) { return R() * 3 + (W[relOf(i, c.ji)] || 0); }), order = sc.map(function (_, i) { return i; }).sort(function (a, b) { return sc[b] - sc[a]; });
     var lines = ZLINES.map(mix), ol = $('z-list'), my = birth ? zodiacOf(birth) : -1;
     ol.innerHTML = '';
