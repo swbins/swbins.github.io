@@ -1,7 +1,7 @@
 // 미리 그려 둔 사진 같은 방 — 자리마다 그림 한 장, 자리 사이는 짧은 영상. 눈·김·스노볼만 바로 그린다.
 import { SPOT, GLASS, FLIP, TRAIN } from './room-data.js';
 const root = document.documentElement, $ = (q) => document.querySelector(q), pic = $('#pic'), BASE = new URL('real/', import.meta.url).href;
-const IDS = ['top', 'apps', 'play', 'snow', 'door', 'rest'], secs = IDS.map((i) => document.getElementById(i)), WORLD = ['등대', '포장마차', '남극 기지', '조선 장터', '용궁', '달'];
+const IDS = ['top', 'apps', 'play', 'snow', 'door', 'rest'], secs = IDS.map((i) => document.getElementById(i)), WORLD = ['바다', '밤 골목', '눈 덮인 들', '사막', '폭포', '달'];
 const narrow = matchMedia('(max-width:760px)'), net = navigator.connection || {}, thin = !!net.saveData || /2g/.test(net.effectiveType || '');
 let calm = matchMedia('(prefers-reduced-motion:reduce)').matches; try { if (localStorage.getItem('swbins-still')) calm = true; } catch (e) {}
 const wait = (ms) => new Promise((r) => setTimeout(r, ms)), dark = () => root.dataset.theme === 'dark', dev = () => (narrow.matches ? 'ph' : 'pc');
